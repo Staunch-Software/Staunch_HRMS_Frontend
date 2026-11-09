@@ -13,6 +13,7 @@ const idToString = (value) =>
 const runToCamel = (r) => ({
   id: idToString(r.id),
   payScheduleId: idToString(r.pay_schedule_id),
+  payGroupId: r.pay_group_id ?? null,
   periodStart: r.period_start,
   periodEnd: r.period_end,
   payDate: r.pay_date,
@@ -180,13 +181,14 @@ export const payrollRunApiService = {
     const data = await apiGet("/payroll-runs");
     return data.map(runToCamel);
   },
-  createPayrollRun: async ({ payScheduleId, periodStart, periodEnd, payDate, runType }) => {
+  createPayrollRun: async ({ payScheduleId, periodStart, periodEnd, payDate, runType, payGroupId }) => {
     const created = await apiPostJson("/payroll-runs", {
       pay_schedule_id: parseInt(payScheduleId, 10),
       period_start: periodStart,
       period_end: periodEnd,
       pay_date: payDate,
       run_type: runType || "Regular",
+      pay_group_id: payGroupId ? parseInt(payGroupId, 10) : null,
     });
     return runToCamel(created);
   },

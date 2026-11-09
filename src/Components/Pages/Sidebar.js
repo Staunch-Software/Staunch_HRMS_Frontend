@@ -95,6 +95,7 @@ const navItems = [
 const payrollSubItems = [
   { id: "schedule", path: "/app/payroll/schedule", label: "Payroll Schedule" },
   { id: "components", path: "/app/payroll/components", label: "Earnings and Deductions" },
+  { id: "paygroups", path: "/app/payroll/pay-groups", label: "Pay Groups" },
   { id: "compliance", path: "/app/payroll/compliance", label: "Statutory Compliance" },
   { id: "advance", path: "/app/payroll/advance-salary", label: "Advance Salary" },
   { id: "summary", path: "/app/payroll/summary", label: "Payroll Summary" },

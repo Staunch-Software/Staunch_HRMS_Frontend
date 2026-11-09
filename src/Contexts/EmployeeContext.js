@@ -29,18 +29,21 @@ export const EmployeeProvider = ({ children }) => {
     };
   }, []);
 
-  const addEmployee = useCallback((newEmployeeData) => {
-    if (!newEmployeeData.departmentCode) {
-        console.error("Employee data submitted without departmentCode");
-        alert("Failed to add employee: Missing required Department Code.");
-        return;
-    }
-    if (!newEmployeeData.designation) {
-         console.error("Employee data submitted without designation name");
-         alert("Failed to add employee: Missing required Designation Name.");
-         return;
-    }
+  // Re-reads the list from the backend (e.g. after an Excel master import).
+  const refreshEmployees = useCallback(() => {
+    return employeeApiService
+      .getEmployees()
+      .then((data) => {
+        setEmployees(data);
+        return data;
+      })
+      .catch((err) => {
+        console.error('CONTEXT (Employee): Failed to reload employees from backend', err);
+        throw err;
+      });
+  }, []);
 
+  const addEmployee = useCallback((newEmployeeData) => {
     if (employees.some(emp => emp.employeeId === newEmployeeData.employeeId && newEmployeeData.employeeId)) {
         console.warn(`Employee ID "${newEmployeeData.employeeId}" already exists.`);
         alert(`Employee ID "${newEmployeeData.employeeId}" already exists.`);
@@ -166,6 +169,7 @@ export const EmployeeProvider = ({ children }) => {
     getEmployeeById,
     getEmployeesByDepartmentCode,
     getEmployeesByDesignationName,
+    refreshEmployees,
   }), [
     employees,
     addEmployee,
@@ -175,6 +179,7 @@ export const EmployeeProvider = ({ children }) => {
     getEmployeeById,
     getEmployeesByDepartmentCode,
     getEmployeesByDesignationName,
+    refreshEmployees,
   ]);
 
   return (

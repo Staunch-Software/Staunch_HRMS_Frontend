@@ -37,6 +37,19 @@ export const DepartmentProvider = ({ children }) => {
         };
     }, []);
 
+    // Re-reads departments/designations (e.g. after an Excel master import
+    // auto-created new ones).
+    const refreshDepartments = useCallback(() => {
+        return Promise.all([payrollApiService.getDepartments(), payrollApiService.getDesignations()])
+            .then(([depts, dess]) => {
+                setDepartments([...depts].sort((a, b) => a.name.localeCompare(b.name)));
+                setDesignations([...dess].sort((a, b) => a.name.localeCompare(b.name)));
+            })
+            .catch((err) => {
+                console.error('CONTEXT (Department): Failed to reload departments/designations', err);
+            });
+    }, []);
+
     // --- Department Functions ---
     const addDepartment = useCallback((newDepartmentData) => {
         const codeUpper = newDepartmentData.code?.toUpperCase();
@@ -220,7 +233,8 @@ export const DepartmentProvider = ({ children }) => {
              deleteDesignation,        // Provides the cleaned-up delete function
              getDepartmentById,
              getDesignationById,
-             getDesignationsByDepartment
+             getDesignationsByDepartment,
+             refreshDepartments
          };
          return contextValue;
     }, [
@@ -234,7 +248,8 @@ export const DepartmentProvider = ({ children }) => {
         deleteDesignation,
         getDepartmentById,
         getDesignationById,
-        getDesignationsByDepartment
+        getDesignationsByDepartment,
+        refreshDepartments
     ]); // Ensure all returned values are dependencies
 
     return (

@@ -6,22 +6,79 @@ import { useReferenceData } from '../../../Contexts/ReferenceDataContext';
 import { employeeApiService } from '../../../services/employeeApiService';
 import Stepper from './Stepper';
 import BasicDetailsForm from './BasicDetails';
-import SalaryDetailsForm from './SalaryDetails';
+import SalaryDetailsForm, { PAY_PROFILE_FIELDS, payProfileToForm, formToPayProfile } from './SalaryDetails';
+import { payGroupApiService } from '../../../services/payGroupApiService';
 import PersonalDetailsForm from './PersonalDetails';
+import StatutoryDetailsForm from './StatutoryDetails';
 import PaymentMethodForm from './PaymentMethod';
 import SalaryStructureAssignment from './SalaryStructureAssignment';
 import styles from './AddEmployeeFlow.module.css';
 
-const steps = ['Basic Details', 'Salary Details', 'Personal Details', 'Payment Information'];
+const steps = ['Basic Details', 'Salary Details', 'Personal Details', 'Statutory & Other', 'Payment Information'];
+
+// Employee master fields persisted by the backend (camelCase, same keys as
+// the employee objects from employeeApiService).
+const MASTER_FIELDS = [
+    'middleName', 'dateOfBirth', 'maritalStatus', 'bloodGroup', 'fatherSpouseName', 'relation',
+    'emergencyContactName', 'emergencyContactNumber', 'permanentAddress', 'addressLine1', 'addressLine2',
+    'city', 'state', 'country', 'postalCode', 'aadhaarNumber', 'panNumber', 'employmentType',
+    'pfApplicable', 'uanNumber', 'esiApplicable', 'esiNumber', 'insuranceApplicable', 'geographicLocation',
+    'client', 'clientBranch', 'remarks', 'highestQualification', 'certifications', 'yearOfPassing',
+    'university', 'apprenticeshipType', 'enrollmentId', 'contractNo', 'contractStartDate', 'contractEndDate',
+    'stipendAmount',
+];
+const BOOLEAN_FIELDS = ['pfApplicable', 'esiApplicable', 'insuranceApplicable'];
 
 const blankFormData = {
-    firstName: '', middleName: '', lastName: '', employeeId: '', dateOfJoining: '',
-    workEmail: '', mobileNumber: '', employeeType: '', workLocation: '', designation: '',
+    firstName: '', lastName: '', employeeId: '', dateOfJoining: '',
+    workEmail: '', mobileNumber: '', workLocation: '', designation: '',
     department: '',
-    basicSalary: '', allowanceA: '', allowanceB: '', deductionX: '', currency: '',
-    dob: '', personalEmail: '', homeAddress: '', emergencyContactName: '', emergencyContactRelation: '', emergencyContactPhone: '', gender: '',
+    basicSalary: '', currency: '',
+    ...Object.fromEntries(PAY_PROFILE_FIELDS.map((key) => [key, ''])),
+    personalEmail: '', gender: '', differentlyAbled: '',
     bankName: '', accountHolderName: '', accountNumber: '', ifscCode: '', paymentMethod: 'Bank Transfer',
     status: '',
+    ...Object.fromEntries(MASTER_FIELDS.map((key) => [key, ''])),
+};
+
+// Form state for an existing employee's master fields: null -> '', booleans
+// -> 'Yes'/'No' (what the selects use). If only the imported free-text
+// permanent address exists, it pre-fills Address Line 1.
+const masterFieldsToForm = (employee) => {
+    const result = {};
+    MASTER_FIELDS.forEach((key) => {
+        const value = employee[key];
+        if (BOOLEAN_FIELDS.includes(key)) {
+            result[key] = value === true ? 'Yes' : value === false ? 'No' : '';
+        } else {
+            result[key] = value === null || value === undefined ? '' : String(value);
+        }
+    });
+    const hasStructuredAddress = ['addressLine1', 'addressLine2', 'city', 'state', 'postalCode']
+        .some((key) => result[key]);
+    if (!hasStructuredAddress && result.permanentAddress) {
+        result.addressLine1 = result.permanentAddress;
+    }
+    return result;
+};
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+// Pay-profile form values compared to decide whether a new profile is needed.
+const payProfileKey = (data) =>
+    JSON.stringify(PAY_PROFILE_FIELDS.filter((k) => k !== 'payEffectiveFrom').map((k) => data[k] ?? ''));
+
+// Saves the pay profile when a group is chosen and something changed;
+// returns an error message (the employee itself is already saved) or ''.
+const savePayProfile = async (employeeId, formData, originalKey) => {
+    if (!formData.payGroupId || payProfileKey(formData) === originalKey) return '';
+    try {
+        const group = await payGroupApiService.getPayGroup(formData.payGroupId);
+        await payGroupApiService.setEmployeePayProfile(employeeId, formToPayProfile(formData, group.calcModel));
+        return '';
+    } catch (err) {
+        return err.message || 'unknown error';
+    }
 };
 
 const AddEmployeeFlow = () => {
@@ -37,27 +94,30 @@ const AddEmployeeFlow = () => {
     const [loadError, setLoadError] = useState('');
 
     const [formData, setFormData] = useState(blankFormData);
+    // payProfileKey of the profile loaded in edit mode ('' -> none on file).
+    const [originalPayProfileKey, setOriginalPayProfileKey] = useState(payProfileKey(blankFormData));
 
     useEffect(() => {
         console.log("AddEmployeeFlow Mounted - Data:", { departments, designations, locations });
     }, [departments, designations, locations]);
 
     // Edit mode: pre-fill the wizard from the existing employee (already in
-    // EmployeeContext's list) plus their bank account (a separate fetch,
-    // since EmployeeContext's list doesn't carry bank details). Note: DOB,
-    // PAN, marital status, blood group, address, and emergency contact are
-    // Personal Details fields that were never persisted to the backend for
-    // ANY employee (Add Employee never saved them either) — they'll show
-    // blank here too; editing them won't currently have anywhere to save to.
+    // EmployeeContext's list, including all master-data fields) plus their
+    // bank account (a separate fetch, since the list doesn't carry bank details).
     useEffect(() => {
         if (!isEditMode) return;
         const existing = getEmployeeById(editingEmployeeId);
         if (!existing) return; // EmployeeContext may still be loading its list
         setLoadError('');
-        employeeApiService
-            .getBankAccount(existing.id)
-            .catch(() => null) // no bank account on file yet — fine, just leave those fields blank
-            .then((bankAccount) => {
+        Promise.all([
+            employeeApiService
+                .getBankAccount(existing.id)
+                .catch(() => null), // no bank account on file yet — fine, just leave those fields blank
+            payGroupApiService.getEmployeePayProfile(existing.id),
+        ])
+            .then(([bankAccount, payProfile]) => {
+                const payFields = { ...payProfileToForm(payProfile), payEffectiveFrom: todayIso() };
+                setOriginalPayProfileKey(payProfileKey(payProfile ? payFields : blankFormData));
                 setFormData({
                     ...blankFormData,
                     firstName: existing.firstName || '',
@@ -73,10 +133,12 @@ const AddEmployeeFlow = () => {
                     personalEmail: existing.personalEmail || '',
                     gender: existing.gender || '',
                     status: existing.status || '',
+                    ...masterFieldsToForm(existing),
                     bankName: bankAccount?.bank_name || '',
                     accountHolderName: bankAccount?.account_holder_name || '',
                     accountNumber: bankAccount?.account_number || '',
                     ifscCode: bankAccount?.ifsc_code || '',
+                    ...payFields,
                 });
                 setLoadingExisting(false);
             })
@@ -95,6 +157,10 @@ const AddEmployeeFlow = () => {
     };
 
     const handleNext = () => {
+        if (currentStepIndex === 0 && !formData.payEffectiveFrom) {
+            // New employees' pay profile starts on their joining date by default.
+            updateFormData('payEffectiveFrom', isEditMode ? todayIso() : formData.dateOfJoining || todayIso());
+        }
         setCurrentStepIndex(prev => Math.min(prev + 1, steps.length - 1));
     };
 
@@ -112,40 +178,44 @@ const AddEmployeeFlow = () => {
              const selectedDepartmentName = formData.department;
              const selectedDesignationName = formData.designation;
 
-             const departmentObject = departments.find(d => d.name === selectedDepartmentName);
-
-             if (!departmentObject) {
-                 console.error("Selected department not found in context:", selectedDepartmentName);
+             // Department and designation are optional (imported employees
+             // may have neither), but a name that is set must resolve.
+             const departmentObject = selectedDepartmentName
+                 ? departments.find(d => d.name === selectedDepartmentName)
+                 : null;
+             if (selectedDepartmentName && !departmentObject) {
                  alert(`Error: Department "${selectedDepartmentName}" not found. Please select a valid department.`);
-                 return; // Stop submission
+                 return;
              }
 
-             // Find designation within the selected department
-             const designationObject = designations.find(des =>
-                 des.name === selectedDesignationName &&
-                 des.departmentId === departmentObject.id
-             );
-
-             if (!designationObject) {
-                 console.error("Selected designation not found within the selected department:", selectedDesignationName, selectedDepartmentName);
-                 alert(`Error: Designation "${selectedDesignationName}" not found within department "${selectedDepartmentName}". Please select a valid designation.`);
-                 return; // Stop submission
+             const designationObject = selectedDesignationName
+                 ? designations.find(des =>
+                     des.name === selectedDesignationName &&
+                     (departmentObject ? des.departmentId === departmentObject.id : !des.departmentId))
+                 : null;
+             if (selectedDesignationName && !designationObject) {
+                 const scope = departmentObject ? ` within department "${selectedDepartmentName}"` : '';
+                 alert(`Error: Designation "${selectedDesignationName}" not found${scope}. Please select a valid designation.`);
+                 return;
              }
 
              const submissionData = {
                  ...formData,
-                 departmentId: departmentObject.id,          // Include ID if needed elsewhere
-                 departmentCode: departmentObject.code,      // CRUCIAL: Pass the code
-                 designationId: designationObject.id,       // Include ID if needed elsewhere
-                 designation: selectedDesignationName,       // CRUCIAL: Pass the name
-                 status: formData.status || 'Active',       // Ensure status defaults if empty
+                 departmentId: departmentObject ? departmentObject.id : null,
+                 departmentCode: departmentObject ? departmentObject.code : undefined,
+                 designationId: designationObject ? designationObject.id : null,
+                 designation: selectedDesignationName,
+                 status: formData.status || 'Active',
              };
 
              if (isEditMode) {
                  console.log("Data being sent to updateEmployee context function:", submissionData);
                  const updated = await updateEmployee(editingEmployeeId, submissionData);
                  if (!updated) return; // updateEmployee already alerted on failure
-                 alert('Employee updated successfully!');
+                 const profileError = await savePayProfile(updated.id || editingEmployeeId, formData, originalPayProfileKey);
+                 alert(profileError
+                     ? `Employee updated, but saving the pay profile failed: ${profileError}`
+                     : 'Employee updated successfully!');
                  navigate('/app/employee');
                  return;
              }
@@ -153,6 +223,8 @@ const AddEmployeeFlow = () => {
              console.log("Data being sent to addEmployee context function:", submissionData);
              const newEmployee = await addEmployee(submissionData); // Pass the prepared data
              if (!newEmployee) return; // addEmployee already alerted (validation/duplicate/API error)
+             const profileError = await savePayProfile(newEmployee.id, formData, originalPayProfileKey);
+             if (profileError) alert(`Employee added, but saving the pay profile failed: ${profileError}`);
 
              // Instead of navigating away immediately, offer to assign salary
              // components (BASIC is already auto-created from basicSalary by
@@ -202,6 +274,13 @@ const AddEmployeeFlow = () => {
                            onCancel={handleCancel}
                         />;
             case 3:
+                return <StatutoryDetailsForm
+                           data={formData}
+                           updateData={updateFormData}
+                           onNext={handleNext}
+                           onBack={handleBack}
+                       />;
+            case 4:
                 return <PaymentMethodForm
                            data={formData}
                            updateData={updateFormData}

@@ -18,6 +18,7 @@ import ShiftManagementPage from "./Components/Pages//Attendance/Shifts/ShiftMana
 import PaySchedulePage from './Components/Pages/Payroll/PaySchedulePage';
 import SalaryComponentsPage from './Components/Pages/Payroll/SalaryComponentsPage';
 import RunPayrollPage from './Components/Pages/Payroll/RunPayrollPage';
+import PayGroupsPage from './Components/Pages/Payroll/PayGroupsPage';
 import PayrollRunDetailPage from './Components/Pages/Payroll/PayrollRunDetailPage';
 import PayBatchPage from './Components/Pages/Payroll/PayBatchPage';
 import CompanyBankSettingsPage from './Components/Pages/Payroll/CompanyBankSettingsPage';
@@ -85,6 +86,7 @@ function App() {
                 <Route path="payroll/schedule" element={<PaySchedulePage />} />
                 <Route path="payroll/period" element={<PayPeriodPage />} />
                 <Route path="payroll/components" element={<SalaryComponentsPage />} />
+                <Route path="payroll/pay-groups" element={<PayGroupsPage />} />
                 <Route path="payroll/compliance" element={<CompliancePage />} />
                 <Route path="payroll/advance-salary" element={<AdvanceSalaryPage />} />
                 <Route path="payroll/run-payroll" element={<RunPayrollPage />} />

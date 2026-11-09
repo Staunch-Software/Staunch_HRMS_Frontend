@@ -13,6 +13,13 @@ const ALL_POSSIBLE_COLUMNS = [
     { key: 'basicSalary', label: 'Basic Salary' },
     { key: 'personalEmail', label: 'Personal Email' },
     { key: 'bankName', label: 'Bank Name' },
+    { key: 'employmentType', label: 'Employment Type' },
+    { key: 'client', label: 'Client' },
+    { key: 'clientBranch', label: 'Client Branch' },
+    { key: 'pfApplicable', label: 'PF Applicable' },
+    { key: 'esiApplicable', label: 'ESI Applicable' },
+    { key: 'dateOfBirth', label: 'Date of Birth' },
+    { key: 'bloodGroup', label: 'Blood Group' },
     { key: 'status', label: 'Status' },
     { key: 'action', label: 'Action' }, 
 ];

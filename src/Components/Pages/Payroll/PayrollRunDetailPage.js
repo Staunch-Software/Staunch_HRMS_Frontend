@@ -14,6 +14,76 @@ import RunStatusBadge from "./RunStatusBadge";
 
 const IFSC_REGEX = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 
+const isNote = (entry) => entry.component_code === "_SYSTEM_NOTE";
+const isEmployerCost = (entry) => entry.component_type === "EmployerCost";
+
+const BreakdownRow = ({ entry }) => (
+  <tr>
+    <td>{entry.component_name || entry.component_code}</td>
+    <td>{entry.component_type}</td>
+    <td>{entry.calculation_method || "-"} {entry.formula_or_value ? `(${entry.formula_or_value})` : ""}</td>
+    <td>
+      {entry.component_type === "Info"
+        ? Number(entry.resolved_amount || 0).toLocaleString("en-IN", { maximumFractionDigits: 4 })
+        : `₹${Number(entry.resolved_amount || 0).toFixed(2)}`}
+    </td>
+    <td className={styles.warning}>{entry.warning || ""}</td>
+  </tr>
+);
+
+// Pay lines first, then employer-side costs (shown for reference, never
+// deducted from the employee), then the engine's notes.
+const Breakdown = ({ lineItem }) => {
+  const entries = lineItem.computationBreakdown || [];
+  const main = entries.filter((e) => !isNote(e) && !isEmployerCost(e));
+  const employer = entries.filter(isEmployerCost);
+  const notes = entries.filter(isNote);
+  const groupHeader = (label) => (
+    <tr>
+      <td colSpan={5} style={{ fontWeight: 600, background: "#f1f3f5" }}>
+        {label}
+      </td>
+    </tr>
+  );
+  return (
+    <table className={styles.breakdownTable}>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Type</th>
+          <th>Method / Formula</th>
+          <th>Resolved Amount</th>
+          <th>Warning</th>
+        </tr>
+      </thead>
+      <tbody>
+        {lineItem.errorMessage && (
+          <tr>
+            <td colSpan={5} className={styles.warning}>
+              Error: {lineItem.errorMessage}
+            </td>
+          </tr>
+        )}
+        {main.map((entry, idx) => (
+          <BreakdownRow key={`m${idx}`} entry={entry} />
+        ))}
+        {employer.length > 0 && groupHeader("Employer cost (not deducted)")}
+        {employer.map((entry, idx) => (
+          <BreakdownRow key={`e${idx}`} entry={entry} />
+        ))}
+        {notes.length > 0 && groupHeader("Notes")}
+        {notes.map((entry, idx) => (
+          <tr key={`n${idx}`}>
+            <td colSpan={5} className={styles.warning}>
+              {entry.warning}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+};
+
 const buildBlockingIssues = (lineItems) => {
   const issues = [];
   lineItems.forEach((li) => {
@@ -273,28 +343,7 @@ const PayrollRunDetailPage = () => {
                   {expandedId === li.id && (
                     <tr>
                       <td colSpan={7}>
-                        <table className={styles.breakdownTable}>
-                          <thead>
-                            <tr>
-                              <th>Component</th>
-                              <th>Type</th>
-                              <th>Method / Formula</th>
-                              <th>Resolved Amount</th>
-                              <th>Warning</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {(li.computationBreakdown || []).map((entry, idx) => (
-                              <tr key={idx}>
-                                <td>{entry.component_name || entry.component_code}</td>
-                                <td>{entry.component_type}</td>
-                                <td>{entry.calculation_method || "-"} {entry.formula_or_value ? `(${entry.formula_or_value})` : ""}</td>
-                                <td>₹{Number(entry.resolved_amount || 0).toFixed(2)}</td>
-                                <td className={styles.warning}>{entry.warning || ""}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                        <Breakdown lineItem={li} />
                       </td>
                     </tr>
                   )}

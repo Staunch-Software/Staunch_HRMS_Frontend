@@ -10,6 +10,8 @@ import modalStyles from "./ModalStyles.module.css";
 import { payrollRunApiService } from "../../../services/payrollRunApiService";
 import { payrollApiService } from "../../../services/payrollApiService";
 import RunStatusBadge from "./RunStatusBadge";
+import PayrollExcelImportModal from "./PayrollExcelImportModal";
+import { payGroupApiService } from "../../../services/payGroupApiService";
 
 const emptyForm = {
   payScheduleId: "",
@@ -17,6 +19,7 @@ const emptyForm = {
   periodEnd: "",
   payDate: "",
   runType: "Regular",
+  payGroupId: "",
 };
 
 const RunPayrollPage = () => {
@@ -28,17 +31,21 @@ const RunPayrollPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
+  const [payGroups, setPayGroups] = useState([]);
+  const [isImportOpen, setIsImportOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const [runList, scheduleList] = await Promise.all([
+      const [runList, scheduleList, groupList] = await Promise.all([
         payrollRunApiService.listPayrollRuns(),
         payrollApiService.getPaySchedules(),
+        payGroupApiService.listPayGroups().catch(() => []),
       ]);
       setRuns(runList);
       setSchedules(scheduleList);
+      setPayGroups(groupList);
     } catch (err) {
       setError(err.message || "Failed to load payroll runs.");
     } finally {
@@ -51,6 +58,10 @@ const RunPayrollPage = () => {
   }, [load]);
 
   const scheduleName = (id) => schedules.find((s) => s.id === id)?.scheduleName || "Unknown";
+  const groupLabel = (id) => {
+    if (id === null || id === undefined) return "All (salary components)";
+    return payGroups.find((g) => g.id === id)?.code || `#${id}`;
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -82,9 +93,14 @@ const RunPayrollPage = () => {
     <div className={styles.container}>
       <div className={styles.headerContainer}>
         <h1 className={styles.title}>Run Payroll</h1>
-        <button className={styles.addButton} onClick={() => setIsModalOpen(true)}>
-          + Create Run
-        </button>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button className={styles.viewButton} onClick={() => setIsImportOpen(true)}>
+            Import Payroll Excel
+          </button>
+          <button className={styles.addButton} onClick={() => setIsModalOpen(true)}>
+            + Create Run
+          </button>
+        </div>
       </div>
 
       {error && <p className={modalStyles.errorTextModal}>{error}</p>}
@@ -99,6 +115,7 @@ const RunPayrollPage = () => {
             <tr>
               <th>Period</th>
               <th>Pay Schedule</th>
+              <th>Pay Group</th>
               <th>Pay Date</th>
               <th>Run Type</th>
               <th>Status</th>
@@ -113,6 +130,7 @@ const RunPayrollPage = () => {
                   {run.periodStart} to {run.periodEnd}
                 </td>
                 <td>{scheduleName(run.payScheduleId)}</td>
+                <td>{groupLabel(run.payGroupId)}</td>
                 <td>{run.payDate}</td>
                 <td>{run.runType}</td>
                 <td>
@@ -131,6 +149,10 @@ const RunPayrollPage = () => {
             ))}
           </tbody>
         </table>
+      )}
+
+      {isImportOpen && (
+        <PayrollExcelImportModal onClose={() => setIsImportOpen(false)} onCommitted={() => load()} />
       )}
 
       {isModalOpen && (
@@ -172,6 +194,19 @@ const RunPayrollPage = () => {
                 <div className={styles.formGroup}>
                   <label htmlFor="payDate">Pay Date *</label>
                   <input type="date" id="payDate" name="payDate" value={form.payDate} onChange={handleChange} required />
+                </div>
+                <div className={styles.formGroup}>
+                  <label htmlFor="payGroupId">Pay Group</label>
+                  <select id="payGroupId" name="payGroupId" value={form.payGroupId} onChange={handleChange}>
+                    <option value="">None — all employees, salary-component engine</option>
+                    {payGroups
+                      .filter((g) => g.isActive)
+                      .map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.code} — {g.name}
+                        </option>
+                      ))}
+                  </select>
                 </div>
                 <div className={styles.formGroup}>
                   <label htmlFor="runType">Run Type</label>

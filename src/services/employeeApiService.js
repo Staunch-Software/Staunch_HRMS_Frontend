@@ -13,7 +13,91 @@
 // returned here is enriched with those denormalized fields by joining
 // against Department/Designation/WorkLocation lookups fetched alongside it.
 
-import { apiGet, apiPostJson, apiPatchJson, apiPutJson, apiDelete } from "./apiClient";
+import { apiGet, apiPostJson, apiPatchJson, apiPutJson, apiDelete, apiPostForm } from "./apiClient";
+
+// Employee master-data fields that map 1:1 between the API (snake_case) and
+// the frontend employee object / form state (camelCase).
+const MASTER_TEXT_FIELDS = [
+  ["middleName", "middle_name"],
+  ["maritalStatus", "marital_status"],
+  ["bloodGroup", "blood_group"],
+  ["fatherSpouseName", "father_spouse_name"],
+  ["relation", "relation"],
+  ["emergencyContactName", "emergency_contact_name"],
+  ["emergencyContactNumber", "emergency_contact_number"],
+  ["permanentAddress", "permanent_address"],
+  ["addressLine1", "address_line1"],
+  ["addressLine2", "address_line2"],
+  ["city", "city"],
+  ["state", "state"],
+  ["country", "country"],
+  ["postalCode", "postal_code"],
+  ["aadhaarNumber", "aadhaar_number"],
+  ["panNumber", "pan_number"],
+  ["employmentType", "employment_type"],
+  ["uanNumber", "uan_number"],
+  ["esiNumber", "esi_number"],
+  ["geographicLocation", "geographic_location"],
+  ["client", "client"],
+  ["clientBranch", "client_branch"],
+  ["remarks", "remarks"],
+  ["highestQualification", "highest_qualification"],
+  ["certifications", "certifications"],
+  ["yearOfPassing", "year_of_passing"],
+  ["university", "university"],
+  ["apprenticeshipType", "apprenticeship_type"],
+  ["enrollmentId", "enrollment_id"],
+  ["contractNo", "contract_no"],
+];
+const MASTER_DATE_FIELDS = [
+  ["dateOfBirth", "date_of_birth"],
+  ["contractStartDate", "contract_start_date"],
+  ["contractEndDate", "contract_end_date"],
+];
+const MASTER_BOOL_FIELDS = [
+  ["pfApplicable", "pf_applicable"],
+  ["esiApplicable", "esi_applicable"],
+  ["insuranceApplicable", "insurance_applicable"],
+];
+
+const blankToNull = (value) => {
+  if (value === undefined || value === null) return null;
+  const text = String(value).trim();
+  return text === "" ? null : text;
+};
+
+// Accepts true/false or the "Yes"/"No" strings the form selects use.
+const toBoolOrNull = (value) => {
+  if (value === true || value === "Yes") return true;
+  if (value === false || value === "No") return false;
+  return null;
+};
+
+const masterFieldsFromApi = (apiEmployee) => {
+  const result = {};
+  [...MASTER_TEXT_FIELDS, ...MASTER_DATE_FIELDS, ...MASTER_BOOL_FIELDS].forEach(([camel, snake]) => {
+    result[camel] = apiEmployee[snake] ?? null;
+  });
+  result.stipendAmount = apiEmployee.stipend_amount ?? null;
+  return result;
+};
+
+const masterFieldsToApi = (employeeData) => {
+  const result = {};
+  MASTER_TEXT_FIELDS.forEach(([camel, snake]) => {
+    result[snake] = blankToNull(employeeData[camel]);
+  });
+  MASTER_DATE_FIELDS.forEach(([camel, snake]) => {
+    result[snake] = blankToNull(employeeData[camel]);
+  });
+  MASTER_BOOL_FIELDS.forEach(([camel, snake]) => {
+    result[snake] = toBoolOrNull(employeeData[camel]);
+  });
+  if (result.pan_number) result.pan_number = result.pan_number.toUpperCase();
+  const stipend = blankToNull(employeeData.stipendAmount);
+  result.stipend_amount = stipend !== null && !isNaN(parseFloat(stipend)) ? parseFloat(stipend) : null;
+  return result;
+};
 
 const salaryStructureRowToCamel = (row) => ({
   id: idToString(row.id),
@@ -66,6 +150,7 @@ const toDenormalizedEmployee = (apiEmployee, { departments, designations, locati
     basicSalary: apiEmployee.basic_salary,
     mobileNumber: apiEmployee.mobile_number,
     gender: apiEmployee.gender,
+    ...masterFieldsFromApi(apiEmployee),
   };
 };
 
@@ -102,6 +187,7 @@ const toApiEmployeePayload = (employeeData, locations) => ({
       : null,
   mobile_number: employeeData.mobileNumber || null,
   gender: employeeData.gender || null,
+  ...masterFieldsToApi(employeeData),
 });
 
 export const employeeApiService = {
@@ -183,6 +269,17 @@ export const employeeApiService = {
 
   updateBankAccount: async (employeeId, bankAccountData) => {
     return apiPutJson(`/employees/${employeeId}/bank-account`, bankAccountData);
+  },
+
+  // --- Employee master Excel import -----------------------------------------
+  previewMasterImport: async (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return apiPostForm("/employees/import/master/preview", formData);
+  },
+
+  commitMasterImport: async (batchId) => {
+    return apiPostJson("/employees/import/master/commit", { batch_id: batchId });
   },
 
   // --- Salary structure assignment (Phase 2) --------------------------------

@@ -62,6 +62,14 @@ const genderOptions = [
     { value: 'Prefer not to say', label: 'Prefer not to say' }
 ];
 
+// Keeps an imported value (e.g. "A1+") selectable even if it isn't a standard option.
+const withCurrentOption = (options, current) =>
+    current && !options.some(option => option.value === current)
+        ? [...options, { value: current, label: current }]
+        : options;
+
+const PAN_PATTERN = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+
 // Options for Blood Group dropdown
 const bloodGroupOptions = [
     { value: 'A+', label: 'A+' }, { value: 'A-', label: 'A-' },
@@ -78,9 +86,9 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
 
     // --- Calculate Age based on DOB ---
     useEffect(() => {
-        if (data.dob) {
+        if (data.dateOfBirth) {
             try {
-                const birthDate = new Date(data.dob);
+                const birthDate = new Date(data.dateOfBirth);
                 const today = new Date();
                 let age = today.getFullYear() - birthDate.getFullYear();
                 const m = today.getMonth() - birthDate.getMonth();
@@ -95,7 +103,7 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
         } else {
             setCalculatedAge(null);
         }
-    }, [data.dob]);
+    }, [data.dateOfBirth]);
 
 
     // --- Input Handlers ---
@@ -118,47 +126,32 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
 
 
     // --- Validation (Ensure checks match required fields in JSX) ---
+    // Only format checks here: none of these fields is required by the
+    // backend, and imported employees often have only some of them.
     const validate = () => {
         let tempErrors = {};
-        // Required fields
-        if (!data.dob) tempErrors.dob = "Date of Birth is required.";
-        else if (calculatedAge === null || calculatedAge < 18) {
-            tempErrors.dob = "Employee must be at least 18 years old.";
+        if (data.dateOfBirth && (calculatedAge === null || calculatedAge < 18)) {
+            tempErrors.dateOfBirth = "Employee must be at least 18 years old.";
         }
-        // PAN is now required
-        if (!data.panNumber?.trim()) { 
-            tempErrors.panNumber = "PAN is required.";
-        } else if (data.panNumber && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(data.panNumber.toUpperCase())) {
-            tempErrors.panNumber = "Invalid PAN format (e.g., ABCDE1234F).";
+        if (data.emergencyContactNumber?.trim()) {
+            const numbers = data.emergencyContactNumber.split(/[/,]/);
+            if (!numbers.every(n => n.replace(/\D/g, '').length >= 10)) {
+                tempErrors.emergencyContactNumber = "Please enter a valid phone number.";
+            }
         }
-        if (!data.differentlyAbled) {
-             tempErrors.differentlyAbled = "Please select Differently Abled status.";
-        }
-        // Address Fields
-        if (!data.addressLine1?.trim()) tempErrors.addressLine1 = "Address Line 1 is required.";
-        if (!data.city?.trim()) tempErrors.city = "City / Town is required.";
-        if (!data.state) tempErrors.state = "State is required."; // Check if state value exists
-        if (!data.country?.trim()) tempErrors.country = "Country is required.";
-        if (!data.postalCode?.trim()) tempErrors.postalCode = "Postal Code / ZIP Code is required.";
-        if (!data.gender) tempErrors.gender = "Gender is required.";
-
-        // Emergency Contact
-        if (!data.emergencyContactName?.trim()) tempErrors.emergencyContactName = "Emergency Contact Name is required.";
-        if (!data.emergencyContactRelation?.trim()) tempErrors.emergencyContactRelation = "Emergency Contact Relation is required.";
-        if (!data.emergencyContactNumber?.trim()) tempErrors.emergencyContactNumber = "Emergency Contact Number is required.";
-         else if (!/^\+?[0-9]{10,}$/.test(data.emergencyContactNumber.replace(/\s/g, ''))) {
-             tempErrors.emergencyContactNumber = "Please enter a valid phone number.";
-        }
-
-        // Optional fields with only format validation
         if (data.personalEmail && !/\S+@\S+\.\S+/.test(data.personalEmail)) {
             tempErrors.personalEmail = "Personal Email is not valid.";
         }
-        // Marital Status and Blood Group are still optional based on labels
 
         setErrors(tempErrors);
         return Object.keys(tempErrors).length === 0;
     };
+
+    // Shown as a hint, not blocking: imported PANs with typos should not
+    // prevent editing other details.
+    const panWarning = data.panNumber && !PAN_PATTERN.test(data.panNumber.toUpperCase().replace(/\s/g, ''))
+        ? "PAN format looks incorrect (e.g., ABCDE1234F)."
+        : null;
 
     const handleNextClick = () => {
         if (validate()) {
@@ -168,10 +161,14 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
 
     // --- Find selected options for react-select value prop ---
     const selectedDifferentlyAbledOption = differentlyAbledOptions.find(option => option.value === data.differentlyAbled) || null;
-    const selectedMaritalStatusOption = maritalStatusOptions.find(option => option.value === data.maritalStatus) || null;
-    const selectedBloodGroupOption = bloodGroupOptions.find(option => option.value === data.bloodGroup) || null;
-    const selectedStateOption = indianStatesOptions.find(option => option.value === data.state) || null;
-    const selectedGenderOption = genderOptions.find(option => option.value === data.gender) || null;
+    const maritalOptions = withCurrentOption(maritalStatusOptions, data.maritalStatus);
+    const bloodOptions = withCurrentOption(bloodGroupOptions, data.bloodGroup);
+    const stateOptions = withCurrentOption(indianStatesOptions, data.state);
+    const genderChoices = withCurrentOption(genderOptions, data.gender);
+    const selectedMaritalStatusOption = maritalOptions.find(option => option.value === data.maritalStatus) || null;
+    const selectedBloodGroupOption = bloodOptions.find(option => option.value === data.bloodGroup) || null;
+    const selectedStateOption = stateOptions.find(option => option.value === data.state) || null;
+    const selectedGenderOption = genderChoices.find(option => option.value === data.gender) || null;
 
 
     // --- Custom Styles for React Select (reuse or customize) ---
@@ -221,9 +218,9 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
             <div className={styles.formRow}>
                 {/* DOB */}
                 <div className={styles.formGroup}>
-                    <label htmlFor="dob" className={styles.label}>Date of Birth <span className={styles.requiredAsterisk}>*</span></label>
-                    <input type="date" id="dob" name="dob" value={data.dob || ''} onChange={handleInputChange} className={`${styles.input} ${errors.dob ? styles.inputError : ''}`} max={new Date().toISOString().split("T")[0]} />
-                    {errors.dob && <span className={styles.errorMessage}>{errors.dob}</span>}
+                    <label htmlFor="dateOfBirth" className={styles.label}>Date of Birth</label>
+                    <input type="date" id="dateOfBirth" name="dateOfBirth" value={data.dateOfBirth || ''} onChange={handleInputChange} className={`${styles.input} ${errors.dateOfBirth ? styles.inputError : ''}`} max={new Date().toISOString().split("T")[0]} />
+                    {errors.dateOfBirth && <span className={styles.errorMessage}>{errors.dateOfBirth}</span>}
                 </div>
                 {/* Age */}
                 <div className={styles.formGroup}>
@@ -235,17 +232,17 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
             <div className={styles.formRow}>
                  {/* Father's Name */}
                  <div className={styles.formGroup}>
-                    <label htmlFor="fatherName" className={styles.label}>Father's Name</label>
-                    <input type="text" id="fatherName" name="fatherName" value={data.fatherName || ''} onChange={handleInputChange} className={styles.input} />
+                    <label htmlFor="fatherSpouseName" className={styles.label}>Father's / Spouse Name</label>
+                    <input type="text" id="fatherSpouseName" name="fatherSpouseName" value={data.fatherSpouseName || ''} onChange={handleInputChange} className={styles.input} />
                     {/* No error for optional field */}
                 </div>
                  {/* PAN */}
                 <div className={styles.formGroup}>
                     {/* Added Required Asterisk */}
-                    <label htmlFor="panNumber" className={styles.label}>PAN <span className={styles.requiredAsterisk}>*</span></label>
+                    <label htmlFor="panNumber" className={styles.label}>PAN</label>
                     <input type="text" id="panNumber" name="panNumber" value={data.panNumber || ''} onChange={handleInputChange} className={`${styles.input} ${errors.panNumber ? styles.inputError : ''}`} maxLength="10" style={{ textTransform: 'uppercase' }} />
                     {/* Ensured error message exists */}
-                     {errors.panNumber && <span className={styles.errorMessage}>{errors.panNumber}</span>}
+                     {panWarning && <span className={styles.errorMessage}>{panWarning}</span>}
                 </div>
             </div>
 
@@ -257,7 +254,7 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
                     <label htmlFor="maritalStatus" className={styles.label}>Marital Status</label>
                     <Select
                         inputId="maritalStatus" name="maritalStatus"
-                        options={maritalStatusOptions}
+                        options={maritalOptions}
                         value={selectedMaritalStatusOption}
                         onChange={(selected) => handleSelectChange('maritalStatus', selected)}
                         styles={customSelectStyles}
@@ -268,10 +265,10 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
                     {/* No error message needed if optional */}
                 </div>
                 <div className={styles.formGroup}>
-                        <label htmlFor="gender" className={styles.label}>Gender<span className={styles.requiredAsterisk}>*</span></label>
+                        <label htmlFor="gender" className={styles.label}>Gender</label>
                         <Select
                             inputId="gender" name="gender"
-                            options={genderOptions}
+                            options={genderChoices}
                             value={selectedGenderOption}
                             onChange={(selected) => handleSelectChange('gender', selected)}
                             styles={customSelectStyles}
@@ -292,7 +289,7 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
                     <label htmlFor="bloodGroup" className={styles.label}>Blood Group</label>
                     <Select
                         inputId="bloodGroup" name="bloodGroup"
-                        options={bloodGroupOptions}
+                        options={bloodOptions}
                         value={selectedBloodGroupOption}
                         onChange={(selected) => handleSelectChange('bloodGroup', selected)}
                         styles={customSelectStyles}
@@ -304,7 +301,7 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
                 </div>
                  {/* Differently Abled */}
                 <div className={styles.formGroup}>
-                    <label htmlFor="differentlyAbled" className={styles.label}>Differently Abled <span className={styles.requiredAsterisk}>*</span></label>
+                    <label htmlFor="differentlyAbled" className={styles.label}>Differently Abled</label>
                     <Select
                         inputId="differentlyAbled" name="differentlyAbled"
                         options={differentlyAbledOptions}
@@ -339,7 +336,7 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
             <div className={styles.formRow}>
                 <div className={styles.formGroup} style={{ flex: '1 1 100%' }}>
                     <label htmlFor="addressLine1" className={styles.label}>
-                        Address Line 1 <span className={styles.requiredAsterisk}>*</span>
+                        Address Line 1
                         <small style={{display: 'block', fontWeight: 'normal', color: '#888'}}>e.g., House number, street name, building/apartment number</small>
                     </label>
                     <input type="text" id="addressLine1" name="addressLine1" value={data.addressLine1 || ''} onChange={handleInputChange} className={`${styles.input} ${errors.addressLine1 ? styles.inputError : ''}`} />
@@ -361,16 +358,16 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
              {/* City and State */}
              <div className={styles.formRow}>
                 <div className={styles.formGroup}>
-                    <label htmlFor="city" className={styles.label}>City / Town <span className={styles.requiredAsterisk}>*</span></label>
+                    <label htmlFor="city" className={styles.label}>City / Town</label>
                     <input type="text" id="city" name="city" value={data.city || ''} onChange={handleInputChange} className={`${styles.input} ${errors.city ? styles.inputError : ''}`} />
                     {/* Ensured error message exists */}
                     {errors.city && <span className={styles.errorMessage}>{errors.city}</span>}
                 </div>
                  <div className={styles.formGroup}>
-                    <label htmlFor="state" className={styles.label}>State <span className={styles.requiredAsterisk}>*</span></label>
+                    <label htmlFor="state" className={styles.label}>State</label>
                     <Select
                         inputId="state" name="state"
-                        options={indianStatesOptions}
+                        options={stateOptions}
                         value={selectedStateOption}
                         onChange={(selected) => handleSelectChange('state', selected)}
                         styles={customSelectStyles}
@@ -385,13 +382,13 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
              {/* Country and Postal Code */}
             <div className={styles.formRow}>
                  <div className={styles.formGroup}>
-                    <label htmlFor="country" className={styles.label}>Country <span className={styles.requiredAsterisk}>*</span></label>
+                    <label htmlFor="country" className={styles.label}>Country</label>
                     <input type="text" id="country" name="country" value={data.country || ''} onChange={handleInputChange} className={`${styles.input} ${errors.country ? styles.inputError : ''}`} />
                     {/* Ensured error message exists */}
                     {errors.country && <span className={styles.errorMessage}>{errors.country}</span>}
                 </div>
                 <div className={styles.formGroup}>
-                    <label htmlFor="postalCode" className={styles.label}>Postal Code <span className={styles.requiredAsterisk}>*</span></label>
+                    <label htmlFor="postalCode" className={styles.label}>Postal Code</label>
                     <input type="text" id="postalCode" name="postalCode" value={data.postalCode || ''} onChange={handleInputChange} className={`${styles.input} ${errors.postalCode ? styles.inputError : ''}`} />
                     {/* Ensured error message exists */}
                     {errors.postalCode && <span className={styles.errorMessage}>{errors.postalCode}</span>}
@@ -399,25 +396,36 @@ const PersonalDetailsForm = ({ data, updateData, onNext, onBack }) => {
             </div>
 
 
+            {/* Full address text as imported from the master file */}
+            <div className={styles.formRow}>
+                <div className={styles.formGroup} style={{ flex: '1 1 100%' }}>
+                    <label htmlFor="permanentAddress" className={styles.label}>
+                        Permanent Address (full text)
+                        <small style={{display: 'block', fontWeight: 'normal', color: '#888'}}>As recorded in the employee master file</small>
+                    </label>
+                    <textarea id="permanentAddress" name="permanentAddress" value={data.permanentAddress || ''} onChange={handleInputChange} className={styles.textarea} rows={2} />
+                </div>
+            </div>
+
              <hr style={{borderColor: '#eee', margin: '20px 0'}}/>
              <h4>Emergency Contact</h4>
 
             {/* --- Emergency Contact --- */}
              <div className={styles.formRow}>
                 <div className={styles.formGroup}>
-                    <label htmlFor="emergencyContactName" className={styles.label}>Contact Name <span className={styles.requiredAsterisk}>*</span></label>
+                    <label htmlFor="emergencyContactName" className={styles.label}>Contact Name</label>
                     <input type="text" id="emergencyContactName" name="emergencyContactName" value={data.emergencyContactName || ''} onChange={handleInputChange} className={`${styles.input} ${errors.emergencyContactName ? styles.inputError : ''}`} />
                      {/* Ensured error message exists */}
                      {errors.emergencyContactName && <span className={styles.errorMessage}>{errors.emergencyContactName}</span>}
                 </div>
                  <div className={styles.formGroup}>
-                    <label htmlFor="emergencyContactRelation" className={styles.label}>Relation <span className={styles.requiredAsterisk}>*</span></label>
-                    <input type="text" id="emergencyContactRelation" name="emergencyContactRelation" value={data.emergencyContactRelation || ''} onChange={handleInputChange} className={`${styles.input} ${errors.emergencyContactRelation ? styles.inputError : ''}`} />
+                    <label htmlFor="relation" className={styles.label}>Relation</label>
+                    <input type="text" id="relation" name="relation" value={data.relation || ''} onChange={handleInputChange} className={`${styles.input} ${errors.relation ? styles.inputError : ''}`} />
                      {/* Ensured error message exists */}
-                     {errors.emergencyContactRelation && <span className={styles.errorMessage}>{errors.emergencyContactRelation}</span>}
+                     {errors.relation && <span className={styles.errorMessage}>{errors.relation}</span>}
                 </div>
                  <div className={styles.formGroup}>
-                    <label htmlFor="emergencyContactNumber" className={styles.label}>Contact Number <span className={styles.requiredAsterisk}>*</span></label>
+                    <label htmlFor="emergencyContactNumber" className={styles.label}>Contact Number</label>
                     <input type="tel" id="emergencyContactNumber" name="emergencyContactNumber" value={data.emergencyContactNumber || ''} onChange={handleInputChange} className={`${styles.input} ${errors.emergencyContactNumber ? styles.inputError : ''}`} />
                      {/* Ensured error message exists */}
                      {errors.emergencyContactNumber && <span className={styles.errorMessage}>{errors.emergencyContactNumber}</span>}

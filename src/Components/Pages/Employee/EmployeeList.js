@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useEmployees } from "../../../Contexts/EmployeeContext";
+import { useDepartments } from "../../../Contexts/DepartmentContext";
 import styles from "./EmployeeList.module.css";
 import { IoFilterSharp } from "react-icons/io5";
 import { BsListColumnsReverse } from "react-icons/bs";
@@ -9,6 +10,7 @@ import EmployeeActionPopup from "./ActionPopup";
 import ColumnsPopup from "./ColumnsPopup";
 import FilterPopup from "./FilterPopup";
 import SalaryStructureAssignment from "./SalaryStructureAssignment";
+import EmployeeImportModal from "./EmployeeImportModal";
 
 // ... (ALL_POSSIBLE_COLUMNS definition remains the same)
 
@@ -23,6 +25,13 @@ const ALL_POSSIBLE_COLUMNS = [
   { key: "basicSalary", label: "Basic Salary" },
   { key: "personalEmail", label: "Personal Email" },
   { key: "bankName", label: "Bank Name" },
+  { key: "employmentType", label: "Employment Type" },
+  { key: "client", label: "Client" },
+  { key: "clientBranch", label: "Client Branch" },
+  { key: "pfApplicable", label: "PF Applicable" },
+  { key: "esiApplicable", label: "ESI Applicable" },
+  { key: "dateOfBirth", label: "Date of Birth" },
+  { key: "bloodGroup", label: "Blood Group" },
   { key: "status", label: "Status" },
   { key: "action", label: "Action" },
 ].reduce((map, obj) => {
@@ -32,7 +41,9 @@ const ALL_POSSIBLE_COLUMNS = [
 
 
 const EmployeeList = () => {
-  const { employees, updateEmployeeStatus, deleteEmployee } = useEmployees();
+  const { employees, updateEmployeeStatus, deleteEmployee, refreshEmployees } = useEmployees();
+  const { refreshDepartments } = useDepartments();
+  const [isImportOpen, setIsImportOpen] = useState(false);
   const navigate = useNavigate();
   const [selectedEmployeeIds, setSelectedEmployeeIds] = useState(new Set());
   const selectAllCheckboxRef = useRef(null);
@@ -239,6 +250,10 @@ const EmployeeList = () => {
             </button>
           </>
         );
+      case "pfApplicable":
+      case "esiApplicable":
+        return value === true ? "Yes" : value === false ? "No" : "N/A";
+      case "dateOfBirth":
       case "dateOfJoining":
         try { return value ? new Date(value).toLocaleDateString() : "N/A"; }
         catch (error) { return "Invalid Date"; }
@@ -262,6 +277,7 @@ const EmployeeList = () => {
         <div className={styles.controlsContainer}>
           <button className={`${styles.iconButton} ${styles.filterButton}`} onClick={handleFilterIconClick} aria-label="Filter Employees" title="Filter Employees"> <IoFilterSharp /> </button>
           <button className={`${styles.iconButton} ${styles.columnsButton}`} onClick={handleColumnsIconClick} aria-label="Manage Columns" title="Manage Columns"> <BsListColumnsReverse /> </button>
+          <button className={styles.addButton} onClick={() => setIsImportOpen(true)}> Import from Excel </button>
           <button className={styles.addButton} onClick={handleAddEmployeeClick}> Add Employee </button>
         </div>
       </div>
@@ -336,6 +352,12 @@ const EmployeeList = () => {
         initialFilters={activeFilters}
         availableOptions={availableFilterOptions}
       />
+      {isImportOpen && (
+        <EmployeeImportModal
+          onClose={() => setIsImportOpen(false)}
+          onImported={() => Promise.all([refreshEmployees(), refreshDepartments()]).catch(() => {})}
+        />
+      )}
       <SalaryStructureAssignment
         employee={salaryStructureEmployee}
         isOpen={!!salaryStructureEmployee}

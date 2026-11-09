@@ -107,14 +107,14 @@
   .attendanceLogTable {
     display: grid;
     grid-template-columns:
-      80px
+      130px
       minmax(180px, 1.5fr)
       minmax(100px, 1fr)
       minmax(90px, 1fr)
       minmax(90px, 1fr)
       minmax(110px, 1fr)
       minmax(120px, 1fr)
-      minmax(150px, 1fr);
+      minmax(220px, 1.4fr);
     gap: 0;
     width: max-content;
     min-width: 100%;
@@ -166,9 +166,11 @@
   }
   
   .idCell.sticky {
-    width: 80px;
-    min-width: 80px;
-    max-width: 80px;
+    width: 130px;
+    min-width: 130px;
+    max-width: 130px;
+    justify-content: flex-start;
+    gap: 6px;
     left: 0;
     z-index: 3;
     border-right: 1px solid #eee;
@@ -176,7 +178,7 @@
   
   .employeeCell.sticky {
     min-width: 180px;
-    left: 80px;
+    left: 130px;
     z-index: 4;
     border-right: 1px solid #eee;
   }
@@ -231,3 +233,129 @@
     outline: 1px dotted #007bff;
     outline-offset: 2px;
   }
+
+/* --- Live attendance (Matrix COSEC) --- */
+.datePickerContainer .datePicker {
+  min-width: 150px;
+}
+
+.filterButtonActive {
+  border-color: #0d6efd;
+  color: #0d6efd;
+}
+
+.syncButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #0d6efd;
+  border-radius: 6px;
+  background-color: #0d6efd;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+.syncButton:hover:not(:disabled) {
+  background-color: #0b5ed7;
+}
+.syncButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.syncInfo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+.syncOk { color: #198754; font-weight: 500; }
+.syncFailed { color: #dc3545; font-weight: 500; }
+.syncRunning { color: #e9920f; font-weight: 500; }
+.syncMessage { color: #495057; }
+
+.clickableRow > .tableCell {
+  cursor: pointer;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: #6c757d;
+}
+
+.badgeCell {
+  gap: 6px;
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.badgeOk { background-color: #e8f5ee; color: #198754; border-color: #b7e0c9; }
+.badgeWarn { background-color: #fff6e5; color: #b26a00; border-color: #f5d79e; }
+.badgeSingle { background-color: #fdecee; color: #b02a37; border-color: #f3c2c7; }
+.badgeUnmatched { background-color: #eef0f3; color: #495057; border-color: #d3d7dc; }
+.badgeOut { background-color: #e7f0ff; color: #0d6efd; border-color: #b9d2fb; }
+
+.fallbackMark {
+  margin-left: 3px;
+  color: #b26a00;
+  font-weight: 600;
+}
+
+.detailCell {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  background-color: #fbfcfd;
+  padding: 10px 20px 14px 40px;
+  white-space: normal;
+}
+
+.punchTable {
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  min-width: 560px;
+}
+.punchTable th,
+.punchTable td {
+  padding: 6px 14px;
+  text-align: left;
+  border-bottom: 1px solid #edf0f2;
+}
+.punchTable th {
+  color: #6c757d;
+  font-weight: 600;
+}
+
+.errorMessage {
+  color: #dc3545;
+  font-style: normal;
+}
+
+.footerNote {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: #6c757d;
+}

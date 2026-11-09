@@ -9,13 +9,6 @@ const ADD_NEW_DEPARTMENT_VALUE = "__ADD_NEW_DEPARTMENT__";
 const NO_ITEMS_MESSAGE_VALUE = "__NO_ITEMS_MESSAGE__";
 const SELECT_DEPT_FIRST_VALUE = "__SELECT_DEPT_FIRST__";
 
-const employeeTypeOptions = [
-  { value: "Full-time", label: "Full-time" },
-  { value: "Part-time", label: "Part-time" },
-  { value: "Contractor", label: "Contractor" },
-  { value: "Intern", label: "Intern" },
-];
-
 const genderOptions = [
   { value: "Male", label: "Male" },
   { value: "Female", label: "Female" },
@@ -68,11 +61,18 @@ const BasicDetailsForm = ({
           },
         ]
       : (locations || []).map((loc) => ({ value: loc.name, label: loc.name }));
+    // An existing/imported employee's location may not be in this list yet.
+    if (
+      data?.workLocation &&
+      !baseOptions.some((option) => option.value === data.workLocation)
+    ) {
+      baseOptions.push({ value: data.workLocation, label: data.workLocation });
+    }
     return [
       ...baseOptions,
       { value: ADD_NEW_LOCATION_VALUE, label: "+ Add New Location" },
     ];
-  }, [locations]);
+  }, [locations, data?.workLocation]);
 
   const departmentOptions = useMemo(() => {
     const isDepartmentListEmpty = !departments || departments.length === 0;
@@ -177,41 +177,29 @@ const BasicDetailsForm = ({
     }
   };
 
+  // Required: first name, employee ID and date of joining. Everything else
+  // is optional (imported employees often lack email/department/etc.) and
+  // only format-checked when filled in.
   const validate = () => {
     let tempErrors = {};
     const currentData = data || {};
 
     if (!currentData.firstName?.trim())
       tempErrors.firstName = "First Name is required.";
-    if (!currentData.lastName?.trim())
-      tempErrors.lastName = "Last Name is required.";
     if (!currentData.employeeId?.trim())
       tempErrors.employeeId = "Employee ID is required.";
     if (!currentData.dateOfJoining)
       tempErrors.dateOfJoining = "Date of Joining is required.";
-    // *** Removed Gender validation based on the JSX below ***
-    // if (!currentData.gender) tempErrors.gender = "Gender is required.";
-    if (!currentData.workEmail?.trim())
-      tempErrors.workEmail = "Work Email is required.";
-    else if (!/\S+@\S+\.\S+/.test(currentData.workEmail))
+    if (
+      currentData.workEmail?.trim() &&
+      !/\S+@\S+\.\S+/.test(currentData.workEmail)
+    )
       tempErrors.workEmail = "Please enter a valid email address.";
-    if (!currentData.mobileNumber?.trim())
-      tempErrors.mobileNumber = "Mobile Number is required.";
-    else if (
-      !/^\+?[0-9\s-()]{10,}$/.test(
-        currentData.mobileNumber.replace(/[\s-()]/g, "")
-      )
-    ) {
-      tempErrors.mobileNumber = "Enter a valid phone number (min. 10 digits).";
-    }
-    if (!currentData.employeeType)
-      tempErrors.employeeType = "Employee Type is required.";
-    if (!currentData.workLocation)
-      tempErrors.workLocation = "Work Location is required.";
-    if (!currentData.department)
-      tempErrors.department = "Department is required.";
-    if (currentData.department && !currentData.designation) {
-      tempErrors.designation = "Designation is required.";
+    if (currentData.mobileNumber?.trim()) {
+      const numbers = currentData.mobileNumber.split(/[/,]/);
+      if (!numbers.every((n) => n.replace(/\D/g, "").length >= 10)) {
+        tempErrors.mobileNumber = "Enter a valid phone number (min. 10 digits).";
+      }
     }
     if (currentData.department && currentData.designation) {
       const selectedDeptId = departments.find(
@@ -229,7 +217,6 @@ const BasicDetailsForm = ({
     }
 
     setErrors(tempErrors);
-    console.log("Basic Details - Validation Errors:", tempErrors);
     return Object.keys(tempErrors).length === 0;
   };
 
@@ -272,10 +259,6 @@ const BasicDetailsForm = ({
   const selectedDesignationOption = findSelectedOption(
     designationOptions,
     data?.designation
-  );
-  const selectedEmployeeTypeOption = findSelectedOption(
-    employeeTypeOptions,
-    data?.employeeType
   );
   const selectedGenderOption = findSelectedOption(genderOptions, data?.gender); // Keep if gender field exists
 
@@ -408,7 +391,7 @@ const BasicDetailsForm = ({
           <div className={styles.formGroup}>
             <label htmlFor="lastName" className={styles.label}>
               {" "}
-              Last Name <span className={styles.requiredAsterisk}>*</span>{" "}
+              Last Name{" "}
             </label>
             <input
               type="text"
@@ -491,7 +474,7 @@ const BasicDetailsForm = ({
           <div className={styles.formGroup}>
             <label htmlFor="workEmail" className={styles.label}>
               {" "}
-              Work Email <span className={styles.requiredAsterisk}>*</span>{" "}
+              Work Email{" "}
             </label>
             <input
               type="email"
@@ -512,9 +495,7 @@ const BasicDetailsForm = ({
           <div className={styles.formGroup}>
             <label htmlFor="mobileNumber" className={styles.label}>
               {" "}
-              Mobile Number <span className={styles.requiredAsterisk}>
-                *
-              </span>{" "}
+              Mobile Number{" "}
             </label>
             <input
               type="tel"
@@ -537,35 +518,9 @@ const BasicDetailsForm = ({
 
         <div className={styles.formRow}>
           <div className={styles.formGroup}>
-            <label htmlFor="employeeType" className={styles.label}>
-              {" "}
-              Employee Type <span className={styles.requiredAsterisk}>
-                *
-              </span>{" "}
-            </label>
-            <Select
-              inputId="employeeType"
-              name="employeeType"
-              options={employeeTypeOptions}
-              value={selectedEmployeeTypeOption}
-              onChange={(s) => handleSelectChange("employeeType", s)}
-              styles={customSelectStyles}
-              placeholder="Select Employee Type"
-              classNamePrefix="react-select"
-              className={getSelectWrapperClass("employeeType")}
-              isClearable
-              aria-label="Select Employee Type"
-            />
-            {errors.employeeType && (
-              <span className={styles.errorMessage}>{errors.employeeType}</span>
-            )}
-          </div>
-          <div className={styles.formGroup}>
             <label htmlFor="workLocation" className={styles.label}>
               {" "}
-              Work Location <span className={styles.requiredAsterisk}>
-                *
-              </span>{" "}
+              Work Location{" "}
             </label>
             <Select
               inputId="workLocation"
@@ -592,7 +547,7 @@ const BasicDetailsForm = ({
           <div className={styles.formGroup}>
             <label htmlFor="department" className={styles.label}>
               {" "}
-              Department <span className={styles.requiredAsterisk}>*</span>{" "}
+              Department{" "}
             </label>
             <Select
               inputId="department"
@@ -614,9 +569,7 @@ const BasicDetailsForm = ({
           <div className={styles.formGroup}>
             <label htmlFor="designation" className={styles.label}>
               {" "}
-              Designation <span className={styles.requiredAsterisk}>
-                *
-              </span>{" "}
+              Designation{" "}
             </label>
             <Select
               inputId="designation"
