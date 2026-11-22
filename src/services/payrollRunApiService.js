@@ -5,7 +5,7 @@
 // async functions, camelCase objects at the JS boundary, snake_case sent to
 // the API.
 
-import { apiGet, apiGetBlob, apiPostForm, apiPostJson, triggerBlobDownload } from "./apiClient";
+import { apiDelete, apiGet, apiGetBlob, apiPostForm, apiPostJson, triggerBlobDownload } from "./apiClient";
 
 const idToString = (value) =>
   value === null || value === undefined ? value : String(value);
@@ -27,6 +27,9 @@ const runToCamel = (r) => ({
   calculatedAt: r.calculated_at,
   approvedAt: r.approved_at,
   approvedBy: r.approved_by,
+  calculatedBy: r.calculated_by || null,
+  submittedBy: r.submitted_by || null,
+  submittedAt: r.submitted_at || null,
   paidAt: r.paid_at,
   createdBy: r.created_by,
   errorMessage: r.error_message,
@@ -204,10 +207,15 @@ export const payrollRunApiService = {
     const data = await apiPostJson(`/payroll-runs/${runId}/calculate`, {});
     return runToCamel(data);
   },
+  submitRun: async (runId) => {
+    const data = await apiPostJson(`/payroll-runs/${runId}/submit`, {});
+    return runToCamel(data);
+  },
   approveRun: async (runId, approvedBy) => {
     const data = await apiPostJson(`/payroll-runs/${runId}/approve`, { approved_by: approvedBy || null });
     return runToCamel(data);
   },
+  deleteRun: (runId) => apiDelete(`/payroll-runs/${runId}`),
   cancelRun: async (runId) => {
     const data = await apiPostJson(`/payroll-runs/${runId}/cancel`, {});
     return runToCamel(data);

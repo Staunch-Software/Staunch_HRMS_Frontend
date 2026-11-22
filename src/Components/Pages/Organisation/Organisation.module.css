@@ -1,0 +1,49 @@
+/* Shared by the Organisation pages: departments, designations and locations. */
+.name {
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.description {
+  display: inline-block;
+  max-width: 360px;
+  overflow: hidden;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.formPage {
+  width: 100%;
+  max-width: 720px;
+}
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.footerActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 480px) {
+  .footerActions > * {
+    flex: 1 1 auto;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "appId": "com.staunch.hrms",
+  "appName": "Staunch HRMS",
+  "webDir": "build",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

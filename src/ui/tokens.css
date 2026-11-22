@@ -1,0 +1,103 @@
+/* Staunch HRMS design tokens. Use these variables in every CSS module;
+   never hard-code colours, radii or shadows in page styles. */
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type scale */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 22px;
+  --fs-3xl: 28px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --lh-tight: 1.25;
+  --lh-base: 1.5;
+
+  /* Surfaces and text */
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --border: #e6e9f0;
+  --border-strong: #d5dae3;
+  --text: #0f172a;
+  --text-2: #475569;
+  --muted: #94a3b8;
+  --overlay: rgba(15, 23, 42, 0.45);
+
+  /* Brand and status */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff4ff;
+  --primary-soft-2: #dbe7ff;
+  --on-primary: #ffffff;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --success-text: #15803d;
+  --warning: #d97706;
+  --warning-soft: #fef3c7;
+  --warning-text: #b45309;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --danger-hover: #b91c1c;
+  --danger-text: #b91c1c;
+  --info: #0891b2;
+  --info-soft: #cffafe;
+  --info-text: #0e7490;
+  --neutral: #64748b;
+  --neutral-soft: #f1f5f9;
+  --neutral-text: #475569;
+
+  /* Chart palette, in fixed categorical order; slate is reserved for "Other". */
+  --chart-1: #2563eb;
+  --chart-2: #14b8a6;
+  --chart-3: #f59e0b;
+  --chart-4: #8b5cf6;
+  --chart-5: #60a5fa;
+  --chart-other: #94a3b8;
+
+  /* Shape */
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-pop: 0 12px 32px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --shadow-modal: 0 24px 48px rgba(16, 24, 40, 0.18);
+  --ring: 0 0 0 3px rgba(37, 99, 235, 0.22);
+  --ring-danger: 0 0 0 3px rgba(220, 38, 38, 0.18);
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Controls */
+  --control-h-sm: 32px;
+  --control-h-md: 38px;
+
+  /* Shell */
+  --sidebar-w: 248px;
+  --sidebar-rail-w: 72px;
+  --topbar-h: 64px;
+  --page-pad: 24px;
+
+  --z-dropdown: 1450;
+  --z-drawer: 1300;
+  --z-modal: 1400;
+  --z-toast: 1500;
+  --z-tooltip: 1600;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}

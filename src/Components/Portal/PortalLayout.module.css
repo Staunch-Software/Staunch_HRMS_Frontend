@@ -1,0 +1,52 @@
+/* The portal shell reuses MainLayout.module.css, Sidebar and the TopSection
+   styles; only portal-specific bits live here. */
+.hrLink {
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .hrLabel {
+    display: none;
+  }
+}
+
+/* Bottom tab bar, phones only. */
+.bottomBar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .bottomBar {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: space-around;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+    z-index: 2;
+  }
+
+  .tab {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 11px;
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .tabActive {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+}

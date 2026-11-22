@@ -1,290 +1,107 @@
-import React, { useState, useEffect, lazy, Suspense } from "react";
-import Sidebar from "./Sidebar";
-import TopSection from "./TopSection";
-import styles from "./Dashboard.module.css"; // Import the Dashboard styles
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend,
-  LineElement,
-  PointElement,
-  LineController,
-  BarController,
-} from "chart.js";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUsers, faMoneyBillAlt, faCalendarAlt, faBriefcase } from "@fortawesome/free-solid-svg-icons";
-import { apiGet } from "../../services/apiClient";
+import React, { useCallback, useEffect, useState } from "react";
+import { CalendarDays, RefreshCw } from "lucide-react";
+import styles from "./Dashboard.module.css";
+import { Page } from "../../ui/PageHeader";
+import Alert from "../../ui/Alert";
+import Button from "../../ui/Button";
+import IconButton from "../../ui/IconButton";
+import { formatDate } from "../../ui/format";
+import { getStoredUser } from "../../services/authService";
+import { getDashboardOverview } from "../../services/dashboardApiService";
+import { toSyncStatus } from "../../services/attendanceApiService";
+import SyncStaleAlert from "./Attendance/SyncStaleAlert";
+import DashboardStats from "./Dashboard/DashboardStats";
+import PayrollTrendCard from "./Dashboard/PayrollTrendCard";
+import AttendanceTrendCard from "./Dashboard/AttendanceTrendCard";
+import HeadcountCard from "./Dashboard/HeadcountCard";
+import RecentRunsCard from "./Dashboard/RecentRunsCard";
+import PendingApprovalsCard from "./Dashboard/PendingApprovalsCard";
+import QuickActions from "./Dashboard/QuickActions";
 
-// Register Chart.js components
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend,
-  LineElement,
-  PointElement,
-  LineController,
-  BarController
-);
+const greetingFor = (hour) => (hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening");
 
-// Lazy load charts for performance optimization
-const Line = lazy(() =>
-  import("react-chartjs-2").then((mod) => ({ default: mod.Line }))
-);
-const Bar = lazy(() =>
-  import("react-chartjs-2").then((mod) => ({ default: mod.Bar }))
-);
+const firstName = (user) => {
+  const name = user?.employee_name || user?.username || "";
+  return name.split(/\s+/)[0] || "there";
+};
 
 const Dashboard = () => {
-  const [payrollSummary, setPayrollSummary] = useState({
-    totalPayroll: 0,
-    averageSalary: 0,
-    employeesPaid: 0,
-    taxesWithheld: 0,
-    deductions: 0,
-  });
-  const [payrollTrendsData, setPayrollTrendsData] = useState(null);
-  const [departmentPayrollData, setDepartmentPayrollData] = useState(null);
+  const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [lastPayrollMonth, setLastPayrollMonth] = useState("");
-  const [employeeCount, setEmployeeCount] = useState(0);
-  const [totalPayroll, setTotalPayroll] = useState(1000000);
-  const lastPayrollDate = new Date()
-    .toLocaleDateString("en-GB")
-    .replace(/\//g, "-");
+  const [error, setError] = useState("");
+  const user = getStoredUser();
+  const now = new Date();
 
-  useEffect(() => {
-    const fetchPayrollSummary = async () => {
-      try {
-        const data = await apiGet("/payroll-summary");
-        setPayrollSummary(data);
-        setEmployeeCount(data.employeesPaid);
-      } catch (error) {
-        console.error("Error fetching payroll summary:", error);
-      }
-    };
-    fetchPayrollSummary();
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      setData(await getDashboardOverview());
+    } catch (err) {
+      setError(err.message || "Could not load the dashboard.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const getLastSixMonths = () => {
-    const months = [
-      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-    ];
-    const today = new Date();
-    let currentMonth = today.getMonth();
-    return Array.from({ length: 6 }, () => {
-      const month = months[currentMonth];
-      currentMonth = (currentMonth - 1 + 12) % 12;
-      return month;
-    }).reverse();
-  };
-
-  const generateRandomPayrollData = (numMonths) =>
-    Array.from({ length: numMonths }, () =>
-      Math.floor(Math.random() * (800000 - 700000 + 1)) + 700000
-    );
-
-  const generateRandomDepartmentData = () => {
-    const departments = ["Sales", "Marketing", "Engineering", "HR"];
-    return departments.map(() =>
-      Math.floor(Math.random() * (250000 - 80000 + 1)) + 80000
-    );
-  };
-
-  const getLastPayrollMonth = () => {
-    const months = [
-      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-    ];
-    return months[(new Date().getMonth() - 1 + 12) % 12];
-  };
-
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        await new Promise((resolve) => setTimeout(resolve, 500)); // Simulating API delay
+    load();
+  }, [load]);
 
-        const monthLabels = getLastSixMonths();
-        const payrollData = generateRandomPayrollData(monthLabels.length);
-        const departmentData = generateRandomDepartmentData();
-
-        setPayrollTrendsData({
-          labels: monthLabels,
-          datasets: [{
-            label: "Payroll Amount",
-            data: payrollData,
-            backgroundColor: "rgba(75, 192, 192, 0.2)",
-            borderColor: "rgba(75, 192, 192, 1)",
-            borderWidth: 1,
-          }],
-        });
-
-        setDepartmentPayrollData({
-          labels: ["Sales", "Marketing", "Engineering", "HR"],
-          datasets: [{
-            label: "Payroll Expense",
-            data: departmentData,
-            backgroundColor: [
-              "rgba(255, 99, 132, 0.2)", "rgba(54, 162, 235, 0.2)",
-              "rgba(255, 206, 86, 0.2)", "rgba(75, 192, 192, 0.2)"
-            ],
-            borderColor: [
-              "rgba(255, 99, 132, 1)", "rgba(54, 162, 235, 1)",
-              "rgba(255, 206, 86, 1)", "rgba(75, 192, 192, 1)"
-            ],
-            borderWidth: 1,
-          }],
-        });
-
-        setLastPayrollMonth(getLastPayrollMonth());
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
+  const att = data?.attendance_today;
 
   return (
-    <div className={styles.dashboardContainer}>
-
-      <div className={styles.mainContent}>
-
-
-        {/* Main Content Area */}
-        <div className={styles.contentArea}>
-          <h1 className={styles.dashboardTitle}>Payroll</h1>
-
-          {loading ? (
-            <p>Loading dashboard data...</p>
-          ) : (
-            <>
-              {/* KPI Section with Data Cards and Comparisons */}
-              <div className={styles.kpiSection}>
-                <div className={styles.kpiCard}>
-                  <FontAwesomeIcon
-                    icon={faUsers}
-                    style={{ color: "#098aec" }}
-                    className={styles.kpiIcon}
-                  />
-                  <h3>{employeeCount}</h3>
-
-                  <p>Total Employees</p>
-                </div>
-
-                <div className={styles.kpiCard}>
-                  <FontAwesomeIcon
-                    icon={faMoneyBillAlt}
-                    className={styles.kpiIcon}
-                  />
-                  <h3>Rs. {totalPayroll.toLocaleString()}</h3>
-                  <p>Total Payroll</p>
-                </div>
-
-                <div className={styles.kpiCard}>
-                  <FontAwesomeIcon
-                    icon={faCalendarAlt}
-                    style={{ color: "red" }}
-                    className={styles.kpiIcon}
-                  />
-                  <h3>{lastPayrollDate}</h3>
-                  <p>Last Payroll Date</p>
-                </div>
-              </div>
-
-              {/* Chart Section */}
-              <div className={styles.chartSection}>
-                <div className={styles.chartContainer}>
-                  <h2>Payroll Trends</h2>
-                  {payrollTrendsData ? (
-                    <Suspense fallback={<div>Loading Payroll Trends...</div>}>
-                      <Line data={payrollTrendsData} />
-                    </Suspense>
-                  ) : (
-                    <p>No Payroll Trends data available.</p>
-                  )}
-                </div>
-
-                <div className={styles.chartContainer}>
-                  <h2>
-                    Payroll by Department (Last Payroll Month:{" "}
-                    {lastPayrollMonth})
-                  </h2>
-                  {departmentPayrollData ? (
-                    <Suspense
-                      fallback={<div>Loading Payroll by Department...</div>}
-                    >
-                      <Bar data={departmentPayrollData} />
-                    </Suspense>
-                  ) : (
-                    <p>No Payroll by Department data available.</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Summary Table Section */}
-              <div className={styles.summaryTable}>
-                <h2>Payroll Summary</h2>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Metric</th>
-                      <th>Value (Rs.)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Total Payroll</td>
-                      <td>{payrollSummary.totalPayroll.toLocaleString()}</td>
-                    </tr>
-                    <tr>
-                      <td>Average Salary</td>
-                      <td>{payrollSummary.averageSalary.toLocaleString()}</td>
-                    </tr>
-                    <tr>
-                      <td>Employees Paid</td>
-                      <td>{payrollSummary.employeesPaid}</td>
-                    </tr>
-                    <tr>
-                      <td>Taxes Withheld</td>
-                      <td>{payrollSummary.taxesWithheld.toLocaleString()}</td>
-                    </tr>
-                    <tr>
-                      <td>Total Deductions</td>
-                      <td>{payrollSummary.deductions.toLocaleString()}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Quick Actions Section */}
-              {/* <div className={styles.quickActionsSection}>
-                <h2>Quick Actions</h2>
-                <div className={styles.actionButtons}>
-                  <button>
-                    <FontAwesomeIcon
-                      icon={faBriefcase}
-                      className={styles.actionIcon}
-                    />
-                    Run Payroll
-                  </button>
-                </div>
-              </div> */}
-            </>
-          )}
+    <Page>
+      <div className={styles.greeting}>
+        <div>
+          <h2 className={styles.hello}>
+            {greetingFor(now.getHours())}, {firstName(user)}
+          </h2>
+          <p className={styles.helloSub}>Here is what is happening across your workforce today.</p>
+        </div>
+        <div className={styles.greetingRight}>
+          <span className={styles.dateChip}>
+            <CalendarDays aria-hidden="true" />
+            {formatDate(now, "long")}
+          </span>
+          <IconButton icon={RefreshCw} label="Refresh dashboard" variant="secondary" onClick={load} disabled={loading} />
         </div>
       </div>
-    </div>
+
+      {error && (
+        <Alert
+          tone="danger"
+          title="The dashboard could not be loaded"
+          action={<Button size="sm" onClick={load}>Try again</Button>}
+        >
+          {error}
+        </Alert>
+      )}
+      {!loading && <SyncStaleAlert status={toSyncStatus(data?.attendance_sync)} onSynced={load} />}
+      {!loading && att?.has_data && !att.is_today && (
+        <Alert tone="info">
+          No attendance has been recorded for today yet, so today's attendance figures show{" "}
+          {formatDate(att.date, "long")}, the latest day with data.
+        </Alert>
+      )}
+
+      <DashboardStats data={data} loading={loading} />
+
+      <div className={styles.row}>
+        <PayrollTrendCard trend={data?.payroll_trend} summary={data?.payroll_summary} loading={loading} />
+        <HeadcountCard headcount={data?.headcount} loading={loading} />
+      </div>
+
+      <div className={styles.row}>
+        <AttendanceTrendCard trend={data?.attendance_trend} loading={loading} />
+        <QuickActions />
+      </div>
+
+      <div className={styles.row}>
+        <RecentRunsCard runs={data?.recent_runs} loading={loading} />
+        <PendingApprovalsCard pending={data?.pending_approvals} loading={loading} />
+      </div>
+    </Page>
   );
 };
 

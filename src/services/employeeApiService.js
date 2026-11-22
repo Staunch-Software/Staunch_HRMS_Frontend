@@ -15,6 +15,9 @@
 
 import { apiGet, apiPostJson, apiPatchJson, apiPutJson, apiDelete, apiPostForm } from "./apiClient";
 
+// Aadhaar, PAN and bank account numbers come back masked (e.g. "XXXXXXXX1234").
+// Sending a masked value (or null) back tells the backend to keep the stored one.
+
 // Employee master-data fields that map 1:1 between the API (snake_case) and
 // the frontend employee object / form state (camelCase).
 const MASTER_TEXT_FIELDS = [
@@ -53,6 +56,7 @@ const MASTER_DATE_FIELDS = [
   ["dateOfBirth", "date_of_birth"],
   ["contractStartDate", "contract_start_date"],
   ["contractEndDate", "contract_end_date"],
+  ["noticeStartDate", "notice_start_date"],
 ];
 const MASTER_BOOL_FIELDS = [
   ["pfApplicable", "pf_applicable"],
@@ -150,6 +154,8 @@ const toDenormalizedEmployee = (apiEmployee, { departments, designations, locati
     basicSalary: apiEmployee.basic_salary,
     mobileNumber: apiEmployee.mobile_number,
     gender: apiEmployee.gender,
+    reportingManagerId: idToString(apiEmployee.reporting_manager_id) ?? null,
+    reportingManagerName: apiEmployee.reporting_manager_name || null,
     ...masterFieldsFromApi(apiEmployee),
   };
 };
@@ -187,6 +193,10 @@ const toApiEmployeePayload = (employeeData, locations) => ({
       : null,
   mobile_number: employeeData.mobileNumber || null,
   gender: employeeData.gender || null,
+  // Only sent when the caller knows the field, so a partial update can't clear it.
+  ...("reportingManagerId" in employeeData
+    ? { reporting_manager_id: employeeData.reportingManagerId ? parseInt(employeeData.reportingManagerId, 10) : null }
+    : {}),
   ...masterFieldsToApi(employeeData),
 });
 
@@ -265,6 +275,11 @@ export const employeeApiService = {
 
   getBankAccount: async (employeeId) => {
     return apiGet(`/employees/${employeeId}/bank-account`);
+  },
+
+  // Unmasked aadhaar_number / pan_number / account_number for the edit form's Reveal.
+  getSensitiveDetails: async (employeeId) => {
+    return apiGet(`/employees/${employeeId}/sensitive`);
   },
 
   updateBankAccount: async (employeeId, bankAccountData) => {

@@ -1,79 +1,31 @@
-// AttendancePage.js
-import React, { useRef, useEffect } from 'react';
-import { Link, useLocation, Route, Routes, Navigate } from 'react-router-dom';
-import styles from '../Leave/LeavePage.module.css'; // Reusing styles
-import AttendanceLogContent from './AttendanceLogContent';
-import ShiftScheduleContent from './AttendanceRulesContent';
-import AttendanceSettingsContent from './AttendanceSettingsContent';
+import React from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { CalendarRange, ClipboardList, Smartphone } from "lucide-react";
+import { Page } from "../../../ui/PageHeader";
+import Tabs from "../../../ui/Tabs";
+import AttendanceLogContent from "./AttendanceLogContent";
+import MonthlySummaryContent from "./MonthlySummaryContent";
+import MobilePunchesContent from "./MobilePunchesContent";
 
-const AttendancePage = () => {
-    const location = useLocation();
-    const navRef = useRef(null);
-    const lineRef = useRef(null);
+const TABS = [
+  { to: "/app/attendance/attendance-log", label: "Attendance Log", icon: ClipboardList },
+  { to: "/app/attendance/monthly-summary", label: "Monthly Summary", icon: CalendarRange },
+  { to: "/app/attendance/mobile-punches", label: "Mobile punches", icon: Smartphone },
+];
 
-    useEffect(() => {
-        const handleActive = () => {
-            if (navRef.current.querySelector("." + styles.activeLink)) {
-                const active = navRef.current.querySelector("." + styles.activeLink);
-                const left = active.offsetLeft + "px";
-                lineRef.current.style.left = left;
-            }
-        }
-
-        handleActive();
-
-        window.addEventListener("resize", handleActive)
-        return () => {
-            window.removeEventListener('resize', handleActive);
-        }
-    }, [location]);
-
-
-    const isActive = (path) => location.pathname.startsWith(path) ? styles.activeLink : '';
-
-    return (
-        <div className={styles.leaveLogPage}>
-            <nav className={styles.leaveNav} ref={navRef}>
-                 <div className={styles.navIndicator} ref={lineRef}></div>
-                <ul className={styles.leaveNavList}>
-                    <li className={styles.leaveNavItem}>
-                        <Link
-                            to="/app/attendance/attendance-log"
-                            className={`${styles.leaveNavLink} ${isActive('/app/attendance/attendance-log')}`}
-                        >
-                            Attendance Log
-                        </Link>
-                    </li>
-                    <li className={styles.leaveNavItem}>
-                        <Link
-                             to="/app/attendance/shift-schedule"
-                             className={`${styles.leaveNavLink} ${isActive('/app/attendance/shift-schedule')}`}
-                        >
-                            Attendance Rules
-                        </Link>
-                    </li>
-                    <li className={styles.leaveNavItem}>
-                        <Link
-                            to="/app/attendance/settings"
-                            className={`${styles.leaveNavLink} ${isActive('/app/attendance/settings')}`}
-                        >
-                            Settings
-                        </Link>
-                    </li>
-                </ul>
-            </nav>
-
-            <div className={styles.leaveContent}>
-                <Routes>
-                    <Route index element={<Navigate to="attendance-log" replace />} />
-                    <Route path="attendance-log" element={<AttendanceLogContent />} />
-                    <Route path="shift-schedule" element={<ShiftScheduleContent />} />
-                    <Route path="settings" element={<AttendanceSettingsContent />} />
-                    <Route path="*" element={<Navigate to="attendance-log" replace />} />
-                </Routes>
-            </div>
-        </div>
-    );
-};
+const AttendancePage = () => (
+  <Page>
+    <Tabs items={TABS} ariaLabel="Attendance sections" />
+    <Routes>
+      <Route index element={<Navigate to="attendance-log" replace />} />
+      <Route path="attendance-log" element={<AttendanceLogContent />} />
+      <Route path="monthly-summary" element={<MonthlySummaryContent />} />
+      <Route path="mobile-punches" element={<MobilePunchesContent />} />
+      <Route path="shift-schedule" element={<Navigate to="/app/settings/attendance" replace />} />
+      <Route path="settings" element={<Navigate to="/app/settings/attendance" replace />} />
+      <Route path="*" element={<Navigate to="attendance-log" replace />} />
+    </Routes>
+  </Page>
+);
 
 export default AttendancePage;

@@ -1,0 +1,116 @@
+/* Leave types list and add / edit form (Settings > Leave). */
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.name {
+  font-weight: var(--fw-medium);
+}
+
+.description {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  white-space: normal;
+}
+
+.upper input {
+  text-transform: uppercase;
+}
+
+.upper input::placeholder {
+  text-transform: none;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+@media (max-width: 640px) {
+  .rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Service tiers (credit monthly by length of service). */
+.helper {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.tierTableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.tierTable {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+
+.tierTable th {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-2);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tierTable td {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.tierRemove {
+  width: 48px;
+  text-align: right;
+}
+
+.tierFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.cutoff {
+  width: 96px;
+}
+
+.error {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--danger-text);
+}
+
+.tierSummary {
+  font-size: var(--fs-sm);
+  white-space: normal;
+}
+
+.cutoffField {
+  max-width: 360px;
+}

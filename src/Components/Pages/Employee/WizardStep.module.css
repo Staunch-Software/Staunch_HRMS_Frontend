@@ -1,0 +1,27 @@
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.addNewOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+  font-weight: var(--fw-medium);
+}
+
+.addNewOption svg {
+  width: 15px;
+  height: 15px;
+}
+
+.uppercase input {
+  text-transform: uppercase;
+}
+
+.readOnlyValue input {
+  color: var(--text-2);
+}

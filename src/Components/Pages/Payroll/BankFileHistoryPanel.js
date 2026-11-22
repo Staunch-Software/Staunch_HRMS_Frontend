@@ -1,34 +1,22 @@
-// src/Components/Pages/Payroll/BankFileHistoryPanel.js
-//
-// Lists previously generated bank disbursement batches for a payroll run
-// (filename, generated-at, version, status) with a "Download" button per
-// row. Every generated batch is persisted (never regenerated on demand),
-// so re-downloading an older version returns exactly what was originally
-// produced for it.
-//
-// For an icici_bulk_salary_txt_v1 batch, also shows:
-// - "Submit to ICICI (API)": disabled with a tooltip if the backend
-//   reports ICICI credentials aren't configured (iciciConfigStatus prop,
-//   fetched once by PayBatchPage via GET /icici/config-status). Otherwise
-//   drives the two-step OTP flow — first click triggers the OTP SMS, an
-//   inline input then collects the OTP for the second click which
-//   actually submits the file.
-// - "Check Status": shown once the batch has an icici_file_sequence_num
-//   (i.e. has been submitted), calls the Reverse MIS status endpoint and
-//   renders the per-beneficiary results inline.
+// Previously generated bank disbursement batches for a payroll run, each with
+// a Download button. Batches are persisted, so re-downloading an older version
+// returns exactly what was produced for it. ICICI-format batches also get the
+// API flow (IciciSubmitSection): "Submit to ICICI" (disabled with the reason when
+// credentials are not configured) -> OTP -> submit, then "Check status".
 import React, { useState } from "react";
-import styles from "./BankFileHistoryPanel.module.css";
+import { Download, FileText } from "lucide-react";
+import { Badge, Button, EmptyState, KeyValue, StatusPill, formatDate, formatNumber, formatTime, useToast } from "../../../ui";
 import { payrollRunApiService } from "../../../services/payrollRunApiService";
+import { money } from "./runFormat";
+import IciciSubmitSection from "./PayBatch/IciciSubmitSection";
+import styles from "./BankFileHistoryPanel.module.css";
 
 const ICICI_FORMAT_KEY = "icici_bulk_salary_txt_v1";
 
-const formatDateTime = (value) => {
-  if (!value) return "-";
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? value : d.toLocaleString();
-};
+const formatDateTime = (value) => (value ? `${formatDate(value)}, ${formatTime(value)}` : "-");
 
 const BankFileHistoryPanel = ({ batches, runId, iciciConfigStatus, onBatchUpdated }) => {
+  const toast = useToast();
   const [downloadingId, setDownloadingId] = useState(null);
   const [submittingId, setSubmittingId] = useState(null);
   const [otpByBatch, setOtpByBatch] = useState({});
@@ -39,13 +27,15 @@ const BankFileHistoryPanel = ({ batches, runId, iciciConfigStatus, onBatchUpdate
   const [statusErrorByBatch, setStatusErrorByBatch] = useState({});
 
   if (!batches || batches.length === 0) {
-    return <p className={styles.empty}>No bank files generated yet for this run.</p>;
+    return <EmptyState compact icon={FileText} title="No bank files yet" text="Generate one above for this run." />;
   }
 
   const handleDownload = async (batch) => {
     setDownloadingId(batch.id);
     try {
       await payrollRunApiService.downloadDisbursementBatch(batch.id, batch.fileName);
+    } catch (err) {
+      toast.error(err.message || "Download failed.", "Could not download");
     } finally {
       setDownloadingId(null);
     }
@@ -59,12 +49,11 @@ const BankFileHistoryPanel = ({ batches, runId, iciciConfigStatus, onBatchUpdate
       const result = await payrollRunApiService.submitDisbursementBatchToICICI(runId, batch.id, otp);
       setSubmitMessageByBatch((prev) => ({ ...prev, [batch.id]: result.message }));
       if (!result.otpRequested) {
-        // Bulk payment call completed — clear the OTP field.
+        // Bulk payment call completed - clear the OTP field.
         setOtpByBatch((prev) => ({ ...prev, [batch.id]: "" }));
       }
-      // Refresh either way: the OTP-request step sets icici_otp_pending on
-      // the batch (so the OTP input appears), and the final submit step
-      // sets icici_file_sequence_num (so the Check Status button appears).
+      // Refresh either way: the OTP step sets icici_otp_pending (OTP input appears),
+      // the final step sets icici_file_sequence_num (Check Status appears).
       if (onBatchUpdated) onBatchUpdated();
     } catch (err) {
       setSubmitErrorByBatch((prev) => ({ ...prev, [batch.id]: err.message || "Submission to ICICI failed." }));
@@ -89,149 +78,61 @@ const BankFileHistoryPanel = ({ batches, runId, iciciConfigStatus, onBatchUpdate
   const iciciDisabledReason = !iciciConfigStatus
     ? "Checking ICICI configuration..."
     : !iciciConfigStatus.configured
-    ? `ICICI API credentials not configured — missing: ${(iciciConfigStatus.missingFields || []).join(", ")}. ` +
+    ? `ICICI API credentials not configured - missing: ${(iciciConfigStatus.missingFields || []).join(", ")}. ` +
       "Obtain these from your ICICI relationship manager and set them in backend/.env."
     : null;
 
   return (
-    <div className={styles.container}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>Version</th>
-            <th>File Name</th>
-            <th>Format</th>
-            <th>Generated At</th>
-            <th>Employees</th>
-            <th>Total Amount</th>
-            <th>Status</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {batches.map((batch) => {
-            const isIciciFormat = batch.formatKey === ICICI_FORMAT_KEY;
-            const isSubmitted = Boolean(batch.iciciFileSequenceNum);
-            return (
-              <React.Fragment key={batch.id}>
-                <tr>
-                  <td>
-                    <span className={styles.versionBadge}>v{batch.version}</span>
-                  </td>
-                  <td>{batch.fileName}</td>
-                  <td>{batch.formatKey}</td>
-                  <td>{formatDateTime(batch.generatedAt)}</td>
-                  <td>{batch.totalEmployeeCount}</td>
-                  <td>₹{Number(batch.totalAmount).toFixed(2)}</td>
-                  <td>{batch.status}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className={styles.downloadButton}
-                      onClick={() => handleDownload(batch)}
-                      disabled={downloadingId === batch.id}
-                    >
-                      {downloadingId === batch.id ? "Downloading..." : "Download"}
-                    </button>
-                  </td>
-                </tr>
-                {isIciciFormat && (
-                  <tr>
-                    <td colSpan={8}>
-                      <div className={styles.iciciPanel}>
-                        {!isSubmitted && (
-                          <div className={styles.iciciSubmitRow}>
-                            {batch.iciciOtpPending && (
-                              <input
-                                type="text"
-                                className={styles.otpInput}
-                                placeholder="Enter OTP"
-                                value={otpByBatch[batch.id] || ""}
-                                onChange={(e) =>
-                                  setOtpByBatch((prev) => ({ ...prev, [batch.id]: e.target.value }))
-                                }
-                              />
-                            )}
-                            <button
-                              type="button"
-                              className={styles.downloadButton}
-                              onClick={() => handleSubmit(batch)}
-                              disabled={Boolean(iciciDisabledReason) || submittingId === batch.id}
-                              title={iciciDisabledReason || undefined}
-                            >
-                              {submittingId === batch.id
-                                ? "Submitting..."
-                                : batch.iciciOtpPending
-                                ? "Confirm OTP & Submit"
-                                : "Submit to ICICI (API)"}
-                            </button>
-                          </div>
-                        )}
-                        {submitMessageByBatch[batch.id] && (
-                          <p className={styles.iciciMessage}>{submitMessageByBatch[batch.id]}</p>
-                        )}
-                        {submitErrorByBatch[batch.id] && (
-                          <p className={styles.iciciError}>{submitErrorByBatch[batch.id]}</p>
-                        )}
-
-                        {isSubmitted && (
-                          <div className={styles.iciciSubmitRow}>
-                            <span>File Sequence No: {batch.iciciFileSequenceNum}</span>
-                            <button
-                              type="button"
-                              className={styles.downloadButton}
-                              onClick={() => handleCheckStatus(batch)}
-                              disabled={checkingStatusId === batch.id}
-                            >
-                              {checkingStatusId === batch.id ? "Checking..." : "Check Status"}
-                            </button>
-                          </div>
-                        )}
-                        {statusErrorByBatch[batch.id] && (
-                          <p className={styles.iciciError}>{statusErrorByBatch[batch.id]}</p>
-                        )}
-                        {statusByBatch[batch.id] && (
-                          <div className={styles.iciciStatusBlock}>
-                            <p>
-                              File status: <strong>{statusByBatch[batch.id].fileStatusCode}</strong> —{" "}
-                              {statusByBatch[batch.id].fileStatusDescription}
-                            </p>
-                            {statusByBatch[batch.id].transactions.length > 0 && (
-                              <table className={styles.table}>
-                                <thead>
-                                  <tr>
-                                    <th>Credit A/c</th>
-                                    <th>IFSC</th>
-                                    <th>Amount</th>
-                                    <th>Host Status</th>
-                                    <th>Remarks</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {statusByBatch[batch.id].transactions.map((txn, idx) => (
-                                    <tr key={idx}>
-                                      <td>{txn.creditAccountNumber || txn.raw}</td>
-                                      <td>{txn.ifscCode}</td>
-                                      <td>{txn.totalAmount}</td>
-                                      <td>{txn.hostResponseMessage || txn.transactionStatus}</td>
-                                      <td>{txn.transactionRemarks}</td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </React.Fragment>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <ul className={styles.list}>
+      {batches.map((batch) => (
+        <li key={batch.id} className={styles.batch}>
+          <div className={styles.batchHead}>
+            <Badge tone="primary" size="sm">
+              v{batch.version}
+            </Badge>
+            <span className={styles.fileName} title={batch.fileName}>
+              {batch.fileName}
+            </span>
+            <StatusPill status={batch.status} size="sm" />
+            <Button
+              size="sm"
+              iconLeft={Download}
+              className={styles.download}
+              loading={downloadingId === batch.id}
+              onClick={() => handleDownload(batch)}
+            >
+              Download
+            </Button>
+          </div>
+          <KeyValue
+            columns={4}
+            className={styles.meta}
+            items={[
+              { label: "Format", value: <code className={styles.code}>{batch.formatKey}</code> },
+              { label: "Generated", value: formatDateTime(batch.generatedAt) },
+              { label: "Employees", value: formatNumber(batch.totalEmployeeCount) },
+              { label: "Total amount", value: money(batch.totalAmount) },
+            ]}
+          />
+          {batch.formatKey === ICICI_FORMAT_KEY && (
+            <IciciSubmitSection
+              batch={batch}
+              disabledReason={iciciDisabledReason}
+              otp={otpByBatch[batch.id]}
+              onOtpChange={(value) => setOtpByBatch((prev) => ({ ...prev, [batch.id]: value }))}
+              submitting={submittingId === batch.id}
+              onSubmit={() => handleSubmit(batch)}
+              message={submitMessageByBatch[batch.id]}
+              submitError={submitErrorByBatch[batch.id]}
+              checking={checkingStatusId === batch.id}
+              onCheckStatus={() => handleCheckStatus(batch)}
+              status={statusByBatch[batch.id]}
+              statusError={statusErrorByBatch[batch.id]}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
   );
 };
 

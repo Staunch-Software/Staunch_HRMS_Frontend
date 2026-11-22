@@ -1,0 +1,83 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+
+.required {
+  margin-left: 2px;
+  color: var(--danger);
+}
+
+.optional {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.help {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--danger-text);
+}
+
+.errorIcon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+/* horizontal: label column on the left (settings forms) */
+.horizontal {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) minmax(0, 1fr);
+  align-items: start;
+  gap: 4px var(--space-5);
+}
+
+.horizontal .labelRow {
+  padding-top: 9px;
+}
+
+.horizontal .help,
+.horizontal .error {
+  grid-column: 2;
+}
+
+@media (max-width: 640px) {
+  .horizontal {
+    grid-template-columns: 1fr;
+  }
+
+  .horizontal .labelRow {
+    padding-top: 0;
+  }
+
+  .horizontal .help,
+  .horizontal .error {
+    grid-column: 1;
+  }
+}

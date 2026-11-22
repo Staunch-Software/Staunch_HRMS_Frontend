@@ -1,0 +1,237 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.errorAlert {
+  margin-bottom: var(--space-4);
+}
+
+.back {
+  margin-right: auto;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.muted {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.monthRow {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+}
+
+.monthField {
+  width: 200px;
+}
+
+.monthRow > button {
+  margin-bottom: 9px;
+}
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-4);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+
+.dropZone:hover,
+.dropZoneActive {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.dropZone:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.dropZoneFilled {
+  border-style: solid;
+  border-color: var(--primary-soft-2);
+}
+
+.dropIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.dropIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dropTitle {
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.dropHint {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--space-2);
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.summaryValue {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.summaryLabel {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.summaryBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.summaryBar strong {
+  color: var(--text);
+}
+
+.tableFrame {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.skipped td {
+  opacity: 0.55;
+}
+
+.blockedRow td {
+  background: var(--danger-soft);
+}
+
+.employeeCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.candidates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.chip {
+  padding: 3px 10px;
+  border: 1px solid var(--primary-soft-2);
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--primary-soft-2);
+}
+
+.chip:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.issues {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-xs);
+}
+
+.errorText {
+  color: var(--danger-text);
+}
+
+.warningText {
+  color: var(--warning-text);
+}
+
+.resultList {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+}
+
+.skippedList {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) 30px;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}

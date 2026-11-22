@@ -1,169 +1,97 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import Select from 'react-select';
-import { useDepartments } from '../../../Contexts/DepartmentContext';
-import styles from './AddDesignation.module.css';
+// Add a designation inside a department (/app/organisation/designations/add).
+import React, { useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useDepartments } from "../../../Contexts/DepartmentContext";
+import { Alert, Button, Card, FormField, PageHeader, Select, TextInput } from "../../../ui";
+import { FormGrid } from "../../Shared/FormLayout";
+import styles from "../Organisation/Organisation.module.css";
+
+const LIST_PATH = "/app/organisation/designations";
 
 const AddDesignation = () => {
-    const { departments, addDesignation } = useDepartments();
-    const navigate = useNavigate();
-    const location = useLocation();
+  const { departments, addDesignation } = useDepartments();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [designationName, setDesignationName] = useState("");
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState(location.state?.departmentId || "");
+  const [error, setError] = useState("");
+  const [formErrors, setFormErrors] = useState({});
 
-    const [designationName, setDesignationName] = useState('');
-    const [selectedDepartmentId, setSelectedDepartmentId] = useState(location.state?.departmentId || '');
-    const [error, setError] = useState('');
-    const [formErrors, setFormErrors] = useState({});
+  const departmentOptions = useMemo(() => {
+    if (!departments || departments.length === 0) {
+      return [{ value: "", label: "No departments available", isDisabled: true }];
+    }
+    return departments
+      .map((dept) => ({ value: dept.id, label: `${dept.name} (${dept.code})` }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [departments]);
 
-    const departmentOptions = useMemo(() => {
-        if (!departments || departments.length === 0) {
-            return [{ value: '', label: 'No departments available', isDisabled: true }];
-        }
-        return (departments || [])
-            .map(dept => ({
-                value: dept.id,
-                label: `${dept.name} (${dept.code})`
-            }))
-            .sort((a, b) => a.label.localeCompare(b.label));
-    }, [departments]);
+  const handleNameChange = (e) => {
+    setDesignationName(e.target.value);
+    if (formErrors.designationName) setFormErrors((prev) => ({ ...prev, designationName: null }));
+  };
 
-    const handleNameChange = (e) => {
-        setDesignationName(e.target.value);
-        if (formErrors.designationName) {
-            setFormErrors(prev => ({ ...prev, designationName: null }));
-        }
-    };
+  const handleDepartmentChange = (value) => {
+    setSelectedDepartmentId(value ?? "");
+    if (formErrors.departmentId) setFormErrors((prev) => ({ ...prev, departmentId: null }));
+  };
 
-    const handleDepartmentChange = (selectedOption) => {
-        setSelectedDepartmentId(selectedOption ? selectedOption.value : '');
-        if (formErrors.departmentId) {
-            setFormErrors(prev => ({ ...prev, departmentId: null }));
-        }
-    };
+  const validate = () => {
+    const tempErrors = {};
+    if (!designationName.trim()) tempErrors.designationName = "Designation name cannot be empty.";
+    else if (designationName.length > 100) tempErrors.designationName = "Designation name cannot exceed 100 characters.";
+    if (!selectedDepartmentId) tempErrors.departmentId = "Please select the department this designation belongs to.";
+    setFormErrors(tempErrors);
+    return Object.keys(tempErrors).length === 0;
+  };
 
-    const validate = () => {
-        let tempErrors = {};
-        if (!designationName.trim()) {
-            tempErrors.designationName = 'Designation name cannot be empty.';
-        } else if (designationName.length > 100) {
-            tempErrors.designationName = 'Designation name cannot exceed 100 characters.';
-        }
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setError("");
+    if (!validate()) return;
+    try {
+      addDesignation({ name: designationName.trim(), departmentId: selectedDepartmentId });
+      navigate(LIST_PATH);
+    } catch (err) {
+      console.error("Error adding designation:", err);
+      setError(err.message || "Failed to add designation. Please check the console.");
+    }
+  };
 
-        if (!selectedDepartmentId) {
-            tempErrors.departmentId = 'Please select the department this designation belongs to.';
-        }
-        setFormErrors(tempErrors);
-        return Object.keys(tempErrors).length === 0;
-    };
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        setError('');
-        if (!validate()) {
-            console.log("Validation failed:", formErrors);
-            return;
-        }
-
-        try {
-            const designationData = {
-                name: designationName.trim(),
-                departmentId: selectedDepartmentId
-            };
-
-            console.log("Submitting designation data:", designationData);
-
-            addDesignation(designationData);
-
-            navigate('/app/designation');
-        } catch (err) {
-            console.error("Error adding designation:", err);
-            setError(err.message || "Failed to add designation. Please check the console.");
-        }
-    };
-
-    const selectedDepartmentOption = departmentOptions.find(opt => opt.value === selectedDepartmentId) || null;
-
-    const customSelectStyles = {
-        option: (provided, state) => ({
-            ...provided, paddingTop: '10px', paddingBottom: '10px', fontSize: '0.95rem', backgroundColor: state.isSelected ? '#007bff' : state.isFocused ? '#e9ecef' : '#fff', color: state.isSelected ? '#fff' : '#333', cursor: 'pointer', minHeight: '40px', display: 'flex', alignItems: 'center',
-        }),
-        control: (provided, state) => ({
-            ...provided, minHeight: '40px', height: '40px', borderColor: formErrors.departmentId ? 'red' : state.isFocused ? '#007bff' : '#ccc', boxShadow: formErrors.departmentId ? '0 0 0 1px red' : state.isFocused ? '0 0 0 1px #007bff' : null,
-            '&:hover': { borderColor: formErrors.departmentId ? 'red' : state.isFocused ? '#007bff' : '#aaa' },
-        }),
-        placeholder: (provided) => ({ ...provided, color: '#999' }),
-        menu: (provided) => ({ ...provided, zIndex: 5 }),
-    };
-
-    const getSelectWrapperClass = (fieldName) => {
-        return formErrors[fieldName] ? styles.selectError : '';
-    };
-
-    return (
-        <div className={styles.formContainer}>
-            <h2>Add New Designation</h2>
-
-            <form onSubmit={handleSubmit} className={styles.form}>
-                {error && <p className={`${styles.errorMessage} ${styles.generalError}`}>{error}</p>}
-
-                <div className={styles.formGroup}></div>
-
-                {/* Department Selection Dropdown */}
-                <div className={styles.formGroup}>
-                    <label htmlFor="departmentId" className={styles.label}>
-                        Department <span className={styles.requiredAsterisk}>*</span>
-                    </label>
-                    <Select
-                        inputId="departmentId"
-                        name="departmentId"
-                        options={departmentOptions}
-                        value={selectedDepartmentOption}
-                        onChange={handleDepartmentChange}
-                        styles={customSelectStyles}
-                        placeholder="Select Department..."
-                        classNamePrefix="react-select"
-                        className={getSelectWrapperClass('departmentId')} 
-                        aria-label="Select Department"
-                        isClearable
-                    />
-                    {formErrors.departmentId && <span className={styles.errorMessage}>{formErrors.departmentId}</span>}
-                </div>
-
-                {/* Designation Name Input */}
-                <div className={styles.formGroup}>
-                    <label htmlFor="designationName" className={styles.label}>
-                        Designation Name <span className={styles.requiredAsterisk}>*</span>
-                    </label>
-                    <input
-                        type="text"
-                        id="designationName"
-                        name="designationName" 
-                        value={designationName}
-                        onChange={handleNameChange}
-                        className={`${styles.input} ${formErrors.designationName ? styles.inputError : ''}`}
-                        placeholder="e.g., Senior Software Engineer"
-                        maxLength={100} 
-                        autoFocus 
-                    />
-                     {formErrors.designationName && <span className={styles.errorMessage}>{formErrors.designationName}</span>}
-                </div>
-
-                {/* Action Buttons */}
-                 <div className={styles.buttonGroup}>
-                     <button
-                        type="button" 
-                        className={styles.cancelButton}
-                        onClick={() => navigate('/app/designation')} // Or navigate(-1)
-                     >
-                        Cancel
-                    </button>
-                    {/* Submit Button */}
-                     <button type="submit" className={styles.submitButton} >
-                        Add Designation
-                    </button>
-                 </div>
-            </form>
-        </div>
-    );
+  return (
+    <div className={styles.formPage}>
+      <PageHeader
+        breadcrumbs={[{ label: "Designations", to: LIST_PATH }, { label: "Add designation" }]}
+        title="Add designation"
+        subtitle="A designation belongs to one department."
+      />
+      <form onSubmit={handleSubmit} noValidate>
+        <Card
+          title="Designation details"
+          footer={
+            <div className={styles.footerActions}>
+              <Button onClick={() => navigate(LIST_PATH)}>Cancel</Button>
+              <Button type="submit" variant="primary">Add designation</Button>
+            </div>
+          }
+        >
+          <div className={styles.formStack}>
+            {error && <Alert tone="danger">{error}</Alert>}
+            <FormGrid>
+              <FormField label="Department" required error={formErrors.departmentId}>
+                <Select inputId="departmentId" name="departmentId" options={departmentOptions} isClearable
+                  value={selectedDepartmentId || null} onChange={handleDepartmentChange} placeholder="Select department" />
+              </FormField>
+              <FormField label="Designation name" required error={formErrors.designationName}>
+                <TextInput id="designationName" name="designationName" value={designationName} onChange={handleNameChange}
+                  placeholder="e.g., Senior Software Engineer" maxLength={100} autoFocus />
+              </FormField>
+            </FormGrid>
+          </div>
+        </Card>
+      </form>
+    </div>
+  );
 };
 
 export default AddDesignation;

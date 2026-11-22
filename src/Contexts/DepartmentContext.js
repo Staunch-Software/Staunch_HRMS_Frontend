@@ -73,6 +73,16 @@ export const DepartmentProvider = ({ children }) => {
             });
     }, [departments]);
 
+    // Create (no id) or update a department; resolves with the saved row and
+    // rejects with the API error so the form can show it.
+    const saveDepartment = useCallback(async (id, data) => {
+        const saved = id
+            ? await payrollApiService.updateDepartment(id, data)
+            : await payrollApiService.addDepartment({ ...data, code: data.code?.toUpperCase() });
+        setDepartments(prev => [...prev.filter(d => d.id !== saved.id), saved].sort((a, b) => a.name.localeCompare(b.name)));
+        return saved;
+    }, []);
+
     const updateDepartmentStatus = useCallback((deptId, newStatus) => {
         console.log(`CONTEXT (Department): Updating Dept ID ${deptId} Status to ${newStatus}`);
         // NOTE: the Phase 1 backend (app/api/v1/org.py) exposes GET/POST/PUT
@@ -226,6 +236,7 @@ export const DepartmentProvider = ({ children }) => {
              departments,
              designations,
              addDepartment,
+             saveDepartment,
              updateDepartmentStatus,
              deleteDepartment,         // Provides the cleaned-up delete function
              addDesignation,
@@ -241,6 +252,7 @@ export const DepartmentProvider = ({ children }) => {
         departments,
         designations,
         addDepartment,
+        saveDepartment,
         updateDepartmentStatus,
         deleteDepartment,
         addDesignation,

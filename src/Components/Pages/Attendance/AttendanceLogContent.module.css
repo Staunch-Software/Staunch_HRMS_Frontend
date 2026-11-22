@@ -1,361 +1,108 @@
-/* AttendanceLog.module.css */
-
-.container {
-  padding: 15px 20px;
-  background-color: #fff;
-}
-
-.headerContainer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.2rem;
-}
-
-.titleContainer {
-    display: flex;
-    align-items: center;
-    gap: 15px; 
-}
-
-.title {
-  font-size: 1.7rem;
-  color: #212529;
-  margin: 0;
-  font-weight: 500;
-}
-
-/* NEW: Filter Button Style */
-.filterButton {
-  background-color: #fff;
-  border: 1px solid #ccc; /* Changed lightgrey to #ccc */
-  padding: 0.5rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #555;
-  border-radius: 4px;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-  font-size: 0.8rem;
-}
-.filterButton:hover {
-  background-color: #f0f0f0;
-  color: #222;
-  border-color: #bbb;
-}
-
-
-.datePickerContainer {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.datePickerLabel {
-  font-size: 1rem;
-  color: #495057;
-  font-weight: 600;
-  margin-bottom: 0;
-  white-space: nowrap;
-}
-
-.datePicker {
-  font-family: inherit;
-  padding: 10px 12px;
-  border: 1px solid #ced4da;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  background-color: #fff;
-  color: #495057;
-  min-height: 40px;
-  line-height: 1.5;
-  box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  cursor: pointer;
-  min-width: 170px;
-}
-
-.datePicker:focus {
-  border-color: #86b7fe;
-  box-shadow: 0 0 0 0.10rem rgba(13, 110, 253, 0.25);
-  outline: none;
-}
-
-.datePicker:hover {
-    border-color: #adb5bd;
-}
-  
-  .divider {
-    border: none;
-    height: 1px;
-    background-color: #e9ecef;
-    margin-top: 5px;
-    margin-bottom: 25px;
-  }
-  
-  .tableContainer {
-    overflow-x: auto;
-    width: 100%;
-    scrollbar-width: none;
-  }
-  
-  .tableContainer::-webkit-scrollbar {
-    display: none;
-  }
-  
-  .attendanceLogTable {
-    display: grid;
-    grid-template-columns:
-      130px
-      minmax(180px, 1.5fr)
-      minmax(100px, 1fr)
-      minmax(90px, 1fr)
-      minmax(90px, 1fr)
-      minmax(110px, 1fr)
-      minmax(120px, 1fr)
-      minmax(220px, 1.4fr);
-    gap: 0;
-    width: max-content;
-    min-width: 100%;
-    border-top: 1px solid #e0e0e0;
-    border-bottom: 1px solid #e0e0e0;
-  }
-  
-  .tableRow {
-    display: contents;
-  }
-  
-  .tableRow:hover > .tableCell {
-    background-color: #f9f9f9;
-  }
-  
-  .tableHeader:hover > .sticky {
-      background-color: #f8f9fa;
-  }
-  
-  .tableCell {
-    padding: 15px 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.875rem;
-    color: #495057;
-    border-bottom: 1px solid #e9ecef;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  
-  .attendanceLogTable > .tableRow:last-child > .tableCell {
-    border-bottom: none;
-  }
-  
-  .tableHeader > .tableCell {
-    background-color: #f8f9fa;
-    font-weight: 600;
-    color: #555;
-    border-bottom: 2px solid #dee2e6;
-  }
-  
-  .sticky {
-    position: sticky;
-    top: auto;
-    background-color: #fff;
-    z-index: 2;
-  }
-  
-  .idCell.sticky {
-    width: 130px;
-    min-width: 130px;
-    max-width: 130px;
-    justify-content: flex-start;
-    gap: 6px;
-    left: 0;
-    z-index: 3;
-    border-right: 1px solid #eee;
-  }
-  
-  .employeeCell.sticky {
-    min-width: 180px;
-    left: 130px;
-    z-index: 4;
-    border-right: 1px solid #eee;
-  }
-  
-  .tableHeader > .sticky {
-    background-color: #f8f9fa;
-    z-index: 6;
-    border-right: 1px solid #eee; /* Use same border color */
-  }
-  .tableHeader > .idCell.sticky {
-    z-index: 7;
-  }
-  
-  .tableHeader > .employeeCell.sticky {
-    z-index: 8;
-  }
-
-  .noItemsMessage {
-    padding: 30px 20px;
-    text-align: center;
-    color: #6c757d;
-    font-style: italic;
-    grid-column: 1 / -1;
-    border-bottom: none;
-  }
-  
-  .statusCell {
-      font-weight: 500;
-      text-transform: capitalize;
-  }
-  .statusPresent { color: #198754; }
-  .statusAbsent { color: #dc3545; }
-  .statusLeave { color: #0d6efd; }
-  .statusHoliday, .statusWeekOff { color: #e9920f; }
-  .statusHalfDay { color: #ffc107; }
-  
-  .actionLink {
-    background: none;
-    border: none;
-    padding: 0;
-    color: #007bff;
-    text-decoration: underline;
-    cursor: pointer;
-    font-size: inherit;
-    font-family: inherit;
-    text-align: left;
-  }
-  .actionLink:hover {
-    color: #0056b3;
-  }
-  .actionLink:focus {
-    outline: 1px dotted #007bff;
-    outline-offset: 2px;
-  }
-
-/* --- Live attendance (Matrix COSEC) --- */
-.datePickerContainer .datePicker {
-  min-width: 150px;
-}
-
-.filterButtonActive {
-  border-color: #0d6efd;
-  color: #0d6efd;
-}
-
-.syncButton {
+.syncLine {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid #0d6efd;
-  border-radius: 6px;
-  background-color: #0d6efd;
-  color: #fff;
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.2s ease;
-}
-.syncButton:hover:not(:disabled) {
-  background-color: #0b5ed7;
-}
-.syncButton:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
-.spin {
-  animation: spin 1s linear infinite;
-}
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.dateRange {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.syncInfo {
+.dateRange > div {
+  width: 150px;
+}
+
+.rangeSep {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.filterSelect {
+  flex: 0 1 190px;
+  min-width: 160px;
+}
+
+.person {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  font-size: 0.85rem;
-  color: #6c757d;
-}
-.syncOk { color: #198754; font-weight: 500; }
-.syncFailed { color: #dc3545; font-weight: 500; }
-.syncRunning { color: #e9920f; font-weight: 500; }
-.syncMessage { color: #495057; }
-
-.clickableRow > .tableCell {
-  cursor: pointer;
+  flex-direction: column;
+  line-height: 1.3;
 }
 
-.chevron {
-  flex-shrink: 0;
-  color: #6c757d;
+.name {
+  font-weight: var(--fw-medium);
+  color: var(--text);
 }
 
-.badgeCell {
-  gap: 6px;
-  flex-wrap: wrap;
-  white-space: normal;
+.code {
+  font-size: var(--fs-xs);
+  color: var(--muted);
 }
 
-.badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: 0.75rem;
-  font-weight: 500;
+.nowrap {
   white-space: nowrap;
-  border: 1px solid transparent;
 }
-.badgeOk { background-color: #e8f5ee; color: #198754; border-color: #b7e0c9; }
-.badgeWarn { background-color: #fff6e5; color: #b26a00; border-color: #f5d79e; }
-.badgeSingle { background-color: #fdecee; color: #b02a37; border-color: #f3c2c7; }
-.badgeUnmatched { background-color: #eef0f3; color: #495057; border-color: #d3d7dc; }
-.badgeOut { background-color: #e7f0ff; color: #0d6efd; border-color: #b9d2fb; }
+
+.punch {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+
+.corrected {
+  font-style: italic;
+  color: var(--info-text);
+}
 
 .fallbackMark {
-  margin-left: 3px;
-  color: #b26a00;
-  font-weight: 600;
+  margin-left: 2px;
+  color: var(--warning-text);
+  font-weight: var(--fw-bold);
 }
 
-.detailCell {
-  grid-column: 1 / -1;
-  justify-content: flex-start;
-  background-color: #fbfcfd;
-  padding: 10px 20px 14px 40px;
-  white-space: normal;
+.device {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.footnote {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  line-height: var(--lh-base);
 }
 
 .punchTable {
-  border-collapse: collapse;
-  font-size: 0.82rem;
-  min-width: 560px;
-}
-.punchTable th,
-.punchTable td {
-  padding: 6px 14px;
-  text-align: left;
-  border-bottom: 1px solid #edf0f2;
-}
-.punchTable th {
-  color: #6c757d;
-  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
 }
 
-.errorMessage {
-  color: #dc3545;
-  font-style: normal;
-}
+@media (max-width: 640px) {
+  .dateRange {
+    width: 100%;
+  }
 
-.footerNote {
-  margin-top: 12px;
-  font-size: 0.8rem;
-  color: #6c757d;
+  .dateRange > div {
+    flex: 1;
+    width: auto;
+  }
+
+  .filterSelect {
+    flex: 1 1 100%;
+  }
 }

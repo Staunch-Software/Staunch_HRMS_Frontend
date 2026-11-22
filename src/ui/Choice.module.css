@@ -1,0 +1,179 @@
+/* Shared by Checkbox, Toggle and RadioGroup */
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: var(--fs-base);
+  line-height: 1.4;
+  user-select: none;
+}
+
+.disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.description {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+/* Visually hidden native input that still takes focus */
+.native {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* Checkbox / radio box */
+.box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  color: #fff;
+  transition: background-color 0.12s var(--ease), border-color 0.12s var(--ease), box-shadow 0.12s var(--ease);
+}
+
+.radio .box {
+  border-radius: 50%;
+}
+
+.choice:hover .box {
+  border-color: var(--primary);
+}
+
+.native:focus-visible + .box,
+.native:focus-visible + .track {
+  box-shadow: var(--ring);
+}
+
+.native:checked + .box,
+.native:indeterminate + .box {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.radio .native:checked + .box {
+  background: var(--surface);
+  border: 5px solid var(--primary);
+}
+
+.check {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+  opacity: 0;
+}
+
+.native:checked:not(:indeterminate) + .box .checkIcon,
+.native:indeterminate + .box .minusIcon {
+  opacity: 1;
+}
+
+/* Toggle */
+.track {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  margin-top: 0;
+  border-radius: var(--radius-pill);
+  background: #cbd5e1;
+  transition: background-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  transition: transform 0.15s var(--ease);
+}
+
+.native:checked + .track {
+  background: var(--primary);
+}
+
+.native:checked + .track .thumb {
+  transform: translateX(16px);
+}
+
+.toggleSm .track {
+  width: 30px;
+  height: 16px;
+}
+
+.toggleSm .thumb {
+  width: 12px;
+  height: 12px;
+}
+
+.toggleSm .native:checked + .track .thumb {
+  transform: translateX(14px);
+}
+
+/* RadioGroup */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+
+.cards .choice {
+  flex: 1 1 200px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+
+.cards .choiceChecked {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}

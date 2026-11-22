@@ -1,341 +1,158 @@
-import React, {
-    useState,
-    useMemo,
-    useCallback,
-    useEffect,
-    useRef,
-  } from "react";
-  import { useNavigate } from "react-router-dom";
-  import { useDepartments } from '../../../Contexts/DepartmentContext';
-  import { useEmployees } from '../../../Contexts/EmployeeContext';
-  import styles from "./DesignationList.module.css";
-  import { IoFilterSharp, IoAdd, IoTrash } from "react-icons/io5";
-  import DesignationActionPopup from "./DesignationActionPopup";
-  import DesignationFilterPopup from "./DesignationFilterPopup";
+// Designations list (/app/organisation/designations).
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Briefcase, Building2, CircleDot, Plus, Trash2 } from "lucide-react";
+import { useDepartments } from "../../../Contexts/DepartmentContext";
+import { useEmployees } from "../../../Contexts/EmployeeContext";
+import { Button, Card, DataTable, SearchInput, StatusPill, Toolbar, useToast } from "../../../ui";
+import { FilterSelect } from "../../Shared/FormLayout";
+import useConfirm from "../../Shared/useConfirm";
+import OrgRowActions from "../Organisation/OrgRowActions";
+import styles from "../Organisation/Organisation.module.css";
 
-  const DesignationList = () => {
-    const { departments, designations, updateDesignationStatus, deleteDesignation } = useDepartments();
-    const { employees } = useEmployees();
-    const navigate = useNavigate();
+const EMPTY_FILTERS = { departmentId: "", name: "", status: "" };
+const STATUS_OPTIONS = [{ value: "Active", label: "Active" }, { value: "Inactive", label: "Inactive" }];
+const byLabel = (a, b) => a.label.localeCompare(b.label);
 
-    const [activeFilters, setActiveFilters] = useState({ departmentId: "", name: "", status: "" });
-    const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
-    const [isActionPopupOpen, setIsActionPopupOpen] = useState(false);
-    const [currentDesignation, setCurrentDesignation] = useState(null);
-    const [selectedDesIds, setSelectedDesIds] = useState([]);
-    const selectAllCheckboxRef = useRef(null);
+const COLUMNS = [
+  { key: "departmentName", header: "Department", sortable: true },
+  { key: "name", header: "Designation", sortable: true, render: (d) => <span className={styles.name}>{d.name ?? "N/A"}</span> },
+  { key: "employeeCount", header: "Employees", align: "right", sortable: true, render: (d) => d.employeeCount ?? 0 },
+  { key: "status", header: "Status", sortable: true, render: (d) => (d.status ? <StatusPill status={d.status} size="sm" /> : "-") },
+];
 
-    const filteredDesignationsWithDetails = useMemo(() => {
-      const filterDeptId = activeFilters.departmentId;
-      const filterName = activeFilters.name;
-      const statusValue = activeFilters.status;
-      const employeeList = Array.isArray(employees) ? employees : [];
+// Employees whose department code and designation name match this designation.
+const countEmployees = (employees, deptCode, desName) =>
+  employees.filter(
+    (emp) => emp.departmentCode?.toUpperCase() === deptCode?.toUpperCase() && emp.designation?.toLowerCase() === desName?.toLowerCase()
+  ).length;
 
-      const departmentMap = new Map(
-        (departments || []).map((dept) => [dept.id, dept])
-      );
+const DesignationList = () => {
+  const { departments, designations, updateDesignationStatus, deleteDesignation } = useDepartments();
+  const { employees } = useEmployees();
+  const toast = useToast();
+  const [confirm, confirmDialog] = useConfirm();
+  const [activeFilters, setActiveFilters] = useState(EMPTY_FILTERS);
+  const [search, setSearch] = useState("");
+  const [selectedDesIds, setSelectedDesIds] = useState([]);
 
-      return (designations || [])
-        .map((des) => {
-          const department = departmentMap.get(des.departmentId);
-          const expectedDeptCode = department ? department.code : null;
-          const expectedDesName = des.name;
+  const rows = useMemo(() => {
+    const employeeList = Array.isArray(employees) ? employees : [];
+    const departmentMap = new Map((departments || []).map((dept) => [dept.id, dept]));
+    const term = search.trim().toLowerCase();
+    return (designations || [])
+      .map((des) => {
+        const department = departmentMap.get(des.departmentId);
+        return {
+          ...des,
+          employeeCount: countEmployees(employeeList, department ? department.code : null, des.name),
+          departmentName: department ? `${department.name} (${department.code})` : "Unknown Dept.",
+        };
+      })
+      .filter(
+        (des) =>
+          (!activeFilters.status || des.status === activeFilters.status) &&
+          (!activeFilters.name || des.name.toLowerCase().includes(activeFilters.name.toLowerCase())) &&
+          (!activeFilters.departmentId || des.departmentId === activeFilters.departmentId) &&
+          (!term || [des.name, des.departmentName].some((v) => v && v.toLowerCase().includes(term)))
+      )
+      .sort((a, b) => a.departmentName.localeCompare(b.departmentName) || a.name.localeCompare(b.name));
+  }, [designations, departments, employees, activeFilters, search]);
 
-          const count = employeeList.filter(
-            (emp) => {
-              const matchesDeptCode = emp.departmentCode?.toUpperCase() === expectedDeptCode?.toUpperCase();
-              const matchesDesName = emp.designation?.toLowerCase() === expectedDesName?.toLowerCase();
-              return matchesDeptCode && matchesDesName;
-            }
-          ).length;
+  useEffect(() => {
+    setSelectedDesIds([]);
+  }, [activeFilters, rows]);
 
-          return {
-            ...des,
-            employeeCount: count,
-            departmentName: department
-              ? `${department.name} (${department.code})`
-              : "Unknown Dept.",
-          };
-        })
-        .filter((des) => {
-          const statusMatch = !statusValue || des.status === statusValue;
-          const nameMatch = !filterName || des.name.toLowerCase().includes(filterName.toLowerCase());
-          const departmentMatch = !filterDeptId || des.departmentId === filterDeptId;
-          return statusMatch && nameMatch && departmentMatch;
-        })
-        .sort(
-          (a, b) =>
-            a.departmentName.localeCompare(b.departmentName) ||
-            a.name.localeCompare(b.name)
-        );
-    }, [designations, departments, employees, activeFilters]);
+  const departmentOptions = useMemo(
+    () => (departments || []).map((d) => ({ value: d.id, label: `${d.name} (${d.code})` })).sort(byLabel),
+    [departments]
+  );
+  const nameOptions = useMemo(
+    () => Array.from(new Set((designations || []).map((d) => d.name))).map((n) => ({ value: n, label: n })).sort(byLabel),
+    [designations]
+  );
 
-    useEffect(() => {
-      setSelectedDesIds([]);
-      if (selectAllCheckboxRef.current) {
-          selectAllCheckboxRef.current.checked = false;
-          selectAllCheckboxRef.current.indeterminate = false;
+  const handleStatus = useCallback(
+    (des, newStatus) => {
+      updateDesignationStatus(des.id, newStatus);
+      toast.success(`${des.name} set as ${newStatus.toLowerCase()}.`);
+    },
+    [updateDesignationStatus, toast]
+  );
+
+  const handleDelete = useCallback(
+    async (des) => {
+      const dept = (departments || []).find((d) => d.id === des.departmentId);
+      const assigned = countEmployees(employees || [], dept?.code, des.name);
+      if (assigned > 0) {
+        toast.error(`It currently has ${assigned} employee(s) assigned.`, `Cannot delete "${des.name}"`);
+        return;
       }
-    }, [activeFilters, filteredDesignationsWithDetails]);
-
-    const handleAddDesignationClick = () => navigate("/app/designation/add");
-
-    const handleOpenFilterPopup = () => setIsFilterPopupOpen(true);
-
-    const handleOpenActionPopup = (designation) => {
-      setCurrentDesignation(designation);
-      setIsActionPopupOpen(true);
-    };
-
-    const handleClosePopups = () => {
-      setIsFilterPopupOpen(false);
-      setIsActionPopupOpen(false);
-      setCurrentDesignation(null);
-    };
-
-    const handleApplyFilters = useCallback((newFilters) => {
-      setActiveFilters(newFilters);
-    }, []);
-
-    const handleSaveStatusAction = useCallback(
-      (desId, newStatus) => {
-        updateDesignationStatus(desId, newStatus);
-      },
-      [updateDesignationStatus]
-    );
-
-    const handleDeleteAction = useCallback(
-      (desId) => {
-        const designationToDelete = designations.find(d => d.id === desId);
-        if (!designationToDelete) {
-            console.error(`Designation with ID ${desId} not found.`);
-            return;
-        }
-
-        const deptForDesignation = departments.find(d => d.id === designationToDelete.departmentId);
-        const expectedDesName = designationToDelete.name;
-        const expectedDeptCode = deptForDesignation?.code;
-
-        const employeesInDes = (employees || []).filter(
-          (e) =>
-            e.designation?.toLowerCase() === expectedDesName?.toLowerCase() &&
-            e.departmentCode?.toUpperCase() === expectedDeptCode?.toUpperCase()
-        ).length;
-
-        if (employeesInDes > 0) {
-          alert(
-            `Cannot delete designation "${expectedDesName}". It currently has ${employeesInDes} employee(s) assigned.`
-          );
-          return;
-        }
-
-        if (typeof deleteDesignation === 'function') {
-          deleteDesignation(desId)
-            .then(() => console.log(`Designation ${desId} deletion initiated.`))
-            .catch((err) =>
-              console.error(`Failed to delete designation ${desId}:`, err)
-            );
-        } else {
-          console.warn("deleteDesignation function not provided by context.");
-          alert(`Deletion for Designation ID ${desId} not implemented.`);
-        }
-      },
-      [deleteDesignation, employees, designations, departments]
-    );
-
-    const handleSelectAllChange = (event) => {
-      if (event.target.checked) {
-        const allFilteredIds = filteredDesignationsWithDetails.map((des) => des.id);
-        setSelectedDesIds(allFilteredIds);
-      } else {
-        setSelectedDesIds([]);
+      const ok = await confirm({
+        title: "Delete designation?",
+        message: `${des.name} (${des.departmentName}) will be removed. This cannot be undone.`,
+        confirmLabel: "Delete designation",
+        danger: true,
+      });
+      if (!ok) return;
+      if (typeof deleteDesignation !== "function") {
+        toast.error(`Deletion for Designation ID ${des.id} not implemented.`);
+        return;
       }
-    };
+      deleteDesignation(des.id)
+        .then(() => toast.success(`${des.name} was deleted.`))
+        .catch((err) => toast.error(err.message || "The designation could not be deleted.", "Delete failed"));
+    },
+    [confirm, deleteDesignation, departments, employees, toast]
+  );
 
-    const handleRowCheckboxChange = (event, desId) => {
-      setSelectedDesIds((prev) =>
-        event.target.checked
-          ? [...prev, desId]
-          : prev.filter((id) => id !== desId)
-      );
-    };
+  const setFilter = (key) => (value) => setActiveFilters((prev) => ({ ...prev, [key]: value }));
+  const anyFilter = Object.values(activeFilters).some(Boolean);
+  const filtering = anyFilter || Boolean(search.trim());
+  const total = (designations || []).length;
 
-    const isAllFilteredSelected =
-      filteredDesignationsWithDetails.length > 0 &&
-      selectedDesIds.length === filteredDesignationsWithDetails.length;
-    const isIndeterminate =
-      selectedDesIds.length > 0 &&
-      selectedDesIds.length < filteredDesignationsWithDetails.length;
-
-    useEffect(() => {
-      if (selectAllCheckboxRef.current) {
-        selectAllCheckboxRef.current.indeterminate = isIndeterminate;
-        selectAllCheckboxRef.current.checked = isAllFilteredSelected;
-      }
-    }, [
-      isIndeterminate,
-      isAllFilteredSelected,
-      filteredDesignationsWithDetails,
-    ]);
-
-    const renderCellContent = useCallback(
-      (designation, columnKey) => {
-        const value = designation[columnKey];
-        switch (columnKey) {
-          case "status":
-            const statusClass = (value || "unknown").toLowerCase();
-            return (
-              <span className={`${styles.statusIndicator} ${styles[statusClass]}`}>
-                {value || "N/A"}
-              </span>
-            );
-          case "action":
-            return (
-              <button
-                className={styles.actionLink}
-                onClick={() => handleOpenActionPopup(designation)}
-                aria-label={`Actions for ${designation.name}`}
-              >
-                Action
-              </button>
-            );
-          case "departmentName":
-            return value ?? "N/A";
-          case "name":
-            return value ?? "N/A";
-          case "employeeCount":
-            return value ?? 0;
-          default:
-            return value || "N/A";
+  return (
+    <Card
+      padding="none"
+      title="Designations"
+      subtitle={`${total} designation${total === 1 ? "" : "s"} across all departments`}
+      actions={<Button variant="primary" iconLeft={Plus} to="/app/organisation/designations/add">Add designation</Button>}
+    >
+      <Toolbar
+        inset
+        actions={
+          selectedDesIds.length > 0 && (
+            <Button size="sm" iconLeft={Trash2} disabled title="Bulk delete is not available yet">
+              Delete {selectedDesIds.length} selected
+            </Button>
+          )
         }
-      },
-      [handleOpenActionPopup]
-    );
+      >
+        <SearchInput value={search} onChange={setSearch} placeholder="Search designations" />
+        <FilterSelect label="Department" icon={Building2} value={activeFilters.departmentId} options={departmentOptions} onChange={setFilter("departmentId")} />
+        <FilterSelect label="Designation" icon={Briefcase} value={activeFilters.name} options={nameOptions} onChange={setFilter("name")} />
+        <FilterSelect label="Status" icon={CircleDot} value={activeFilters.status} options={STATUS_OPTIONS} onChange={setFilter("status")} />
+        {anyFilter && <Button variant="link" size="sm" onClick={() => setActiveFilters(EMPTY_FILTERS)}>Clear filters</Button>}
+      </Toolbar>
+      <DataTable
+        columns={COLUMNS}
+        rows={rows}
+        pagination
+        selectable
+        selectedKeys={selectedDesIds}
+        onSelectionChange={setSelectedDesIds}
+        rowActions={(des) => (
+          <OrgRowActions record={des} name={des.name} kind="designation" onStatus={handleStatus} onDelete={handleDelete} />
+        )}
+        emptyState={{
+          icon: Briefcase,
+          title: filtering ? "No designations match" : "No designations yet",
+          text: filtering ? "Try a different search or clear the filters." : "Add a designation inside a department.",
+        }}
+        caption="Designations"
+      />
+      {confirmDialog}
+    </Card>
+  );
+};
 
-    return (
-      <div className={styles.container}>
-        <div className={styles.headerContainer}>
-          <h1 className={styles.title}>Designation List</h1>
-          <div className={styles.controlsContainer}>
-             {selectedDesIds.length > 0 && (
-                <button
-                  className={`${styles.iconButton} ${styles.deleteButton}`}
-                  // onClick={handleBulkDelete}
-                  aria-label={`Delete ${selectedDesIds.length} selected designations`}
-                  title={`Delete ${selectedDesIds.length} selected designations`}
-                  disabled
-                >
-                  <IoTrash />
-                </button>
-             )}
-            <button
-              className={`${styles.iconButton} ${styles.filterButton}`}
-              onClick={handleOpenFilterPopup}
-              aria-label="Filter Designations"
-              title="Filter Designations"
-            >
-              <IoFilterSharp />
-            </button>
-            <button
-              className={styles.addButton}
-              onClick={handleAddDesignationClick}
-            >
-              <IoAdd /> Add Designation
-            </button>
-          </div>
-        </div>
-
-        <hr className={styles.divider} />
-
-        <div className={styles.designationTable || styles.departmentTable}>
-          <div className={`${styles.tableRow} ${styles.tableHeader}`}>
-            <div className={`${styles.tableCell} ${styles.checkboxCell}`}>
-              <input
-                type="checkbox"
-                ref={selectAllCheckboxRef}
-                className={styles.checkbox}
-                checked={isAllFilteredSelected}
-                onChange={handleSelectAllChange}
-                disabled={filteredDesignationsWithDetails.length === 0}
-                aria-label="Select all designations"
-              />
-            </div>
-            <div className={styles.tableCell}>Department</div>
-            <div className={styles.tableCell}>Designation Name</div>
-            <div className={`${styles.tableCell} ${styles.countCell}`}>
-              Employees
-            </div>
-            <div className={styles.tableCell}>Status</div>
-            <div className={styles.tableCell}>Action</div>
-          </div>
-
-          {filteredDesignationsWithDetails.length === 0 ? (
-            <div className={`${styles.tableRow} ${styles.emptyRow}`}>
-              <p className={styles.noItemsMessage}>
-                {activeFilters.departmentId ||
-                activeFilters.name ||
-                activeFilters.status
-                  ? "No designations match your filters."
-                  : "No designations have been added yet."}
-              </p>
-            </div>
-          ) : (
-            filteredDesignationsWithDetails.map((des) => (
-              <div
-                key={des.id}
-                className={`${styles.tableRow} ${
-                  selectedDesIds.includes(des.id) ? styles.selectedRow : ""
-                }`}
-              >
-                <div className={`${styles.tableCell} ${styles.checkboxCell}`}>
-                  <input
-                    type="checkbox"
-                    className={styles.checkbox}
-                    checked={selectedDesIds.includes(des.id)}
-                    onChange={(e) => handleRowCheckboxChange(e, des.id)}
-                    aria-label={`Select designation ${des.name}`}
-                  />
-                </div>
-                <div className={styles.tableCell} data-label="Department">
-                  {renderCellContent(des, "departmentName")}
-                </div>
-                <div className={styles.tableCell} data-label="Designation Name">
-                  {renderCellContent(des, "name")}
-                </div>
-                <div
-                  className={`${styles.tableCell} ${styles.countCell}`}
-                  data-label="Employees"
-                >
-                  {renderCellContent(des, "employeeCount")}
-                </div>
-                <div className={styles.tableCell} data-label="Status">
-                  {renderCellContent(des, "status")}
-                </div>
-                <div className={styles.tableCell} data-label="Action">
-                  {renderCellContent(des, "action")}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        <DesignationFilterPopup
-          isOpen={isFilterPopupOpen}
-          onClose={handleClosePopups}
-          onApplyFilters={handleApplyFilters}
-          initialFilters={activeFilters}
-          departments={departments}
-          designations={designations}
-        />
-        <DesignationActionPopup
-          isOpen={isActionPopupOpen}
-          onClose={handleClosePopups}
-          designation={currentDesignation}
-          onSaveStatus={handleSaveStatusAction}
-          onDelete={handleDeleteAction}
-        />
-      </div>
-    );
-  };
-
-  export default DesignationList;
+export default DesignationList;

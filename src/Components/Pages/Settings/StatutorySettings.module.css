@@ -1,0 +1,17 @@
+.body {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.muted {
+  margin: 0;
+  color: var(--muted);
+}
+
+.slabs {
+  border-top: 1px solid var(--border);
+}
+
+.yearField {
+  min-width: 260px;
+  align-items: center;
+}

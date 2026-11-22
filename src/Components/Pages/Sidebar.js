@@ -1,303 +1,108 @@
-import React, { useState, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import styles from "./Sidebar.module.css";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faUsers,
-  faSitemap,
-  faBriefcase,
-  faMoneyBillAlt,
-  faCalendarAlt,
-  faFileAlt,
-  faCog,
-  faQuestionCircle,
-} from "@fortawesome/free-solid-svg-icons";
-import { MdOutlineSpaceDashboard } from "react-icons/md";
-import { GoOrganization } from "react-icons/go";
+import StaunchLogo from "../../Images/StaunchLogo.png";
+import IconButton from "../../ui/IconButton";
+import { cx } from "../../ui/utils";
+import { NAV_SECTIONS, isItemActive } from "./navConfig";
 
-const navItems = [
-  {
-    id: "dashboard",
-    path: "/app/dashboard",
-    label: "Dashboard",
-    IconComponent: MdOutlineSpaceDashboard,
-    isReactIcon: true,
-  },
-  {
-    id: "organization",
-    path: "/app/organization",
-    label: "Organization",
-    IconComponent: GoOrganization,
-    isReactIcon: true,
-  },
-  {
-    id: "employee",
-    path: "/app/employee",
-    label: "Employee",
-    IconComponent: faUsers,
-    isReactIcon: false,
-  },
-  {
-    id: "department",
-    path: "/app/department",
-    label: "Department",
-    IconComponent: faSitemap,
-    isReactIcon: false,
-  },
-  {
-    id: "designation",
-    path: "/app/designation",
-    label: "Designation",
-    IconComponent: faBriefcase,
-    isReactIcon: false,
-  },
-  {
-    id: "payroll",
-    path: "/app/payroll",
-    basePath: "/app/payroll",
-    label: "Payroll Runs",
-    IconComponent: faMoneyBillAlt,
-    isReactIcon: false,
-    hasPopup: true,
-  },
-  {
-    id: "leave_attendance",
-    path: "/app/leave",
-    basePath: "/app/leave_attendance",
-    label: "Leave & Attendance",
-    IconComponent: faCalendarAlt,
-    isReactIcon: false,
-    hasPopup: true,
-  },
-  {
-    id: "templates",
-    path: "/app/templates",
-    label: "Templates",
-    IconComponent: faFileAlt,
-    isReactIcon: false,
-  },
-  {
-    id: "settings",
-    path: "/app/settings",
-    label: "Settings",
-    IconComponent: faCog,
-    isReactIcon: false,
-  },
-  {
-    id: "help",
-    path: "/app/help",
-    label: "Help Center",
-    IconComponent: faQuestionCircle,
-    isReactIcon: false,
-  },
-];
+/**
+ * App sidebar shared by the HR app and the employee portal.
+ * sections: [{ id, title, items: [{ path, label, icon, match?, exact? }] }]
+ * collapsed / onToggleCollapsed: icon rail on desktop;
+ * mobileOpen / onCloseMobile: off-canvas drawer below 1024px.
+ */
+const Sidebar = ({
+  sections = NAV_SECTIONS,
+  homePath = "/app/dashboard",
+  subtitle = "HR & Payroll",
+  collapsed = false,
+  onToggleCollapsed,
+  mobileOpen = false,
+  onCloseMobile,
+}) => {
+  const { pathname } = useLocation();
+  const navRef = useRef(null);
 
-const payrollSubItems = [
-  { id: "schedule", path: "/app/payroll/schedule", label: "Payroll Schedule" },
-  { id: "components", path: "/app/payroll/components", label: "Earnings and Deductions" },
-  { id: "paygroups", path: "/app/payroll/pay-groups", label: "Pay Groups" },
-  { id: "compliance", path: "/app/payroll/compliance", label: "Statutory Compliance" },
-  { id: "advance", path: "/app/payroll/advance-salary", label: "Advance Salary" },
-  { id: "summary", path: "/app/payroll/summary", label: "Payroll Summary" },
-  { id: "roundrules", path: "/app/payroll/round-rules", label: "Rounding Rules" },
-  { id: "paybatch", path: "/app/payroll/pay-batch", label: "Payroll Batch" },
-  { id: "approval", path: "/app/payroll/approval-flow", label: "Approval Workflow" },
-  { id: "deposits", path: "/app/payroll/direct-deposits", label: "Company Bank Settings" },
-  { id: "payslip", path: "/app/payroll/payslip-settings", label: "Payslip Settings" },
-  { id: "settlements", path: "/app/payroll/final-settlements", label: "Final Settlements" },
-];
+  // Keep the active item visible in a long (or collapsed) menu.
+  useEffect(() => {
+    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: "nearest" });
+  }, [pathname, collapsed]);
 
-const Sidebar = () => {
-  const location = useLocation();
-
-  const [isLeaveAttendanceOpen, setIsLeaveAttendanceOpen] = useState(false);
-  const [isPayrollPopupOpen, setIsPayrollPopupOpen] = useState(false);
-
-  const leavePopupRef = useRef(null);
-  const payrollPopupRef = useRef(null);
-  const leaveTimeoutRef = useRef(null);
-  const payrollTimeoutRef = useRef(null);
-
-  const popupTimeoutDuration = 200;
-
-  const handleLeaveMouseEnter = () => {
-    clearTimeout(leaveTimeoutRef.current);
-    clearTimeout(payrollTimeoutRef.current);
-    setIsPayrollPopupOpen(false);
-    setIsLeaveAttendanceOpen(true);
-  };
-
-  const handleLeaveMouseLeave = () => {
-    leaveTimeoutRef.current = setTimeout(() => {
-      setIsLeaveAttendanceOpen(false);
-    }, popupTimeoutDuration);
-  };
-
-    const handleLeavePopupMouseEnter = () => {
-    clearTimeout(leaveTimeoutRef.current);
-  };
-
-
-  const closeLeavePopup = () => {
-    clearTimeout(leaveTimeoutRef.current);
-    setIsLeaveAttendanceOpen(false);
-  };
-
-  const handlePayrollMouseEnter = () => {
-    clearTimeout(payrollTimeoutRef.current);
-    clearTimeout(leaveTimeoutRef.current);
-    setIsLeaveAttendanceOpen(false);
-    setIsPayrollPopupOpen(true);
-  };
-
-  const handlePayrollMouseLeave = () => {
-    payrollTimeoutRef.current = setTimeout(() => {
-      setIsPayrollPopupOpen(false);
-    }, popupTimeoutDuration);
-  };
-
-    const handlePayrollPopupMouseEnter = () => {
-    clearTimeout(payrollTimeoutRef.current);
-  };
-
-  const closePayrollPopup = () => {
-    clearTimeout(payrollTimeoutRef.current);
-    setIsPayrollPopupOpen(false);
-  };
-
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const onKey = (e) => e.key === "Escape" && onCloseMobile?.();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileOpen, onCloseMobile]);
 
   return (
-    <div className={styles.sidebar}>
-      <div className={styles.logoContainer}>
-        <Link to="/app/dashboard" className={styles.logoLink}>
-          <div className={styles.logo}>Staunch Payroll</div>
-        </Link>
-      </div>
+    <>
+      <aside
+        className={cx(styles.sidebar, collapsed && styles.collapsed, mobileOpen && styles.mobileOpen)}
+        aria-label="Main navigation"
+      >
+        <div className={styles.brand}>
+          <Link to={homePath} className={styles.brandLink} title="Staunch HRMS">
+            <img src={StaunchLogo} alt="" className={styles.logo} />
+            <span className={styles.brandText}>
+              <span className={styles.brandName}>Staunch HRMS</span>
+              <span className={styles.brandSub}>{subtitle}</span>
+            </span>
+          </Link>
+          <IconButton icon={X} label="Close menu" size="sm" className={styles.closeMobile} onClick={onCloseMobile} />
+        </div>
 
-      <nav className={styles.nav}>
-        <ul className={styles.navList}>
-          {navItems.map((item) => {
-            const isDirectlyActive =
-              location.pathname === item.path ||
-              (item.path !== '/app' && location.pathname.startsWith(item.path) && !item.hasPopup);
-
-            const isLeaveOrAttendanceSectionActive =
-                item.id === "leave_attendance" &&
-                (location.pathname.startsWith("/app/leave") ||
-                 location.pathname.startsWith("/app/attendance"));
-
-            const isPayrollSectionActive =
-                 item.id === "payroll" &&
-                 location.pathname.startsWith("/app/payroll");
-
-            const itemClassName = `${styles.navItem} ${
-              isDirectlyActive || isLeaveOrAttendanceSectionActive || isPayrollSectionActive
-                ? styles.navItemSelected
-                : ""
-            }`;
-
-            const Icon = item.IconComponent;
-            const defaultLinkPath = item.hasPopup ? (item.id === "leave_attendance" ? "/app/leave/leave-log" : "/app/payroll/schedule") : item.path;
-
-
-            if (item.id === "leave_attendance") {
-              return (
-                <li
-                  key={item.id}
-                  className={itemClassName}
-                  onMouseEnter={handleLeaveMouseEnter}
-                  onMouseLeave={handleLeaveMouseLeave}
-                >
-                  <Link to="/app/leave/leave-log" className={styles.navLink}>
-                    {item.isReactIcon ? (
-                      <Icon className={styles.navIcon} />
-                    ) : (
-                      <FontAwesomeIcon icon={Icon} className={styles.navIcon} />
-                    )}
-                    <span className={styles.navItemSpan}>{item.label}</span>
-                  </Link>
-                  {isLeaveAttendanceOpen && (
-                    <div
-                      className={`${styles.popupCommon} ${styles.LeaveAttendancePopup}`}
-                      ref={leavePopupRef}
-                      onMouseEnter={handleLeavePopupMouseEnter}
-                      onMouseLeave={handleLeaveMouseLeave}
-                    >
+        <nav className={styles.nav} ref={navRef}>
+          {sections.map((section) => (
+            <div key={section.id} className={styles.section}>
+              {section.title && <div className={styles.sectionTitle}>{section.title}</div>}
+              <ul className={styles.list}>
+                {section.items.map((item) => {
+                  const active = isItemActive(item, pathname);
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.path}>
                       <Link
-                        to="/app/leave/leave-log"
-                        className={styles.popupLink}
-                        onClick={closeLeavePopup}
+                        to={item.path}
+                        className={cx(styles.link, active && styles.active)}
+                        aria-current={active ? "page" : undefined}
+                        title={collapsed ? item.label : undefined}
+                        onClick={onCloseMobile}
                       >
-                        Leave
+                        {Icon && <Icon className={styles.icon} aria-hidden="true" strokeWidth={1.9} />}
+                        <span className={styles.label}>{item.label}</span>
                       </Link>
-                      <Link
-                        to="/app/attendance/attendance-log"
-                        className={styles.popupLink}
-                        onClick={closeLeavePopup}
-                      >
-                        Attendance
-                      </Link>
-                    </div>
-                  )}
-                </li>
-              );
-            }
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
 
-            if (item.id === "payroll") {
-              return (
-                <li
-                  key={item.id}
-                  className={itemClassName}
-                  onMouseEnter={handlePayrollMouseEnter}
-                  onMouseLeave={handlePayrollMouseLeave}
-                >
-                  <Link to="/app/payroll/schedule" className={styles.navLink}>
-                    {item.isReactIcon ? (
-                      <Icon className={styles.navIcon} />
-                    ) : (
-                      <FontAwesomeIcon icon={Icon} className={styles.navIcon} />
-                    )}
-                    <span className={styles.navItemSpan}>{item.label}</span>
-                  </Link>
-                  {isPayrollPopupOpen && (
-                    <div
-                      className={`${styles.popupCommon} ${styles.PayrollPopup}`}
-                      ref={payrollPopupRef}
-                      onMouseEnter={handlePayrollPopupMouseEnter}
-                      onMouseLeave={handlePayrollMouseLeave}
-                    >
-                     {payrollSubItems.map(subItem => (
-                         <Link
-                            key={subItem.id}
-                            to={subItem.path}
-                            className={styles.popupLink}
-                            onClick={closePayrollPopup}
-                        >
-                           {subItem.label}
-                        </Link>
-                     ))}
-                    </div>
-                  )}
-                </li>
-              );
-            }
-
-            return (
-              <li key={item.id} className={itemClassName}>
-                <Link to={item.path} className={styles.navLink}>
-                  {item.isReactIcon ? (
-                    <Icon className={styles.navIcon} />
-                  ) : (
-                    <FontAwesomeIcon icon={Icon} className={styles.navIcon} />
-                  )}
-                  <span className={styles.navItemSpan}>{item.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </div>
+        {onToggleCollapsed && (
+          <div className={styles.footer}>
+            <button
+              type="button"
+              className={styles.collapseButton}
+              onClick={onToggleCollapsed}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={collapsed ? "Expand sidebar" : undefined}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className={styles.icon} aria-hidden="true" />
+              ) : (
+                <PanelLeftClose className={styles.icon} aria-hidden="true" />
+              )}
+              <span className={styles.collapseLabel}>Collapse</span>
+            </button>
+          </div>
+        )}
+      </aside>
+      {mobileOpen && <div className={styles.backdrop} onClick={onCloseMobile} aria-hidden="true" />}
+    </>
   );
 };
 

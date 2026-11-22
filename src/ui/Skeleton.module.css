@@ -1,0 +1,30 @@
+.skeleton {
+  display: block;
+  background: linear-gradient(90deg, #eef1f6 25%, #f6f8fb 37%, #eef1f6 63%);
+  background-size: 400% 100%;
+  border-radius: var(--radius-sm);
+  animation: shimmer 1.4s ease infinite;
+}
+
+.text {
+  height: 12px;
+  margin: 6px 0;
+}
+
+.circle {
+  border-radius: 50%;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}

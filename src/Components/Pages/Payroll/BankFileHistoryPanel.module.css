@@ -1,90 +1,145 @@
-.container {
-    margin-top: 10px;
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.empty {
-    color: #868e96;
-    font-size: 0.9rem;
-    margin: 6px 0 0 0;
+.batch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.batchHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.fileName {
+  flex: 1 1 160px;
+  min-width: 0;
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.download {
+  margin-left: auto;
+}
+
+.meta {
+  font-size: var(--fs-sm);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+/* ICICI API section */
+.icici {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.iciciHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.iciciHead svg {
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
+}
+
+.iciciRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.otpField {
+  width: 160px;
+  max-width: 100%;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.sequence {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.statusBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.statusLine {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.tableScroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
 }
 
 .table {
-    width: 100%;
-    border-collapse: collapse;
-    background: #fff;
-    font-size: 0.9rem;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
 }
 
 .table th,
 .table td {
-    padding: 8px 12px;
-    border-bottom: 1px solid #e9ecef;
-    text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
 }
 
 .table th {
-    background: #f8f9fa;
-    font-weight: 600;
-    color: #495057;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-weight: var(--fw-semibold);
 }
 
-.versionBadge {
-    display: inline-block;
-    background: #e7e0fb;
-    color: #4c2a85;
-    border-radius: 10px;
-    padding: 2px 8px;
-    font-size: 0.75rem;
-    font-weight: 600;
+.table tr:last-child td {
+  border-bottom: none;
 }
 
-.downloadButton {
-    background: none;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    padding: 5px 12px;
-    cursor: pointer;
-}
-
-.downloadButton:hover {
-    background: #f8f9fa;
-}
-
-.downloadButton:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.iciciPanel {
-    padding: 8px 12px 12px 12px;
-    background: #f8f9fa;
-}
-
-.iciciSubmitRow {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.otpInput {
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    padding: 5px 8px;
-    width: 140px;
-}
-
-.iciciMessage {
-    color: #2b6cb0;
-    font-size: 0.85rem;
-    margin: 6px 0 0 0;
-}
-
-.iciciError {
-    color: #c0392b;
-    font-size: 0.85rem;
-    margin: 6px 0 0 0;
-}
-
-.iciciStatusBlock {
-    margin-top: 8px;
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

@@ -1,256 +1,101 @@
-import React, { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Building2, Briefcase, CalendarDays, MapPin, Menu, Plus, UserPlus } from "lucide-react";
 import styles from "./TopSection.module.css";
-import { apiLogout } from "../../services/apiClient";
-import StaunchLogo from '../../Images/StaunchLogo.png';
-import ProfilePhoto from '../../Images/ProfilePhoto.png';
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch, faPlus } from "@fortawesome/free-solid-svg-icons";
-import { LuCircleUserRound } from "react-icons/lu";
-import { IoMdNotificationsOutline } from "react-icons/io";
-import { RiListSettingsFill } from "react-icons/ri";
-import { faTimes, faSignOutAlt } from "@fortawesome/free-solid-svg-icons";
-import { PiSignOutBold } from "react-icons/pi";
+import NotificationBell from "../Shared/NotificationBell";
+import ProfileMenu from "../Shared/ProfileMenu";
+import PageSearch from "./PageSearch";
+import Button from "../../ui/Button";
+import Dropdown from "../../ui/Dropdown";
+import IconButton from "../../ui/IconButton";
+import { canUsePortal, fetchCurrentUser, getStoredUser, logout } from "../../services/authService";
+import { getPageMeta } from "./navConfig";
 
-// Sample Data (Replace with your actual user data source)
-const defaultProfilePhoto = ProfilePhoto;
-const userProfileData = {
-    name: "Software",
-    email: "software@staunchtec.com",
-    userId: "STC - 00001",
+const ADD_OPTIONS = [
+  { label: "Add Employee", to: "/app/employee/add", icon: UserPlus },
+  { label: "Add Department", to: "/app/organisation/departments/add", icon: Building2 },
+  { label: "Add Designation", to: "/app/organisation/designations/add", icon: Briefcase },
+  { label: "Add Work Location", to: "/app/organisation/locations?add=1", icon: MapPin },
+];
+
+const formatNow = (now) => ({
+  date: now.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric" }),
+  time: now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }),
+});
+
+/** Live "Mon, 16 Nov 2026 · 2:45 pm" chip; refreshes every 30 s. */
+export const DateChip = () => {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const { date, time } = formatNow(now);
+  return (
+    <span className={styles.dateChip} title="Today">
+      <CalendarDays className={styles.dateIcon} aria-hidden="true" />
+      <span>{date}</span>
+      <span aria-hidden="true">·</span>
+      <span className={styles.dateTime}>{time}</span>
+    </span>
+  );
 };
 
-const SlidingContainer = ({ isOpen, onClose, children }) => {
-    const containerRef = useRef(null);
+/** Hamburger (below 1024px) + page title with its section. */
+export const TopTitle = ({ title, section, onOpenMenu }) => (
+  <>
+    <IconButton icon={Menu} label="Open menu" variant="secondary" className={styles.menuButton} onClick={onOpenMenu} />
+    <div className={styles.titleBlock}>
+      {section && <span className={styles.section}>{section}</span>}
+      <h1 className={styles.title}>{title}</h1>
+    </div>
+  </>
+);
 
-    return (
-        <div
-            className={`${styles.slidingContainer} ${
-                isOpen ? styles.slidingContainerOpen : ""
-            }`}
-            ref={containerRef}
-        >
-            <button className={styles.closeButton} onClick={onClose}>
-                <FontAwesomeIcon icon={faTimes} />
-            </button>
-            {children}
-        </div>
-    );
-};
+const TopSection = ({ onOpenMenu }) => {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [user, setUser] = useState(getStoredUser);
+  const { title, section } = getPageMeta(pathname);
 
-const TopSection = () => {
-    const navigate = useNavigate();
-    const [showAddOptions, setShowAddOptions] = useState(false);
-    const addOptionsRef = useRef(null);
-    const [activeContainer, setActiveContainer] = useState(null);
-    const [userProfile, setUserProfile] = useState({
-        ...userProfileData,
-        profilePhoto: defaultProfilePhoto,
-    });
-    const [showPhotoOptions, setShowPhotoOptions] = useState(false);
-    const photoOptionsRef = useRef(null);
-    const fileInputRef = useRef(null);
+  useEffect(() => {
+    fetchCurrentUser()
+      .then(setUser)
+      .catch(() => {});
+  }, []);
 
-    const handleAddButtonClick = () => {
-        setShowAddOptions((prev) => !prev);
-    };
+  useEffect(() => {
+    document.title = title === "Staunch HRMS" ? title : `${title} · Staunch HRMS`;
+  }, [title]);
 
-    const handleIconClick = (containerName) => {
-        setActiveContainer(containerName);
-    };
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
-    const handleCloseContainer = () => {
-        setActiveContainer(null);
-    };
+  const profileLinks = [{ to: "/app/account/change-password", label: "Change password", icon: "lock" }];
+  if (canUsePortal(user)) profileLinks.push({ to: "/portal", label: "Open employee portal", icon: "swap" });
 
-    const handleSignOut = () => {
-        apiLogout();
-        setActiveContainer(null); // Close the profile container after sign-out
-        navigate('/login');
-    };
-
-    const handleProfilePhotoClick = () => {
-        setShowPhotoOptions((prev) => !prev);
-    };
-
-    const handleChangeProfilePhoto = () => {
-        fileInputRef.current.click(); // Programmatically trigger file input
-        setShowPhotoOptions(false);
-    };
-
-    const handleDeleteProfilePhoto = () => {
-        setUserProfile((prev) => ({ ...prev, profilePhoto: defaultProfilePhoto }));
-        setShowPhotoOptions(false);
-    };
-
-    const handleFileChange = (event) => {
-        const file = event.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setUserProfile((prev) => ({ ...prev, profilePhoto: reader.result }));
-            };
-            reader.readAsDataURL(file);
-        }
-    };
-
-    useEffect(() => {
-        const handleClickOutsideAddOptions = (event) => {
-            if (
-                showAddOptions &&
-                addOptionsRef.current &&
-                !addOptionsRef.current.contains(event.target)
-            ) {
-                setShowAddOptions(false);
-            }
-        };
-
-        document.addEventListener("mousedown", handleClickOutsideAddOptions);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutsideAddOptions);
-        };
-    }, [showAddOptions]);
-
-    useEffect(() => {
-        const handleClickOutsidePhotoOptions = (event) => {
-            if (
-                showPhotoOptions &&
-                photoOptionsRef.current &&
-                !photoOptionsRef.current.contains(event.target)
-            ) {
-                setShowPhotoOptions(false);
-            }
-        };
-
-        document.addEventListener("mousedown", handleClickOutsidePhotoOptions);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutsidePhotoOptions);
-        };
-    }, [showPhotoOptions]);
-
-    const IconWithTooltip = ({ children, tooltip }) => (
-        <div className={styles.iconWrapper}>
-            {children}
-            <span className={`${styles.tooltip} ${styles.tooltipTop}`}>{tooltip}</span>
-        </div>
-    );
-
-    return (
-        <div className={styles.topSection}>
-            <div className={styles.searchBar}>
-                <input type="text" placeholder="Search " />
-                <FontAwesomeIcon icon={faSearch} className={styles.searchIcon} />
-            </div>
-
-            <div className={styles.topSectionIcons}>
-                <button
-                    className={styles.topSectionButton}
-                    onClick={handleAddButtonClick}
-                >
-                    <FontAwesomeIcon
-                        icon={faPlus}
-                        className={styles.topSectionButtonicon}
-                    />
-                    Add New
-                </button>
-                {showAddOptions && (
-                    <div className={styles.addOptions} ref={addOptionsRef}>
-                        <button className={styles.addOptionButton}>
-                            Add Employee
-                        </button>
-                        <button className={styles.addOptionButton}>
-                            Add Department
-                        </button>
-                        <button className={styles.addOptionButton}>
-                            Add Designation
-                        </button>
-                        <button className={styles.addOptionButton}>
-                            Add Work Location
-                        </button>
-                    </div>
-                )}
-
-                <div onClick={() => handleIconClick("notifications")}>
-                    <IconWithTooltip tooltip="Notifications">
-                        <IoMdNotificationsOutline className={styles.icon} />
-                    </IconWithTooltip>
-                </div>
-                <div onClick={() => handleIconClick("settings")}>
-                    <IconWithTooltip tooltip="Settings">
-                        <RiListSettingsFill className={styles.icon} />
-                    </IconWithTooltip>
-                </div>
-                <div
-                    className={styles.profileIcon}
-                    onClick={() => handleIconClick("profile")}
-                >
-                    <IconWithTooltip tooltip="Profile">
-                        <LuCircleUserRound className={styles.icon} />
-                    </IconWithTooltip>
-                </div>
-            </div>
-
-            {activeContainer === "notifications" && (
-                <SlidingContainer
-                    isOpen={activeContainer === "notifications"}
-                    onClose={handleCloseContainer}
-                >
-                    <h2>No Notifications</h2>
-                    {/* <p>This is where notifications will be displayed.</p> */}
-                </SlidingContainer>
-            )}
-            {activeContainer === "settings" && (
-                <SlidingContainer
-                    isOpen={activeContainer === "settings"}
-                    onClose={handleCloseContainer}
-                >
-                    <h2>Settings</h2>
-                    <p>This is where settings options will be displayed.</p>
-                </SlidingContainer>
-            )}
-            {activeContainer === "profile" && (
-                <SlidingContainer
-                    isOpen={activeContainer === "profile"}
-                    onClose={handleCloseContainer}
-                >
-                    <div className={styles.profileContainer}>
-                        <img
-                            src={userProfile.profilePhoto}
-                            alt="Profile"
-                            className={styles.profilePhoto}
-                            onClick={handleProfilePhotoClick}
-                        />
-
-                        {showPhotoOptions && (
-                            <div className={styles.photoOptions} ref={photoOptionsRef}>
-                                <button onClick={handleChangeProfilePhoto}>Change Photo</button>
-                                <button onClick={handleDeleteProfilePhoto}>Delete Photo</button>
-                            </div>
-                        )}
-
-                        <h2 className={styles.profileName}>{userProfile.name}</h2>
-                        <p className={styles.profileInfo}>
-                            Email: {userProfile.email}
-                        </p>
-                        <p className={styles.profileInfo}>
-                            User ID: {userProfile.userId}
-                        </p>
-                        <button className={styles.signOutButton} onClick={handleSignOut}>
-                            <PiSignOutBold className={styles.signOutIcon} />
-                            Sign Out
-                        </button>
-                        <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleFileChange}
-                            style={{ display: "none" }}
-                            ref={fileInputRef}
-                        />
-                    </div>
-                </SlidingContainer>
-            )}
-        </div>
-    );
+  return (
+    <header className={styles.topSection}>
+      <TopTitle title={title} section={section} onOpenMenu={onOpenMenu} />
+      <div className={styles.right}>
+        <PageSearch />
+        <DateChip />
+        <Dropdown
+          items={ADD_OPTIONS}
+          trigger={
+            <Button variant="primary" iconLeft={Plus} aria-label="Add new">
+              <span className={styles.addLabel}>Add New</span>
+            </Button>
+          }
+        />
+        <span className={styles.divider} aria-hidden="true" />
+        <NotificationBell />
+        <ProfileMenu user={user} links={profileLinks} onLogout={handleLogout} />
+      </div>
+    </header>
+  );
 };
 
 export default TopSection;

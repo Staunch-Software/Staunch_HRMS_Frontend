@@ -2,16 +2,51 @@
 // Small fetch wrapper for talking to the FastAPI backend. Native fetch only —
 // no axios — per Phase 1 scope (no new required frontend dependency).
 
-const API_BASE_URL =
+const SERVER_STORAGE_KEY = "staunch_api_base_url";
+
+export const DEFAULT_API_BASE_URL =
   process.env.REACT_APP_API_BASE_URL || "http://localhost:8000/api/v1";
 
+const storedServer = () => {
+  try {
+    return window.localStorage.getItem(SERVER_STORAGE_KEY) || "";
+  } catch {
+    return "";
+  }
+};
+
+// The mobile app can point at another server (e.g. a new laptop IP) without a
+// rebuild; the override is read once at start-up.
+export const API_BASE_URL = storedServer() || DEFAULT_API_BASE_URL;
+
+export const setApiBaseUrl = (url) => {
+  try {
+    if (url) window.localStorage.setItem(SERVER_STORAGE_KEY, url);
+    else window.localStorage.removeItem(SERVER_STORAGE_KEY);
+  } catch {
+    // Storage unavailable: the build-time server stays in use.
+  }
+};
+
+// "192.168.1.5:8020" -> "http://192.168.1.5:8020/api/v1"
+export const normalizeServerUrl = (text) => {
+  let value = String(text || "").trim().replace(/\/+$/, "");
+  if (!value) return "";
+  if (!/^https?:\/\//i.test(value)) value = `http://${value}`;
+  if (!/\/api\/v1$/i.test(value)) value = `${value}/api/v1`;
+  return value;
+};
+
 const TOKEN_STORAGE_KEY = "staunch_payroll_token";
+// Cached /auth/me result (see authService.js); invalid once the token changes.
+export const USER_STORAGE_KEY = "staunch_payroll_user";
 
 let inMemoryToken = null;
 
 export const setAuthToken = (token) => {
   inMemoryToken = token;
   try {
+    window.localStorage.removeItem(USER_STORAGE_KEY);
     if (token) {
       window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
     } else {
@@ -61,6 +96,7 @@ const buildErrorFromResponse = async (response) => {
     // Response body wasn't JSON — fall back to the generic message above.
   }
   const error = new Error(detail);
+  error.status = response.status;
   // Callers that need the full structured shape (e.g. the per-employee
   // "issues"/"warnings" lists from a blocked bank file generation) can read
   // err.detail; existing `catch (err) { setError(err.message) }` callers

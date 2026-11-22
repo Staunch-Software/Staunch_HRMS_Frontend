@@ -1,74 +1,69 @@
-// src/Components/Pages/Payroll/UploadPreviewTable.js
-//
-// Renders the parsed-row preview returned by an Excel upload endpoint
+// Parsed-row preview returned by an Excel upload endpoint
 // ({ batch_id, rows: [{ row_number, data, errors, warnings }], summary }).
-// Error rows are highlighted red with their specific message(s), warning
-// rows amber — used inside ExcelUploadModal's Step 2.
+// Error rows are marked red with their messages, warning rows amber.
 import React from "react";
-import styles from "./UploadPreviewTable.module.css";
+import { Badge, DataTable, formatNumber } from "../../../ui";
+import styles from "./RunExcelUpload.module.css";
+
+const plural = (n, word) => `${formatNumber(n)} ${word}${n === 1 ? "" : "s"}`;
+
+const cellText = (value) =>
+  value === null || value === undefined ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
 
 const UploadPreviewTable = ({ preview }) => {
   if (!preview) return null;
   const { rows, summary } = preview;
+  const dataColumns = rows.length > 0 ? Object.keys(rows[0].data) : [];
 
-  const columns = rows.length > 0 ? Object.keys(rows[0].data) : [];
+  const columns = [
+    { key: "row_number", header: "Row", align: "right" },
+    ...dataColumns.map((col) => ({ key: `data.${col}`, header: col, render: (row) => cellText(row.data[col]) })),
+    {
+      key: "issues",
+      header: "Issues",
+      minWidth: 220,
+      render: (row) => (
+        <div className={styles.issues}>
+          {(row.errors || []).map((msg, i) => (
+            <span key={`err-${i}`} className={styles.errorText}>
+              {msg}
+            </span>
+          ))}
+          {(row.warnings || []).map((msg, i) => (
+            <span key={`warn-${i}`} className={styles.warningText}>
+              {msg}
+            </span>
+          ))}
+        </div>
+      ),
+    },
+  ];
+
+  const rowClassName = (row) =>
+    row.errors && row.errors.length > 0 ? styles.errorRow : row.warnings && row.warnings.length > 0 ? styles.warningRow : undefined;
 
   return (
-    <div className={styles.container}>
-      <p className={styles.summaryLine}>
-        {summary.total_rows} row{summary.total_rows === 1 ? "" : "s"}, {summary.error_count} error
-        {summary.error_count === 1 ? "" : "s"}, {summary.warning_count} warning
-        {summary.warning_count === 1 ? "" : "s"}
-      </p>
-      <div className={styles.tableScroll}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Row</th>
-              {columns.map((col) => (
-                <th key={col}>{col}</th>
-              ))}
-              <th>Issues</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const hasErrors = row.errors && row.errors.length > 0;
-              const hasWarnings = row.warnings && row.warnings.length > 0;
-              const rowClass = hasErrors
-                ? styles.errorRow
-                : hasWarnings
-                ? styles.warningRow
-                : "";
-              return (
-                <tr key={row.row_number} className={rowClass}>
-                  <td>{row.row_number}</td>
-                  {columns.map((col) => (
-                    <td key={col}>
-                      {row.data[col] === null || row.data[col] === undefined
-                        ? ""
-                        : typeof row.data[col] === "object"
-                        ? JSON.stringify(row.data[col])
-                        : String(row.data[col])}
-                    </td>
-                  ))}
-                  <td className={styles.issuesCell}>
-                    {(row.errors || []).map((msg, i) => (
-                      <div key={`err-${i}`} className={styles.errorText}>
-                        {msg}
-                      </div>
-                    ))}
-                    {(row.warnings || []).map((msg, i) => (
-                      <div key={`warn-${i}`} className={styles.warningText}>
-                        {msg}
-                      </div>
-                    ))}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+    <div className={styles.preview}>
+      <div className={styles.summary}>
+        <Badge size="sm">{plural(summary.total_rows, "row")}</Badge>
+        <Badge size="sm" tone={summary.error_count ? "danger" : "success"}>
+          {plural(summary.error_count, "error")}
+        </Badge>
+        <Badge size="sm" tone={summary.warning_count ? "warning" : "neutral"}>
+          {plural(summary.warning_count, "warning")}
+        </Badge>
+      </div>
+      <div className={styles.tableFrame}>
+        <DataTable
+          columns={columns}
+          rows={rows}
+          rowKey="row_number"
+          dense
+          maxHeight={420}
+          rowClassName={rowClassName}
+          caption="Parsed rows"
+          emptyState={{ title: "No rows found in the file" }}
+        />
       </div>
     </div>
   );

@@ -1,9 +1,20 @@
 import React, { useState } from 'react';
+import { CalendarCheck, Eye, EyeOff, Lock, ShieldCheck, User, Wallet } from 'lucide-react';
 import styles from './Admin_Login.module.css';
 import StaunchLogo from '../../Images/StaunchLogo.png';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEnvelope, faLock, faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
-import { apiLogin } from '../../services/apiClient';
+import Button from '../../ui/Button';
+import Checkbox from '../../ui/Checkbox';
+import FormField from '../../ui/FormField';
+import TextInput from '../../ui/TextInput';
+import { homePathFor, loginAndLoadUser } from '../../services/authService';
+import { API_BASE_URL, DEFAULT_API_BASE_URL, normalizeServerUrl, setApiBaseUrl } from '../../services/apiClient';
+import { isNativeApp } from '../../services/mobileAttendance/native';
+
+const FEATURES = [
+  { icon: CalendarCheck, text: 'Attendance, leave and permissions in one place' },
+  { icon: Wallet, text: 'Payroll for every pay group, ready for the bank' },
+  { icon: ShieldCheck, text: 'Separate, secure access for HR and employees' },
+];
 
 function Admin_Login() {
   const [username, setUsername] = useState('');
@@ -35,18 +46,28 @@ function Admin_Login() {
 
     setSubmitting(true);
     try {
-      await apiLogin(username.trim(), password);
+      const user = await loginAndLoadUser(username.trim(), password);
       // Hard navigation (not react-router's navigate()) so EmployeeContext/
       // DepartmentContext/etc. remount fresh with the token already in
       // localStorage — they fetch once on mount and don't retry, so a
       // client-side route change right after login would otherwise leave
       // their pre-login failed fetch unresolved until a manual refresh.
-      window.location.href = '/app/dashboard';
+      // HR -> /app, employees -> /portal, pending password change first.
+      window.location.href = homePathFor(user);
     } catch (err) {
       setErrorPassword(err.message || 'Invalid username or password');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const changeServer = () => {
+    const current = API_BASE_URL.replace(/^https?:\/\//, '').replace(/\/api\/v1$/, '');
+    const answer = window.prompt('Server address (for example 192.168.14.100:8020). Leave empty for the default.', current);
+    if (answer === null) return;
+    const next = normalizeServerUrl(answer);
+    setApiBaseUrl(next === DEFAULT_API_BASE_URL ? '' : next);
+    window.location.reload();
   };
 
   const togglePasswordVisibility = () => {
@@ -55,76 +76,104 @@ function Admin_Login() {
 
   return (
     <div className={styles.container}>
-      <div className={styles.signInForm}>
-        <img
-          src={StaunchLogo}
-          alt="Staunch Logo"
-          className={styles.staunchLogo}
-        />
-        <h1 className={styles.title}>
-          <span className={styles.starPart}>Admin</span>Edge
-        </h1>
-        <p className={styles.accessText}>
-          Sign in to get started with Staunch Payroll
-        </p>
+      <aside className={styles.brandPanel} aria-hidden="true">
+        <div className={styles.brandTop}>
+          <img src={StaunchLogo} alt="" className={styles.logoTile} />
+          <span className={styles.brandName}>Staunch HRMS</span>
+        </div>
+        <div className={styles.brandBody}>
+          <h2 className={styles.headline}>Your people, time and pay, together.</h2>
+          <p className={styles.tagline}>
+            Run attendance, leave and payroll for every location from one calm, simple workspace.
+          </p>
+          <ul className={styles.features}>
+            {FEATURES.map(({ icon: Icon, text }) => (
+              <li key={text} className={styles.feature}>
+                <span className={styles.featureIcon}><Icon /></span>
+                {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={styles.brandFoot}>© {new Date().getFullYear()} Staunch. All rights reserved.</div>
+      </aside>
 
-        <form onSubmit={handleLogin} noValidate>
-          <div className={styles.inputGroup}>
-            <div className={styles.inputFieldWrapper}>
-              <FontAwesomeIcon icon={faEnvelope} className={styles.inputIcon} />
-              <input
-                type="text"
-                placeholder="Username"
-                className={`${styles.input} ${errorUser ? styles.inputError : ''}`}
+      <main className={styles.formPanel}>
+        <div className={styles.signInForm}>
+          <div className={styles.mobileBrand}>
+            <img src={StaunchLogo} alt="Staunch logo" className={styles.mobileLogo} />
+            <span className={styles.brandName}>Staunch HRMS</span>
+          </div>
+          <h1 className={styles.title}>Sign in</h1>
+          <p className={styles.accessText}>Welcome back. Enter your details to continue.</p>
+
+          <form onSubmit={handleLogin} noValidate className={styles.form}>
+            <FormField label="Username or Employee ID" error={errorUser}>
+              <TextInput
+                id="login-username"
+                iconLeft={User}
+                placeholder="e.g. hr.admin or EMP001"
+                autoComplete="username"
+                autoFocus
                 value={username}
                 onChange={(e) => {
                     setUsername(e.target.value);
                     if (errorUser) setErrorUser('');
                 }}
-                aria-invalid={!!errorUser}
-                aria-describedby={errorUser ? "username-error" : undefined}
               />
+            </FormField>
+
+            <FormField label="Password" error={errorPassword} htmlFor="login-password">
+              <div className={styles.passwordWrap}>
+                <TextInput
+                  id="login-password"
+                  iconLeft={Lock}
+                  className={styles.passwordInput}
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  invalid={!!errorPassword}
+                  aria-describedby={errorPassword ? "login-password-error" : undefined}
+                  value={password}
+                  onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (errorPassword) setErrorPassword('');
+                  }}
+                />
+                <button
+                  type="button"
+                  className={styles.passwordToggle}
+                  onClick={togglePasswordVisibility}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  title={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </button>
+              </div>
+            </FormField>
+
+            <div className={styles.optionsRow}>
+              <Checkbox label="Keep me signed in" />
+              <a href="/forgot-password" className={styles.forgotPassword}>
+                Forgot password?
+              </a>
             </div>
-            {errorUser && <p id="username-error" className={styles.error}>{errorUser}</p>}
-          </div>
 
-          <div className={styles.inputGroup}>
-            <div className={styles.inputFieldWrapper}>
-              <FontAwesomeIcon icon={faLock} className={styles.inputIcon} />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Password"
-                className={`${styles.input} ${errorPassword ? styles.inputError : ''}`}
-                value={password}
-                onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (errorPassword) setErrorPassword('');
-                }}
-                aria-invalid={!!errorPassword}
-                aria-describedby={errorPassword ? "password-error" : undefined}
-              />
-              <span className={styles.passwordToggle} onClick={togglePasswordVisibility} title={showPassword ? "Hide password" : "Show password"} aria-label={showPassword ? "Hide password" : "Show password"}>
-                <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} />
-              </span>
-            </div>
-            {errorPassword && <p id="password-error" className={styles.error}>{errorPassword}</p>}
-          </div>
-
-          <button type="submit" className={styles.signInButton} disabled={submitting}>
-            {submitting ? 'SIGNING IN...' : 'SIGN IN'}
-          </button>
-
-          <div className={styles.keepSignedIn}>
-            <label>
-              <input type="checkbox" />
-              Keep me signed in
-            </label>
-            <a href="/forgot-password" className={styles.forgotPassword}>
-              Forgot password?
-            </a>
-          </div>
-        </form>
-      </div>
+            <Button type="submit" variant="primary" fullWidth loading={submitting} className={styles.signInButton}>
+              {submitting ? 'Signing in…' : 'Sign in'}
+            </Button>
+          </form>
+          <p className={styles.formFoot}>Trouble signing in? Contact your HR administrator.</p>
+          {isNativeApp() && (
+            <p className={styles.formFoot}>
+              Server: {API_BASE_URL.replace(/^https?:\/\//, '').replace(/\/api\/v1$/, '')}{' '}
+              <button type="button" className={styles.serverButton} onClick={changeServer}>
+                Change
+              </button>
+            </p>
+          )}
+        </div>
+      </main>
     </div>
   );
 }

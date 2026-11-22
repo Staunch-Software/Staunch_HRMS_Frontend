@@ -1,0 +1,139 @@
+.page {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+  min-height: 100%;
+}
+
+.subNav {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  width: 232px;
+  padding: var(--space-4) var(--space-3);
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.subNavTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-3);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.subNavTitle svg {
+  width: 18px;
+  height: 18px;
+  color: var(--primary);
+}
+
+.group + .group {
+  margin-top: var(--space-4);
+}
+
+.groupLabel {
+  padding: 0 var(--space-2) var(--space-1);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.groupList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subLink {
+  position: relative;
+  display: block;
+  margin-bottom: 2px;
+  padding: 7px var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.subLink:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.subLinkActive,
+.subLinkActive:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: var(--fw-medium);
+}
+
+.subLinkActive::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--primary);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .page {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+
+  .subNav {
+    position: static;
+    width: 100%;
+    padding: var(--space-2);
+  }
+
+  .subNavTitle {
+    display: none;
+  }
+
+  .groups {
+    display: flex;
+    gap: var(--space-4);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .group + .group {
+    margin-top: 0;
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--border);
+  }
+
+  .groupList {
+    display: flex;
+    gap: 2px;
+  }
+
+  .subLink {
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+
+  .subLinkActive::before {
+    display: none;
+  }
+}

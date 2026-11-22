@@ -1,0 +1,97 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.interactive {
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-pop);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) 0;
+}
+
+.headerText {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--text);
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.pad-md .body {
+  padding: var(--space-5);
+}
+
+.pad-sm .body {
+  padding: var(--space-4);
+}
+
+.pad-lg .body {
+  padding: var(--space-6);
+}
+
+.pad-none .body {
+  padding: 0;
+}
+
+/* With a header, the body sits closer to it. */
+.hasHeader.pad-md .body,
+.hasHeader.pad-lg .body {
+  padding-top: var(--space-4);
+}
+
+.hasHeader.pad-sm .body {
+  padding-top: var(--space-3);
+}
+
+.hasHeader.pad-none .body {
+  padding-top: var(--space-4);
+}
+
+.footer {
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}

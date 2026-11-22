@@ -1,25 +1,32 @@
-// src/Components/Pages/Payroll/CompanyBankSettingsPage.js
-//
-// Settings for the company's own disbursement (debit) account used when
-// generating the salary bank file (Payroll > Pay Batch). This is company-wide
-// config, not an employee's bank account.
+// Settings > Payroll > Company Bank: the company's own disbursement (debit) account used
+// when generating the salary bank file (Payroll > Pay Batch). Company-wide, not an employee's account.
 import React, { useEffect, useState } from "react";
-import styles from "./CompanyBankSettingsPage.module.css";
 import { companyBankConfigApiService } from "../../../services/companyBankConfigApiService";
+import { Alert, Button, Card, FormField, Page, PageHeader, Skeleton, TextInput, useToast } from "../../../ui";
+import { FormGrid } from "../../Shared/FormLayout";
+import styles from "./CompanyBankSettingsPage.module.css";
 
 const PLACEHOLDER_ACCOUNT_NUMBER = "0000000000";
+const REQUIRED = {
+  companyCode: "Company code is required.",
+  debitAccountBankName: "Bank name is required.",
+  debitAccountNumber: "Debit account number is required.",
+};
+
+const FieldSkeleton = () => (
+  <div className={styles.fieldSkeleton}>
+    <Skeleton width={120} />
+    <Skeleton variant="rect" height={38} />
+  </div>
+);
 
 const CompanyBankSettingsPage = () => {
-  const [form, setForm] = useState({
-    companyCode: "",
-    debitAccountNumber: "",
-    debitAccountBankName: "",
-    isActive: true,
-  });
+  const toast = useToast();
+  const [form, setForm] = useState({ companyCode: "", debitAccountNumber: "", debitAccountBankName: "", isActive: true });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     let cancelled = false;
@@ -39,24 +46,22 @@ const CompanyBankSettingsPage = () => {
     };
   }, []);
 
-  const handleChange = (field) => (event) => {
-    setForm((prev) => ({ ...prev, [field]: event.target.value }));
-    setSuccessMessage("");
-  };
+  const handleChange = (field) => (event) => setForm((prev) => ({ ...prev, [field]: event.target.value }));
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
-    setSuccessMessage("");
-
-    if (!form.companyCode.trim() || !form.debitAccountNumber.trim() || !form.debitAccountBankName.trim()) {
-      setError("Company Code, Debit Account Number, and Bank Name are all required.");
+    const missing = Object.keys(REQUIRED).filter((key) => !(form[key] || "").trim());
+    if (missing.length > 0) {
+      setFieldErrors(Object.fromEntries(missing.map((key) => [key, REQUIRED[key]])));
+      document.getElementById(missing[0])?.focus();
       return;
     }
     if (!/^[0-9]+$/.test(form.debitAccountNumber.trim())) {
-      setError("Debit Account Number should contain digits only.");
+      setFieldErrors({ debitAccountNumber: "Debit account number should contain digits only." });
       return;
     }
+    setFieldErrors({});
 
     setSaving(true);
     try {
@@ -67,9 +72,9 @@ const CompanyBankSettingsPage = () => {
         debitAccountBankName: form.debitAccountBankName.trim(),
       });
       setForm(updated);
-      setSuccessMessage("Saved. This account will be used as the debit account in generated bank files.");
+      toast.success("This account will be used as the debit account in generated bank files.", "Saved");
     } catch (err) {
-      setError(err.message || "Failed to save company bank settings.");
+      toast.error(err.message || "Failed to save company bank settings.", "Could not save");
     } finally {
       setSaving(false);
     }
@@ -77,84 +82,69 @@ const CompanyBankSettingsPage = () => {
 
   const isPlaceholder = form.debitAccountNumber === PLACEHOLDER_ACCOUNT_NUMBER;
 
-  if (loading) {
-    return (
-      <div className={styles.container}>
-        <p>Loading...</p>
-      </div>
-    );
-  }
-
   return (
-    <div className={styles.container}>
-      <h1 className={styles.title}>Company Bank Settings</h1>
-      <p className={styles.subtitle}>
-        The account salaries are paid from. Used as the debit account in every bank file generated
-        under Payroll &gt; Pay Batch.
-      </p>
-      <hr className={styles.divider} />
+    <Page>
+      <PageHeader
+        title="Company bank account"
+        subtitle="The account salaries are paid from. Used as the debit account in every bank file generated under Payroll > Pay Batch."
+      />
 
-      {isPlaceholder && (
-        <p className={styles.warning}>
-          This is still the seeded placeholder account (0000000000) — replace it with your real ICICI
-          current account before generating a bank file you intend to actually submit for disbursement.
-        </p>
+      {error && <Alert tone="danger" title="Could not load company bank settings">{error}</Alert>}
+      {!loading && isPlaceholder && (
+        <Alert tone="warning" title="Placeholder account">
+          This is still the seeded placeholder account (0000000000). Replace it with your real ICICI current account
+          before generating a bank file you intend to actually submit for disbursement.
+        </Alert>
       )}
-      {error && <p className={styles.errorMessage}>{error}</p>}
-      {successMessage && <p className={styles.successMessage}>{successMessage}</p>}
 
-      <form onSubmit={handleSubmit} className={styles.form}>
-        <div className={styles.formGroup}>
-          <label htmlFor="companyCode" className={styles.label}>
-            Company Code <span className={styles.required}>*</span>
-          </label>
-          <input
-            type="text"
-            id="companyCode"
-            value={form.companyCode}
-            onChange={handleChange("companyCode")}
-            className={styles.input}
-            maxLength={20}
-          />
-          <small className={styles.hint}>Short code used in generated bank file names (e.g. STAUNCH).</small>
-        </div>
-
-        <div className={styles.formGroup}>
-          <label htmlFor="debitAccountBankName" className={styles.label}>
-            Bank Name <span className={styles.required}>*</span>
-          </label>
-          <input
-            type="text"
-            id="debitAccountBankName"
-            value={form.debitAccountBankName}
-            onChange={handleChange("debitAccountBankName")}
-            className={styles.input}
-            maxLength={150}
-          />
-        </div>
-
-        <div className={styles.formGroup}>
-          <label htmlFor="debitAccountNumber" className={styles.label}>
-            Debit Account Number <span className={styles.required}>*</span>
-          </label>
-          <input
-            type="text"
-            id="debitAccountNumber"
-            value={form.debitAccountNumber}
-            onChange={handleChange("debitAccountNumber")}
-            className={styles.input}
-            maxLength={40}
-          />
-          <small className={styles.hint}>Digits only — your company's real ICICI current account number.</small>
-        </div>
-
-        <div className={styles.buttonContainer}>
-          <button type="submit" className={styles.saveButton} disabled={saving}>
-            {saving ? "Saving..." : "Save"}
-          </button>
-        </div>
-      </form>
-    </div>
+      <Card
+        as="form"
+        noValidate
+        onSubmit={handleSubmit}
+        title="Debit account"
+        subtitle="Company-wide setting, not an employee's bank account"
+        footer={
+          <div className={styles.footer}>
+            <Button type="submit" variant="primary" loading={saving} disabled={loading}>
+              Save
+            </Button>
+          </div>
+        }
+      >
+        {loading ? (
+          <FormGrid>
+            <FieldSkeleton />
+            <FieldSkeleton />
+            <FieldSkeleton />
+          </FormGrid>
+        ) : (
+          <FormGrid>
+            <FormField label="Company code" required error={fieldErrors.companyCode} help="Short code used in generated bank file names (e.g. STAUNCH).">
+              <TextInput id="companyCode" value={form.companyCode ?? ""} onChange={handleChange("companyCode")} maxLength={20} />
+            </FormField>
+            <FormField label="Bank name" required error={fieldErrors.debitAccountBankName}>
+              <TextInput id="debitAccountBankName" value={form.debitAccountBankName ?? ""} onChange={handleChange("debitAccountBankName")} maxLength={150} />
+            </FormField>
+            <FormField
+              label="Debit account number"
+              required
+              error={fieldErrors.debitAccountNumber}
+              help="Digits only - your company's real ICICI current account number."
+            >
+              <TextInput
+                id="debitAccountNumber"
+                value={form.debitAccountNumber ?? ""}
+                onChange={handleChange("debitAccountNumber")}
+                maxLength={40}
+                inputMode="numeric"
+                autoComplete="off"
+                inputClassName={styles.mono}
+              />
+            </FormField>
+          </FormGrid>
+        )}
+      </Card>
+    </Page>
   );
 };
 

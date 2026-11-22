@@ -119,6 +119,20 @@ const departmentToCamel = (d) => ({
   code: d.code,
   description: d.description,
   status: d.status,
+  managerEmployeeId: idToString(d.manager_employee_id) ?? null,
+  managerName: d.manager_name || null,
+  managerCode: d.manager_code || null,
+  managerStatus: d.manager_status || null,
+  managerHasLogin: d.manager_has_login ?? null,
+  warning: d.warning || null,
+});
+
+const departmentPayload = (data) => ({
+  name: data.name,
+  code: data.code,
+  description: data.description || null,
+  status: data.status || "Active",
+  manager_employee_id: data.managerEmployeeId ? parseInt(data.managerEmployeeId, 10) : null,
 });
 
 const designationToCamel = (d) => ({
@@ -221,13 +235,12 @@ export const payrollApiService = {
     return data.map(locationToCamel);
   },
   addDepartment: async (departmentData) => {
-    const created = await apiPostJson("/departments", {
-      name: departmentData.name,
-      code: departmentData.code,
-      description: departmentData.description || null,
-      status: departmentData.status || "Active",
-    });
+    const created = await apiPostJson("/departments", departmentPayload(departmentData));
     return departmentToCamel(created);
+  },
+  updateDepartment: async (id, departmentData) => {
+    const updated = await apiPutJson(`/departments/${id}`, departmentPayload(departmentData));
+    return departmentToCamel(updated);
   },
   addDesignation: async (designationData) => {
     const created = await apiPostJson("/designations", {

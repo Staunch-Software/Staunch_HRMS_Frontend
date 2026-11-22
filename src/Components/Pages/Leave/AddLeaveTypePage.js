@@ -1,721 +1,174 @@
-// AddLeaveTypePage.js
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import Select from "react-select";
-import styles from "./AddLeaveTypePage.module.css";
-import { useLeaveTypes } from "../../../Contexts/LeaveTypesContext"; // Adjust import path
+// AddLeaveTypePage.js - add or edit a leave type (/app/settings/leave/leave-types/add, /:id/edit)
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Alert, Button, Card, FormField, NumberInput, Page, PageHeader, Select, Skeleton, TextInput, Toggle, useToast } from "../../../ui";
+import { FormGrid, FullRow, StickyActions } from "../../Shared/FormLayout";
+import { useLeaveTypes } from "../../../Contexts/LeaveTypesContext";
+import {
+  CREDIT_MODES,
+  CUTOFF_ERROR,
+  EMPTY,
+  ENTITLEMENT_ERROR,
+  FLAGS,
+  REQUIRED_ERROR,
+  TIERED,
+  TIERED_HIDDEN_FLAGS,
+  TIERS_ERROR,
+  tiersToPayload,
+  toForm,
+} from "./leaveTypeForm";
+import ServiceTiersCard from "./ServiceTiersCard";
+import styles from "./LeaveTypes.module.css";
 
-const initialNewTypeData = {
-  name: "",
-  shortCode: "",
-  description: "",
-  annualEntitlement: 0,
-  carryForward: false,
-  carryForwardLimit: 0,
-  proRata: false,
-  resetCycle: "Calendar Year",
-  minApplicationDays: 1,
-  maxApplicationDays: 99,
-  weekendsBetween: false,
-  holidaysBetween: false,
-  applicableRoles: "",
-  employeeType: [],
-  locations: "",
-  gender: "All",
-  maritalStatus: "All",
-  allowedUnderNotice: false,
-  minServicePeriod: 0,
-  isPaid: true,
-  medicalCertRequired: false,
-  additionalPerks: "None",
-  sandwichRule: false,
-  enableAccrual: false,
-  accrualFrequency: "Monthly",
-  accrualRate: 0,
-  accrualStart: "Joining Date",
-  maxAccrualLimit: 0,
-  negativeBalanceAllowed: false,
-  carryForwardExpiryDays: 0,
-  approvalType: "Single Level",
-  approvalHierarchy: ["Manager"],
-  autoApprovalTime: 0,
-  allowEncashment: false,
-  encashmentFrequency: "N/A",
-  minBalanceRequiredEncash: 0,
-  encashmentLimit: 0,
-  encashmentFormula: "N/A",
-  leaveYearStart: "Jan-Dec",
-  midYearJoinersRule: "Pro-rata",
-  leaveCutoffDate: "Dec 31",
-  carryForwardResetDate: "N/A",
-  requireDocs: false,
-  allowedFormats: [],
-  maxFileSize: 0,
-  blockDuringNotice: false,
-  blockDuringAppraisal: false,
-  blockCriticalDates: [],
-  restrictConsecutive: 0,
-  notifyOnApply: true,
-  notifyOnApprove: true,
-  notifyExpireReminders: false,
-  alertNegativeBalance: false,
-};
+const FIELD_ERRORS = [REQUIRED_ERROR, ENTITLEMENT_ERROR, TIERS_ERROR, CUTOFF_ERROR];
 
-const resetCycleOptions = [
-  { value: "Calendar Year", label: "Calendar Year" },
-  { value: "Work Anniversary", label: "Work Anniversary" },
-  { value: "Financial Year", label: "Financial Year" },
-];
-const genderOptions = [
-  { value: "All", label: "All" },
-  { value: "Male", label: "Male Only" },
-  { value: "Female", label: "Female Only" },
-];
-const maritalStatusOptions = [
-  { value: "All", label: "All" },
-  { value: "Married", label: "Married Only" },
-  { value: "Single", label: "Single Only" },
-];
-const employeeTypeOptions = [
-  { value: "Full-time", label: "Full-time" },
-  { value: "Part-time", label: "Part-time" },
-  { value: "Contract", label: "Contract" },
-  { value: "Intern", label: "Intern" },
-];
-const accrualFrequencyOptions = [
-  { value: "Monthly", label: "Monthly" },
-  { value: "Bi-Weekly", label: "Bi-Weekly" },
-  { value: "Quarterly", label: "Quarterly" },
-  { value: "Annually", label: "Annually" },
-  { value: "Hourly", label: "Per Hour Worked" },
-  { value: "N/A", label: "N/A (No Accrual)" },
-];
-const accrualStartOptions = [
-  { value: "Joining Date", label: "From Date of Joining" },
-  { value: "Probation End", label: "After Probation End" },
-  { value: "Calendar Start", label: "From Start of Leave Cycle" },
-  { value: "N/A", label: "N/A (No Accrual)" },
-];
-
-const customSelectStyles = {
-  option: (provided, state) => ({
-    ...provided,
-    paddingTop: "10px",
-    paddingBottom: "10px",
-    fontSize: "0.9rem",
-    backgroundColor: state.isSelected
-      ? "#007bff"
-      : state.isFocused
-      ? "#e9ecef"
-      : "#fff",
-    color: state.isSelected ? "#fff" : "#495057",
-    cursor: "pointer",
-    minHeight: "40px",
-    display: "flex",
-    alignItems: "center",
-    fontWeight: "normal",
-  }),
-  control: (provided, state) => ({
-    ...provided,
-    minHeight: "40px",
-    height: "40px",
-    borderColor: state.isFocused ? "#86b7fe" : "#ced4da",
-    boxShadow: state.isFocused
-      ? "0 0 0 0.10rem rgba(13, 110, 253, 0.25)"
-      : null,
-    "&:hover": { borderColor: state.isFocused ? "#86b7fe" : "#adb5bd" },
-  }),
-  placeholder: (provided) => ({
-    ...provided,
-    color: "#adb5bd",
-    fontSize: "0.9rem",
-  }),
-  input: (provided) => ({
-    ...provided,
-    height: "auto",
-    paddingTop: "0",
-    paddingBottom: "0",
-    margin: "0",
-    fontSize: "0.9rem",
-    color: "#495057",
-  }),
-  singleValue: (provided) => ({
-    ...provided,
-    color: "#495057",
-    fontSize: "0.9rem",
-  }),
-  menu: (provided) => ({
-    ...provided,
-    zIndex: 4,
-    border: "1px solid #ced4da",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-    borderRadius: "6px",
-  }),
-  menuList: (provided) => ({
-    ...provided,
-    paddingTop: "4px",
-    paddingBottom: "4px",
-    scrollbarWidth: "thin",
-    scrollbarColor: "#adb5bd #f8f9fa",
-    "&::-webkit-scrollbar": { width: "6px" },
-    "&::-webkit-scrollbar-track": {
-      background: "#f8f9fa",
-      borderRadius: "6px",
-    },
-    "&::-webkit-scrollbar-thumb": {
-      backgroundColor: "#adb5bd",
-      borderRadius: "6px",
-    },
-  }),
-};
+const LIST_PATH = "/app/settings/leave/leave-types";
 
 const AddLeaveTypePage = () => {
   const navigate = useNavigate();
-  const { addLeaveType } = useLeaveTypes();
-  const [newLeaveTypeData, setNewLeaveTypeData] = useState(initialNewTypeData);
-  const [isShortCodeManuallyEdited, setIsShortCodeManuallyEdited] =
-    useState(false);
+  const toast = useToast();
+  const { id } = useParams();
+  const editing = Boolean(id);
+  const { leaveTypes, loading, addLeaveType, updateLeaveType } = useLeaveTypes();
+  const [form, setForm] = useState(EMPTY);
+  const [loaded, setLoaded] = useState(!editing);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const handleInputChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    let newValue = type === "checkbox" ? checked : value;
-    if (type === "number") {
-      newValue = value === "" ? "" : Number(value);
-    }
-    setNewLeaveTypeData((prevData) => {
-      const updatedData = { ...prevData, [name]: newValue };
-      if (name === "name" && !isShortCodeManuallyEdited) {
-        updatedData.shortCode = newValue.substring(0, 3).toUpperCase();
-      }
-      if (name === "carryForward" && !checked) {
-        updatedData.carryForwardLimit = 0;
-        updatedData.carryForwardExpiryDays = 0;
-      }
-      if (name === "enableAccrual" && !checked) {
-        updatedData.accrualFrequency = "N/A";
-        updatedData.accrualRate = 0;
-        updatedData.accrualStart = "N/A";
-        updatedData.maxAccrualLimit = 0;
-      }
-      return updatedData;
-    });
-    if (name === "shortCode") {
-      setIsShortCodeManuallyEdited(true);
-    }
-  };
-  const handleSelectChange = (selectedOption, actionMeta) => {
-    const { name } = actionMeta;
-    let value;
-    if (Array.isArray(selectedOption)) {
-      value = selectedOption.map((option) => option.value);
+  useEffect(() => {
+    if (!editing || loaded || loading) return;
+    const existing = leaveTypes.find((t) => String(t.id) === String(id));
+    if (existing) {
+      setForm(toForm(existing));
+      setLoaded(true);
     } else {
-      value = selectedOption ? selectedOption.value : "";
+      setError("Leave type not found.");
     }
-    setNewLeaveTypeData((prevData) => ({ ...prevData, [name]: value }));
-  };
-  const handleAddTypeSubmit = (e) => {
+  }, [editing, loaded, loading, leaveTypes, id]);
+
+  const setValue = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  const set = (key) => (e) => setValue(key, e.target.value);
+
+  const submit = async (e) => {
     e.preventDefault();
-    if (!newLeaveTypeData.name.trim() || !newLeaveTypeData.shortCode.trim()) {
-      alert("Leave Type Name and Short Code are required.");
-      return;
-    }
-    if (newLeaveTypeData.shortCode.length > 3) {
-      alert("Short Code cannot be longer than 3 characters.");
-      return;
-    }
-    const newId = `new_${Date.now()}`;
-    const finalDataToAdd = {
-      id: newId,
-      ...initialNewTypeData,
-      ...newLeaveTypeData,
-      shortCode: newLeaveTypeData.shortCode.toUpperCase(),
-      annualEntitlement: Number(newLeaveTypeData.annualEntitlement) || 0,
-      carryForwardLimit: newLeaveTypeData.carryForward
-        ? Number(newLeaveTypeData.carryForwardLimit) || 0
-        : 0,
-      carryForwardExpiryDays: newLeaveTypeData.carryForward
-        ? Number(newLeaveTypeData.carryForwardExpiryDays) || 0
-        : 0,
-      minApplicationDays: Number(newLeaveTypeData.minApplicationDays) || 1,
-      maxApplicationDays: Number(newLeaveTypeData.maxApplicationDays) || 99,
-      applicableRoles:
-        typeof newLeaveTypeData.applicableRoles === "string"
-          ? newLeaveTypeData.applicableRoles
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean)
-          : newLeaveTypeData.applicableRoles || [],
-      employeeType: Array.isArray(newLeaveTypeData.employeeType)
-        ? newLeaveTypeData.employeeType
-        : [],
-      locations:
-        typeof newLeaveTypeData.locations === "string"
-          ? newLeaveTypeData.locations
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean)
-          : newLeaveTypeData.locations || [],
-      gender: newLeaveTypeData.gender,
-      maritalStatus: newLeaveTypeData.maritalStatus,
-      allowedUnderNotice: newLeaveTypeData.allowedUnderNotice,
-      minServicePeriod: Number(newLeaveTypeData.minServicePeriod) || 0,
-      enableAccrual: newLeaveTypeData.enableAccrual,
-      accrualFrequency: newLeaveTypeData.enableAccrual
-        ? newLeaveTypeData.accrualFrequency
-        : "N/A",
-      accrualRate: newLeaveTypeData.enableAccrual
-        ? Number(newLeaveTypeData.accrualRate) || 0
-        : 0,
-      accrualStart: newLeaveTypeData.enableAccrual
-        ? newLeaveTypeData.accrualStart
-        : "N/A",
-      maxAccrualLimit: newLeaveTypeData.enableAccrual
-        ? Number(newLeaveTypeData.maxAccrualLimit) || 0
-        : 0,
-      negativeBalanceAllowed: newLeaveTypeData.negativeBalanceAllowed,
+    setError("");
+    if (!form.code.trim() || !form.name.trim()) return setError(REQUIRED_ERROR);
+    const entitlement = Number(form.annual_entitlement || 0);
+    if (Number.isNaN(entitlement) || entitlement < 0) return setError(ENTITLEMENT_ERROR);
+    const tiered = form.credit_mode === TIERED;
+    const tiers = tiered ? tiersToPayload(form.service_tiers) : null;
+    if (tiered && !tiers) return setError(TIERS_ERROR);
+    const cutoff = Number(form.joining_cutoff_day);
+    if (!Number.isInteger(cutoff) || cutoff < 1 || cutoff > 31) return setError(CUTOFF_ERROR);
+    const payload = {
+      ...form,
+      code: form.code.trim().toUpperCase(),
+      name: form.name.trim(),
+      description: form.description.trim() || null,
+      annual_entitlement: entitlement,
+      carry_forward: tiered ? false : form.carry_forward,
+      carry_forward_limit:
+        !tiered && form.carry_forward && form.carry_forward_limit !== "" ? Number(form.carry_forward_limit) : null,
+      service_tiers: tiers,
+      joining_cutoff_day: cutoff,
+      sort_order: Number(form.sort_order || 0),
     };
-    addLeaveType(finalDataToAdd);
-    alert("Leave Type Added!");
-    navigate("/app/leave/leave-types");
-  };
-  const handleCancel = () => {
-    navigate("/app/leave/leave-types");
-  };
-  const getSelectedValue = (options, value) => {
-    if (Array.isArray(value)) {
-      return options.filter((option) => value.includes(option.value));
+    delete payload.id;
+    delete payload.created_at;
+    delete payload.updated_at;
+    setBusy(true);
+    try {
+      if (editing) await updateLeaveType(id, payload);
+      else await addLeaveType(payload);
+      toast.success(`Leave type ${payload.code} saved.`);
+      navigate(LIST_PATH);
+    } catch (err) {
+      setError(err.message || "Could not save the leave type.");
+      setBusy(false);
     }
-    return options.find((option) => option.value === value);
   };
+
+  const requiredMissing = error === REQUIRED_ERROR;
+  const generalError = error && !FIELD_ERRORS.includes(error) ? error : "";
+  const tiered = form.credit_mode === TIERED;
+  const flags = tiered ? FLAGS.filter((flag) => !TIERED_HIDDEN_FLAGS.includes(flag.key)) : FLAGS;
 
   return (
-    <div className={styles.addFormContainer}>
-      <h2>Add New Leave Type</h2>
-      <form onSubmit={handleAddTypeSubmit}>
-        <section className={styles.formSection}>
-          <h4>General Info</h4>
-          <div className={styles.formRow}>
-            <div className={`${styles.formGroup} ${styles.formGroupName}`}>
-              <label htmlFor="name">Leave Type Name *</label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={newLeaveTypeData.name}
-                onChange={handleInputChange}
-                required
-                className={styles.inputField}
-              />
-            </div>
-            <div className={`${styles.formGroup} ${styles.formGroupShortCode}`}>
-              <label htmlFor="shortCode">Short Code *</label>
-              <input
-                type="text"
-                id="shortCode"
-                name="shortCode"
-                value={newLeaveTypeData.shortCode}
-                onChange={handleInputChange}
-                required
-                maxLength={3}
-                placeholder="Auto"
-                className={styles.inputField}
-              />
-            </div>
-          </div>
-          <div className={styles.formGroup}>
-            <label htmlFor="description">Description</label>
-            <textarea
-              id="description"
-              name="description"
-              value={newLeaveTypeData.description}
-              onChange={handleInputChange}
-              rows={3}
-              className={styles.inputField}
+    <Page>
+      <PageHeader
+        breadcrumbs={[{ label: "Leave Types", to: LIST_PATH }, { label: editing ? "Edit leave type" : "Add leave type" }]}
+        title={editing ? `Edit leave type${form.code ? ` ${form.code}` : ""}` : "Add leave type"}
+        subtitle="The company policy does not state annual counts; enter the entitlement HR has agreed for this type."
+      />
+      {generalError && <Alert tone="danger">{generalError}</Alert>}
+      {editing && !loaded && !error ? (
+        <Card><Skeleton lines={6} /></Card>
+      ) : (
+        <form onSubmit={submit} noValidate className={styles.form}>
+          <Card title="Basics">
+            <FormGrid columns={3}>
+              <FormField label="Code" required error={requiredMissing && !form.code.trim() ? "Enter a short code." : undefined}>
+                <TextInput value={form.code} onChange={set("code")} maxLength={10} placeholder="e.g. CL" className={styles.upper} />
+              </FormField>
+              <FormField label="Name" required error={requiredMissing && !form.name.trim() ? "Enter the leave type name." : undefined}>
+                <TextInput value={form.name} onChange={set("name")} maxLength={100} placeholder="e.g. Casual Leave" />
+              </FormField>
+              <FormField label="Display order" help="Lower numbers are listed first.">
+                <NumberInput value={form.sort_order} onChange={set("sort_order")} />
+              </FormField>
+              <FullRow>
+                <FormField label="Description" optional>
+                  <TextInput value={form.description} onChange={set("description")} maxLength={500} />
+                </FormField>
+              </FullRow>
+            </FormGrid>
+          </Card>
+
+          <Card title="Entitlement" subtitle={form.is_paid ? undefined : "Unpaid leave has no entitlement or credit."}>
+            <FormGrid columns={3}>
+              <FormField label="Annual entitlement (days)" error={error === ENTITLEMENT_ERROR ? error : undefined}
+                help={tiered ? "Not used: the service tiers below set the monthly credit." : undefined}>
+                <NumberInput min="0" step="0.5" value={form.annual_entitlement} onChange={set("annual_entitlement")}
+                  disabled={!form.is_paid || tiered} />
+              </FormField>
+              <FormField label="Credit mode">
+                <Select options={CREDIT_MODES} value={form.credit_mode} isSearchable={false} isDisabled={!form.is_paid}
+                  onChange={(v) => setValue("credit_mode", v)} />
+              </FormField>
+              {!tiered && form.carry_forward && (
+                <FormField label="Carry forward limit (days)" help="Blank = no limit">
+                  <NumberInput min="0" step="0.5" value={form.carry_forward_limit} onChange={set("carry_forward_limit")} placeholder="No limit" />
+                </FormField>
+              )}
+            </FormGrid>
+          </Card>
+
+          {tiered && form.is_paid && (
+            <ServiceTiersCard
+              tiers={form.service_tiers}
+              cutoffDay={form.joining_cutoff_day}
+              error={error}
+              onTiersChange={(rows) => setValue("service_tiers", rows)}
+              onCutoffChange={(value) => setValue("joining_cutoff_day", value)}
             />
-          </div>
-        </section>
+          )}
 
-        <section className={styles.formSection}>
-          <h4>Leave Counts</h4>
-          <div className={styles.formGrid}>
-            <div className={styles.formGroup}>
-              <label htmlFor="annualEntitlement">
-                Annual Entitlement (Days)
-              </label>
-              <input
-                type="number"
-                id="annualEntitlement"
-                name="annualEntitlement"
-                min="0"
-                value={newLeaveTypeData.annualEntitlement}
-                onChange={handleInputChange}
-                className={styles.inputField}
-              />
+          <Card title="Rules" subtitle="Applied when employees apply and when HR approves.">
+            <div className={styles.rules}>
+              {flags.map((flag) => (
+                <Toggle key={flag.key} checked={!!form[flag.key]} onChange={(checked) => setValue(flag.key, checked)}
+                  label={flag.label} description={flag.hint} />
+              ))}
             </div>
-            <div
-              className={`${styles.formGroup} ${
-                !newLeaveTypeData.carryForward ? styles.disabledInput : ""
-              }`}
-            >
-              <label htmlFor="carryForwardLimit">
-                Carry Forward Limit (Days)
-              </label>
-              <input
-                type="number"
-                id="carryForwardLimit"
-                name="carryForwardLimit"
-                min="0"
-                value={newLeaveTypeData.carryForwardLimit}
-                onChange={handleInputChange}
-                disabled={!newLeaveTypeData.carryForward}
-                className={styles.inputField}
-              />
-            </div>
-            <div
-              className={`${styles.formGroup} ${
-                !newLeaveTypeData.carryForward ? styles.disabledInput : ""
-              }`}
-            >
-              <label htmlFor="carryForwardExpiryDays">
-                Carry Forward Expiry (Days after Cycle End)
-              </label>
-              <input
-                type="number"
-                id="carryForwardExpiryDays"
-                name="carryForwardExpiryDays"
-                min="0"
-                value={newLeaveTypeData.carryForwardExpiryDays}
-                onChange={handleInputChange}
-                className={styles.inputField}
-                disabled={!newLeaveTypeData.carryForward}
-              />
-            </div>
-            <div className={styles.formGroup}>
-              <label htmlFor="resetCycle">Reset Cycle</label>
-              <Select
-                id="resetCycle"
-                name="resetCycle"
-                options={resetCycleOptions}
-                styles={customSelectStyles}
-                value={getSelectedValue(
-                  resetCycleOptions,
-                  newLeaveTypeData.resetCycle
-                )}
-                onChange={handleSelectChange}
-                placeholder="Select Cycle..."
-                classNamePrefix="react-select"
-              />
-            </div>
-            <div className={styles.formGroup}>
-              <label htmlFor="minApplicationDays">Min Application Days</label>
-              <input
-                type="number"
-                id="minApplicationDays"
-                name="minApplicationDays"
-                min="0"
-                value={newLeaveTypeData.minApplicationDays}
-                onChange={handleInputChange}
-                className={styles.inputField}
-              />
-            </div>
-            <div className={styles.formGroup}>
-              <label htmlFor="maxApplicationDays">Max Application Days</label>
-              <input
-                type="number"
-                id="maxApplicationDays"
-                name="maxApplicationDays"
-                min="0"
-                value={newLeaveTypeData.maxApplicationDays}
-                onChange={handleInputChange}
-                className={styles.inputField}
-              />
-            </div>
-            <div className={styles.formGroupCheckboxContainer}>
-              <div className={styles.formGroupCheckbox}>
-                <input
-                  type="checkbox"
-                  id="carryForward"
-                  name="carryForward"
-                  checked={newLeaveTypeData.carryForward}
-                  onChange={handleInputChange}
-                  className={styles.checkboxInput}
-                />
-                <label htmlFor="carryForward">Allow Carry Forward</label>
-              </div>
-              <div className={styles.formGroupCheckbox}>
-                <input
-                  type="checkbox"
-                  id="proRata"
-                  name="proRata"
-                  checked={newLeaveTypeData.proRata}
-                  onChange={handleInputChange}
-                  className={styles.checkboxInput}
-                />
-                <label htmlFor="proRata">Pro-rata Calculation</label>
-              </div>
-              <div className={styles.formGroupCheckbox}>
-                <input
-                  type="checkbox"
-                  id="weekendsBetween"
-                  name="weekendsBetween"
-                  checked={newLeaveTypeData.weekendsBetween}
-                  onChange={handleInputChange}
-                  className={styles.checkboxInput}
-                />
-                <label htmlFor="weekendsBetween">
-                  Count Weekends Between Leave
-                </label>
-              </div>
-              <div className={styles.formGroupCheckbox}>
-                <input
-                  type="checkbox"
-                  id="holidaysBetween"
-                  name="holidaysBetween"
-                  checked={newLeaveTypeData.holidaysBetween}
-                  onChange={handleInputChange}
-                  className={styles.checkboxInput}
-                />
-                <label htmlFor="holidaysBetween">
-                  Count Holidays Between Leave
-                </label>
-              </div>
-            </div>
-          </div>
-        </section>
+          </Card>
 
-        <section className={styles.formSection}>
-          <h4>Applicability</h4>
-          <div className={styles.applicabilityFieldsGrid}>
-            <div className={styles.formGroup}>
-              <label htmlFor="applicableRoles">
-                Applicable Roles/Departments
-              </label>
-              <input
-                type="text"
-                id="applicableRoles"
-                name="applicableRoles"
-                placeholder=""
-                value={newLeaveTypeData.applicableRoles}
-                onChange={handleInputChange}
-                className={styles.inputField}
-              />
-            </div>
-            <div className={styles.formGroup}>
-              <label htmlFor="employeeType">Employee Type</label>
-              <Select
-                isMulti
-                id="employeeType"
-                name="employeeType"
-                options={employeeTypeOptions}
-                styles={customSelectStyles}
-                value={getSelectedValue(
-                  employeeTypeOptions,
-                  newLeaveTypeData.employeeType
-                )}
-                onChange={handleSelectChange}
-                placeholder="Select Employee Type(s)..."
-                classNamePrefix="react-select"
-                closeMenuOnSelect={false}
-              />
-            </div>
-            <div className={styles.formGroup}>
-              <label htmlFor="locations">Locations</label>
-              <input
-                type="text"
-                id="locations"
-                name="locations"
-                placeholder=""
-                value={newLeaveTypeData.locations}
-                onChange={handleInputChange}
-                className={styles.inputField}
-              />
-            </div>
-            <div className={styles.formGroup}>
-              <label htmlFor="gender">Gender-based Applicability</label>
-              <Select
-                id="gender"
-                name="gender"
-                options={genderOptions}
-                styles={customSelectStyles}
-                value={getSelectedValue(genderOptions, newLeaveTypeData.gender)}
-                onChange={handleSelectChange}
-                placeholder="Select Gender..."
-                classNamePrefix="react-select"
-              />
-            </div>
-            <div className={styles.formGroup}>
-              <label htmlFor="maritalStatus">
-                Marital Status Applicability
-              </label>
-              <Select
-                id="maritalStatus"
-                name="maritalStatus"
-                options={maritalStatusOptions}
-                styles={customSelectStyles}
-                value={getSelectedValue(
-                  maritalStatusOptions,
-                  newLeaveTypeData.maritalStatus
-                )}
-                onChange={handleSelectChange}
-                placeholder="Select Status..."
-                classNamePrefix="react-select"
-              />
-            </div>
-            <div className={styles.formGroup}>
-              <label htmlFor="minServicePeriod">
-                Min Service Period (Months)
-              </label>
-              <input
-                type="number"
-                id="minServicePeriod"
-                name="minServicePeriod"
-                min="0"
-                value={newLeaveTypeData.minServicePeriod}
-                onChange={handleInputChange}
-                className={styles.inputField}
-              />
-            </div>
-          </div>
-          <div className={styles.applicabilityCheckboxContainer}>
-            <div className={styles.formGroupCheckbox}>
-              <input
-                type="checkbox"
-                id="allowedUnderNotice"
-                name="allowedUnderNotice"
-                checked={newLeaveTypeData.allowedUnderNotice}
-                onChange={handleInputChange}
-                className={styles.checkboxInput}
-              />
-              <label htmlFor="allowedUnderNotice">
-                Allowed Under Notice Period
-              </label>
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.formSection}>
-          <h4>Accrual Settings</h4>
-          <div className={styles.accrualFieldsGrid}>
-            <div
-              className={`${styles.formGroup} ${
-                !newLeaveTypeData.enableAccrual ? styles.disabledInput : ""
-              }`}
-            >
-              <label htmlFor="accrualFrequency">Accrual Frequency</label>
-              <Select
-                id="accrualFrequency"
-                name="accrualFrequency"
-                options={accrualFrequencyOptions}
-                styles={customSelectStyles}
-                value={getSelectedValue(
-                  accrualFrequencyOptions,
-                  newLeaveTypeData.accrualFrequency
-                )}
-                onChange={handleSelectChange}
-                placeholder="Select Frequency..."
-                classNamePrefix="react-select"
-                isDisabled={!newLeaveTypeData.enableAccrual}
-              />
-            </div>
-            <div
-              className={`${styles.formGroup} ${
-                !newLeaveTypeData.enableAccrual ? styles.disabledInput : ""
-              }`}
-            >
-              <label htmlFor="accrualRate">Accrual Rate</label>
-              <input
-                type="number"
-                step="0.01"
-                id="accrualRate"
-                name="accrualRate"
-                min="0"
-                value={newLeaveTypeData.accrualRate}
-                onChange={handleInputChange}
-                className={styles.inputField}
-                disabled={!newLeaveTypeData.enableAccrual}
-              />
-            </div>
-            <div
-              className={`${styles.formGroup} ${
-                !newLeaveTypeData.enableAccrual ? styles.disabledInput : ""
-              }`}
-            >
-              <label htmlFor="accrualStart">Start of Accrual</label>
-              <Select
-                id="accrualStart"
-                name="accrualStart"
-                options={accrualStartOptions}
-                styles={customSelectStyles}
-                value={getSelectedValue(
-                  accrualStartOptions,
-                  newLeaveTypeData.accrualStart
-                )}
-                onChange={handleSelectChange}
-                placeholder="Select Start..."
-                classNamePrefix="react-select"
-                isDisabled={!newLeaveTypeData.enableAccrual}
-              />
-            </div>
-            <div
-              className={`${styles.formGroup} ${
-                !newLeaveTypeData.enableAccrual ? styles.disabledInput : ""
-              }`}
-            >
-              <label htmlFor="maxAccrualLimit">Max Accrual Cap (Days)</label>
-              <input
-                type="number"
-                id="maxAccrualLimit"
-                name="maxAccrualLimit"
-                min="0"
-                value={newLeaveTypeData.maxAccrualLimit}
-                onChange={handleInputChange}
-                className={styles.inputField}
-                disabled={!newLeaveTypeData.enableAccrual}
-              />
-            </div>
-          </div>
-          <div className={styles.accrualCheckboxContainer}>
-            <div className={styles.formGroupCheckbox}>
-              <input
-                type="checkbox"
-                id="enableAccrual"
-                name="enableAccrual"
-                checked={newLeaveTypeData.enableAccrual}
-                onChange={handleInputChange}
-                className={styles.checkboxInput}
-              />
-              <label htmlFor="enableAccrual">Enable Accrual</label>
-            </div>
-            {/* <div className={styles.formGroupCheckbox}>
-              <input
-                type="checkbox"
-                id="negativeBalanceAllowed"
-                name="negativeBalanceAllowed"
-                checked={newLeaveTypeData.negativeBalanceAllowed}
-                onChange={handleInputChange}
-                className={styles.checkboxInput}
-              />
-              <label htmlFor="negativeBalanceAllowed">
-                Allow Negative Balance
-              </label>
-            </div> */}
-          </div>
-        </section>
-
-        <div className={styles.formActions}>
-          <button type="submit" className={styles.saveButton}>
-            Save Leave Type
-          </button>
-          <button
-            type="button"
-            className={styles.cancelButton}
-            onClick={handleCancel}
-          >
-            Cancel
-          </button>
-        </div>
-      </form>
-    </div>
+          <StickyActions>
+            <Button onClick={() => navigate(LIST_PATH)}>Cancel</Button>
+            <Button type="submit" variant="primary" loading={busy}>{busy ? "Saving..." : "Save"}</Button>
+          </StickyActions>
+        </form>
+      )}
+    </Page>
   );
 };
 

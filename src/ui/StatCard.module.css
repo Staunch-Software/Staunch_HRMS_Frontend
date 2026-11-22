@@ -1,0 +1,148 @@
+.card {
+  --tone: var(--primary);
+  --tone-soft: var(--primary-soft);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  color: inherit;
+  text-decoration: none;
+  text-align: left;
+  font: inherit;
+}
+
+.clickable {
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.clickable:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-pop);
+}
+
+.clickable:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.iconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+  background: var(--tone-soft);
+  color: var(--tone);
+  flex-shrink: 0;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+}
+
+.label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-2);
+  line-height: var(--lh-tight);
+}
+
+.middle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.value {
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 3px solid var(--tone);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  line-height: 1.4;
+  min-height: 17px;
+}
+
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: var(--fw-semibold);
+}
+
+.trendIcon {
+  width: 14px;
+  height: 14px;
+}
+
+.up {
+  color: var(--success-text);
+}
+
+.down {
+  color: var(--danger-text);
+}
+
+.flat {
+  color: var(--text-2);
+}
+
+.primary {
+  --tone: var(--primary);
+  --tone-soft: var(--primary-soft);
+}
+
+.success {
+  --tone: var(--success);
+  --tone-soft: var(--success-soft);
+}
+
+.warning {
+  --tone: var(--warning);
+  --tone-soft: var(--warning-soft);
+}
+
+.danger {
+  --tone: var(--danger);
+  --tone-soft: var(--danger-soft);
+}
+
+.info {
+  --tone: var(--info);
+  --tone-soft: var(--info-soft);
+}
+
+.neutral {
+  --tone: var(--neutral);
+  --tone-soft: var(--neutral-soft);
+}

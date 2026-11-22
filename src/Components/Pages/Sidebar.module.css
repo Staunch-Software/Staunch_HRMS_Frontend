@@ -1,169 +1,310 @@
 .sidebar {
-  width: 230px;
-  flex-shrink: 0;
-  background-color: #09042e;
-  color: #e0e0e0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
   position: relative;
   z-index: 100;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-}
-
-.logoContainer {
-  background-color: #000000;
-  padding: 15px 10px;
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  box-sizing: border-box;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  font-family: var(--font-sans);
+  transition: width 0.2s var(--ease), transform 0.22s var(--ease);
 }
 
-.logoLink {
-  text-decoration: none;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--topbar-h);
+  padding: 0 16px 0 18px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.brandLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-control);
 }
 
 .logo {
-  font-size: 1.6rem;
-  font-weight: bold;
-  text-align: center;
-  color: #FFFFFF;
+  width: 36px;
+  height: 36px;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   line-height: 1.2;
 }
 
-.nav {
-  flex-grow: 1;
-  padding: 15px 10px;
-  overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+.brandName {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-.nav::-webkit-scrollbar {
+.brandSub {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.closeMobile {
+  display: none !important;
+  margin-left: auto;
+}
+
+.nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 12px 16px;
+}
+
+.section + .section {
+  margin-top: 18px;
+}
+
+.sectionTitle {
+  padding: 0 12px 6px;
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  color: var(--text-2);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.link:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.link:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: color 0.15s var(--ease);
+}
+
+.link:hover .icon {
+  color: var(--text-2);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.active,
+.active:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: var(--fw-semibold);
+}
+
+.active .icon,
+.active:hover .icon {
+  color: var(--primary);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.collapseButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.collapseButton:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Icon rail */
+.collapsed {
+  width: var(--sidebar-rail-w);
+}
+
+.collapsed .nav {
+  scrollbar-width: none;
+}
+
+.collapsed .nav::-webkit-scrollbar {
   display: none;
 }
 
-.navList {
-  list-style: none;
+.collapsed .brand {
+  justify-content: center;
   padding: 0;
-  margin: 0;
 }
 
-.navItem {
-  margin-bottom: 8px;
-  list-style: none;
+.collapsed .brandText,
+.collapsed .label,
+.collapsed .collapseLabel {
+  display: none;
+}
+
+.collapsed .sectionTitle {
+  height: 1px;
+  margin: 0 10px 10px;
   padding: 0;
-  position: relative; /* Needed for potential absolute positioning of popups if fixed isn't desired */
+  overflow: hidden;
+  background: var(--border);
+  color: transparent;
 }
 
-.navLink {
-  display: flex;
-  align-items: center;
-  padding: 10px 15px;
-  border-radius: 6px;
-  text-decoration: none;
-  color: #e0e0e0;
-  transition: background-color 0.2s ease, color 0.2s ease;
-  font-weight: 400;
-  cursor: pointer;
-  width: 100%;
-  box-sizing: border-box;
+.collapsed .section:first-child .sectionTitle {
+  display: none;
 }
 
-.navLink:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #FFFFFF;
+.collapsed .link,
+.collapsed .collapseButton {
+  justify-content: center;
+  padding: 0;
 }
 
-.navIcon {
-  margin-right: 15px;
-  font-size: 1.2rem;
-  width: 20px;
-  text-align: center;
-  flex-shrink: 0;
-  color: #a0a0a0; /* Default icon color */
-  transition: color 0.2s ease;
+.backdrop {
+  display: none;
 }
 
-.navLink:hover .navIcon {
-    color: #FFFFFF; /* Icon color on link hover */
+/* Off-canvas drawer below 1024px (the rail setting does not apply there) */
+@media (max-width: 1023px) {
+  .sidebar,
+  .collapsed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 272px;
+    z-index: var(--z-drawer);
+    transform: translateX(-100%);
+    box-shadow: none;
+    visibility: hidden;
+    transition: transform 0.22s var(--ease), visibility 0s linear 0.22s;
+  }
+
+  .mobileOpen {
+    transform: translateX(0);
+    box-shadow: var(--shadow-modal);
+    visibility: visible;
+    transition: transform 0.22s var(--ease);
+  }
+
+  .collapsed .brand {
+    justify-content: flex-start;
+    padding: 0 16px 0 18px;
+  }
+
+  .collapsed .brandText {
+    display: flex;
+  }
+
+  .collapsed .label {
+    display: inline;
+  }
+
+  .collapsed .sectionTitle,
+  .collapsed .section:first-child .sectionTitle {
+    display: block;
+    height: auto;
+    margin: 0;
+    padding: 0 12px 6px;
+    background: none;
+    color: var(--muted);
+  }
+
+  .collapsed .link {
+    justify-content: flex-start;
+    padding: 0 12px;
+  }
+
+  .closeMobile {
+    display: inline-flex !important;
+  }
+
+  .footer {
+    display: none;
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-drawer) - 1);
+    background: var(--overlay);
+    animation: fade 0.15s var(--ease);
+  }
 }
 
-.navItemSpan {
-  font-size: 0.95rem;
-  line-height: 1.4;
-}
-
-.popupCommon {
-  position: fixed;
-  left: 230px;
-  background-color: #1a1a1a;
-  border-radius: 6px;
-  padding: 10px;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.4);
-  z-index: 1000;
-  min-width: 200px;
-  border: 1px solid #333;
-}
-
-.LeaveAttendancePopup {
-  top: 350px; /* Adjust as needed */
-}
-
-.PayrollPopup {
-  top: 150px; /* Adjust as needed */
-   max-height: calc(100vh - 250px); /* Example max height */
-   overflow-y: auto; /* Add scroll if content exceeds max height */
-    scrollbar-width: thin;
-    scrollbar-color: #555 #1a1a1a;
-}
-
-.PayrollPopup::-webkit-scrollbar {
-  width: 6px;
-}
-
-.PayrollPopup::-webkit-scrollbar-track {
-  background: #1a1a1a;
-  border-radius: 3px;
-}
-
-.PayrollPopup::-webkit-scrollbar-thumb {
-  background-color: #555;
-  border-radius: 3px;
-}
-
-
-.popupLink {
-  display: block;
-  padding: 9px 15px;
-  text-decoration: none;
-  color: #e0e0e0;
-  transition: background-color 0.2s ease, color 0.2s ease;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  white-space: nowrap;
-  margin-bottom: 4px;
-}
-
-.popupLink:last-child {
-  margin-bottom: 0;
-}
-
-.popupLink:hover {
-  background-color: #0c70fc;
-  color: #fff;
-}
-
-.navItemSelected .navLink {
-  background-color: #0c70fc;
-  color: #FFFFFF;
-  font-weight: 500;
-}
-
-.navItemSelected .navLink:hover {
-  background-color: #338dff;
-}
-
-.navItemSelected .navIcon {
-    color: #FFFFFF;
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }

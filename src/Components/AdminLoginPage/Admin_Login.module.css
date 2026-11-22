@@ -1,264 +1,297 @@
-
-:root {
-  /* ... (keep your existing variables) ... */
-  --primary-color: #1a73e8;
-  --primary-hover-color: #1765cc;
-  --danger-color: #d93025;
-  --text-primary: #202124;
-  --text-secondary: #5f6368;
-  --text-light: #80868b;
-  --border-color: #dadce0;
-  --input-bg: #f8f9fa;
-  --form-bg: #ffffff;
-  --link-color: #1a73e8;
-  --link-hover-color: #1765cc;
+.container {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--surface);
+  font-family: var(--font-sans);
+  color: var(--text);
 }
 
-/* ... (keep .container, .staunchLogo, .signInForm, .title, .starPart, .accessText) ... */
-.container {
+/* Brand panel */
+.brandPanel {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-  padding: 50px;
-  background-color: #f0f2f5; /* Fallback background */
-  background-image: url('../../Images/Admin.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  min-height: 100vh; /* Ensure it covers viewport height */
-  box-sizing: border-box;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 48px 56px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(96, 165, 250, 0.35) 0%, rgba(96, 165, 250, 0) 60%),
+    radial-gradient(90% 70% at 100% 100%, rgba(37, 99, 235, 0.22) 0%, rgba(37, 99, 235, 0) 65%),
+    linear-gradient(160deg, #f4f8ff 0%, #e6efff 55%, #dbe7ff 100%);
+  border-right: 1px solid var(--border);
 }
 
-.staunchLogo {
-  max-width: 60px;
-  margin-bottom: 25px;
+.brandPanel::after {
+  content: "";
+  position: absolute;
+  right: -120px;
+  top: 38%;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  border: 1px solid rgba(37, 99, 235, 0.14);
+  box-shadow: 0 0 0 48px rgba(37, 99, 235, 0.04), 0 0 0 96px rgba(37, 99, 235, 0.03);
+  pointer-events: none;
+}
+
+.brandTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logoTile {
+  width: 52px;
+  height: 52px;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+  object-fit: contain;
+}
+
+.brandName {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+}
+
+.brandBody {
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+}
+
+.headline {
+  margin: 0 0 14px;
+  font-size: 34px;
+  font-weight: var(--fw-bold);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.tagline {
+  margin: 0 0 28px;
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+
+.featureIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--primary);
+  box-shadow: var(--shadow-card);
+  flex-shrink: 0;
+}
+
+.featureIcon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.brandFoot {
+  position: relative;
+  z-index: 1;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+/* Form side */
+.formPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  background: var(--bg);
 }
 
 .signInForm {
-  background-color: var(--form-bg);
-  border-radius: 12px;
-  box-shadow:
-    -1px -1px 4px rgba(202, 131, 131, 0.877),
-    4px 4px 6px rgba(185, 107, 87, 0.85);
-  padding: 40px;
   width: 100%;
-  max-width: 420px;
+  max-width: 400px;
+  padding: 36px 32px 32px;
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.06);
+}
+
+.mobileBrand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.mobileLogo {
+  width: 40px;
+  height: 40px;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.01em;
+}
+
+.accessText {
+  margin: 0 0 28px;
+  font-size: var(--fs-base);
+  color: var(--text-2);
+}
+
+.form {
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
-  transition: box-shadow 0.3s ease-in-out;
-}
-.title {
-  font-size: 1.9rem;
-  font-weight: 600;
-  color: var(--danger-color);
-  margin-bottom: 10px;
-  text-align: left;
-  margin-top: 0;
-  line-height: 1.3;
+  gap: 18px;
 }
 
-.starPart {
-  color: var(--text-primary);
+.passwordWrap {
+  position: relative;
 }
-
- .accessText {
-    font-size: 1rem;
-    color: #9a9898;
-    margin-bottom: 40px;
-    margin-top: 0;
-  }
-
-/* --- CSS CHANGES START HERE --- */
-
-.inputGroup {
-  /* REMOVE position: relative from here */
-  margin-bottom: 20px; /* Keep the margin for spacing between groups */
-}
-
-/* NEW: Wrapper for input + icon(s) */
-.inputFieldWrapper {
-  position: relative; /* Icons are positioned relative to THIS now */
-}
-
-/* --- CSS CHANGES END HERE --- */
-
-
-.input {
-  padding: 15px 20px 15px 50px; /* Keep padding for icon space */
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  font-size: 1rem;
-  color: var(--text-primary);
-  width: 100%;
-  box-sizing: border-box;
-  background-color: var(--input-bg);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-}
-
-/* Optional: Add specific style for input when there's an error */
-/* You might need to dynamically add this class in your JS/React */
-.inputError {
- border-color: var(--danger-color) !important; /* Ensure error border shows */
- box-shadow: 0 0 0 1px rgba(217, 48, 37, 0.15); /* Optional: red glow */
-}
-.inputError:focus {
-   border-color: var(--danger-color) !important;
-   box-shadow: 0 0 0 1px rgba(217, 48, 37, 0.3); /* Slightly stronger red glow on focus */
-}
-
-
-.input::placeholder {
-  color: var(--text-secondary);
-  opacity: 1;
-}
-
-.input:focus {
-  outline: none;
-  border-color: var(--primary-color);
-  background-color: var(--form-bg);
-  box-shadow: 0 0 0 1px rgba(26, 115, 232, 0.15);
-}
-
-/* Icon styles remain the same, but now relative to .inputFieldWrapper */
-.inputIcon {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  left: 15px;
-  width: 20px;
-  height: 20px;
-  pointer-events: none;
-  color: var(--text-light);
-  transition: color 0.2s ease;
-  z-index: 1; /* Ensure icon is above input background */
-}
-
-/* Adjust icon color on focus of the SIBLING input */
-.input:focus + .inputIcon, /* If icon is immediately after input in DOM */
-.inputFieldWrapper:focus-within .inputIcon /* More robust: if icon is anywhere inside wrapper */
-{
-  color: var(--primary-color);
-}
-
-/* Adjust icon color if input has error */
-.inputError + .inputIcon, /* If icon is immediately after input */
-.inputFieldWrapper .inputError ~ .inputIcon /* If icon is sibling after input */
-{
-   color: var(--danger-color);
-}
-
 
 .passwordToggle {
   position: absolute;
   top: 50%;
+  right: 6px;
   transform: translateY(-50%);
-  right: 15px;
-  cursor: pointer;
-  color: var(--text-light);
-  padding: 5px; /* Add padding for easier clicking */
-  z-index: 1; /* Ensure toggle is above input */
-  transition: color 0.2s ease;
-  display: flex; /* Helps center icon inside if needed */
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
 }
 
 .passwordToggle:hover {
-  color: var(--text-secondary);
+  background: var(--surface-hover);
+  color: var(--text);
 }
 
-/* Error style remains the same, but it's positioned normally in the flow */
-.error {
-  color: var(--danger-color);
-  margin-top: 5px; /* Space between input wrapper and error */
-  font-size: 0.85rem;
-  text-align: left;
-  font-weight: 500;
-  padding-left: 2px; /* Align slightly with input text */
-  /* No height/visibility tricks needed here for icon positioning */
+.passwordToggle:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
 }
 
-/* ... (keep .signInButton, .keepSignedIn, .forgotPassword, .signUpLink styles) ... */
-.signInButton {
-  background-color: var(--primary-color);
-  color: white;
-  padding: 14px 20px;
-  border: none;
-  border-radius: 25px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  width: 100%;
-  margin-top: 10px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  text-transform: capitalize;
-  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+.passwordToggle svg {
+  width: 17px;
+  height: 17px;
 }
 
-.signInButton:hover {
-  background-color: var(--primary-hover-color);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+.passwordInput input {
+  padding-right: 44px;
 }
 
-.signInButton:active {
-  transform: scale(0.98);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.keepSignedIn {
+.optionsRow {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 25px;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: var(--fs-sm);
 }
 
-.keepSignedIn label {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-.keepSignedIn input[type="checkbox"] {
-  margin-right: 8px;
-  cursor: pointer;
-  accent-color: var(--primary-color);
-  width: 16px;
-  height: 16px;
+.optionsRow label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
 }
 
 .forgotPassword {
-  color: var(--link-color);
+  color: var(--primary);
+  font-weight: var(--fw-medium);
   text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s ease;
 }
 
 .forgotPassword:hover {
-  color: var(--link-hover-color);
   text-decoration: underline;
 }
 
-.signUpLink {
-  margin-top: 30px;
+.signInButton {
+  height: 42px;
+  margin-top: 4px;
+  font-size: var(--fs-md);
+}
+
+.formFoot {
+  margin: 22px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
   text-align: center;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
 }
 
-.signUpLink a {
-  color: var(--link-color);
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s ease;
+@media (max-width: 959px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
+
+  .brandPanel {
+    display: none;
+  }
+
+  .mobileBrand {
+    display: flex;
+  }
+
+  .formPanel {
+    align-items: flex-start;
+    padding-top: 10vh;
+  }
 }
 
-.signUpLink a:hover {
-  color: var(--link-hover-color);
-  text-decoration: underline;
+@media (max-width: 480px) {
+  .formPanel {
+    padding: 24px 16px;
+  }
+
+  .signInForm {
+    padding: 28px 20px 24px;
+  }
+}
+
+.serverButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--primary);
+  cursor: pointer;
 }
