@@ -1,6 +1,8 @@
 // Holiday calendar: list by year, add / edit / delete and Excel import.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarDays, FileSpreadsheet, Pencil, Plus, Trash2 } from "lucide-react";
+import ImportFormatGuide from "../../Shared/ImportFormatGuide";
+import { HOLIDAY_FORMAT } from "../../Shared/importFormats";
 import { Alert, Button, Card, DataTable, IconButton, Select, StatusPill, Toolbar, useToast } from "../../../ui";
 import useConfirm from "../../Shared/useConfirm";
 import { attendanceSettingsApiService as api } from "../../../services/attendanceSettingsApiService";
@@ -32,7 +34,19 @@ const HolidaySettings = ({ locations }) => {
   const [formError, setFormError] = useState("");
   const [importResult, setImportResult] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [templateBusy, setTemplateBusy] = useState(false);
   const fileRef = useRef(null);
+
+  const downloadTemplate = async () => {
+    setTemplateBusy(true);
+    try {
+      await api.downloadHolidayTemplate(year);
+    } catch (err) {
+      toast.error(err.message || "Could not download the template.");
+    } finally {
+      setTemplateBusy(false);
+    }
+  };
 
   const load = useCallback(
     () =>
@@ -115,7 +129,7 @@ const HolidaySettings = ({ locations }) => {
 
   return (
     <Card padding="none" title="Holidays"
-      subtitle="Excel import: first sheet with columns Date, Holiday Name and optional Location (blank or All = every location). Dates already on the calendar are skipped.">
+      subtitle="Add holidays one by one, or import the year's list from Excel (see File format below).">
       <Toolbar
         inset
         actions={
@@ -131,6 +145,9 @@ const HolidaySettings = ({ locations }) => {
             isSearchable={false} size="sm" aria-label="Year" />
         </div>
       </Toolbar>
+      <div className={styles.cardAlerts}>
+        <ImportFormatGuide spec={HOLIDAY_FORMAT} onTemplate={downloadTemplate} templateBusy={templateBusy} />
+      </div>
       {(error || importResult) && (
         <div className={styles.cardAlerts}>
           {error && <Alert tone="danger">{error}</Alert>}

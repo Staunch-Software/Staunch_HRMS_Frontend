@@ -1,0 +1,30 @@
+.muted {
+  color: var(--muted);
+}
+
+.up {
+  color: var(--success-text);
+  font-weight: var(--fw-medium);
+}
+
+.down {
+  color: var(--danger-text);
+  font-weight: var(--fw-medium);
+}
+
+.runs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.runs li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: var(--fs-sm);
+}

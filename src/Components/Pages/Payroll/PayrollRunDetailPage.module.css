@@ -219,3 +219,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.emailSummary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.emailSummary p {
+  margin: 0;
+}

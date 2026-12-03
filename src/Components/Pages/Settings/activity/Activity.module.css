@@ -1,0 +1,138 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.filterActions {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.when {
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.secondary {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.summaryCell {
+  min-width: 260px;
+  line-height: 1.4;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.drawerBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  line-height: 1.45;
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+}
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.changeTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.changeTable th,
+.changeTable td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+  word-break: break-word;
+}
+
+.changeTable thead th {
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-weight: var(--fw-medium);
+}
+
+.changeTable tbody th {
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.changeTable tr:last-child th,
+.changeTable tr:last-child td {
+  border-bottom: none;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.timelineItem {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.timelineItem:last-child {
+  border-bottom: none;
+}
+
+.timelineMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.timelineSummary {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.loadMore {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-3);
+}

@@ -4,7 +4,7 @@
 // the projection a payroll run would use.
 import React, { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Save } from "lucide-react";
-import { Alert, Button, FormField, KeyValue, NumberInput, Select, Skeleton, formatCurrency, useToast } from "../../../ui";
+import { Alert, Button, FormField, KeyValue, NumberInput, Select, Skeleton, formatCurrency, formatDate, useToast } from "../../../ui";
 import { FormGrid, FullRow } from "../../Shared/FormLayout";
 import { taxApiService, financialYearFor } from "../../../services/taxApiService";
 import { StepSection } from "./WizardStep";
@@ -31,6 +31,7 @@ const TaxDeclarationSection = ({ employeeId }) => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [opening, setOpening] = useState(null);
 
   const loadPreview = useCallback(
     (gross) =>
@@ -51,7 +52,7 @@ const TaxDeclarationSection = ({ employeeId }) => {
         oldRegimeDeductions: str(d.oldRegimeDeductions),
         previousEmployerIncome: str(d.previousEmployerIncome),
         previousEmployerTds: str(d.previousEmployerTds),
-      })))
+      }), setOpening(d.openingThrough ? d : null)))
       .then(() => loadPreview(""))
       .catch((err) => setError(err.message || "Could not load the tax declaration."))
       .finally(() => setLoading(false));
@@ -89,6 +90,13 @@ const TaxDeclarationSection = ({ employeeId }) => {
     >
       <div className={styles.stack}>
         {error && <Alert tone="danger">{error}</Alert>}
+        {opening && (
+          <Alert tone="info" title="Paid before this system">
+            {money(opening.openingGross)} gross and {money(opening.openingTds)} TDS from April up to{" "}
+            {formatDate(opening.openingThrough, "month")}, from the go-live import.
+            Counted as already paid in the TDS projection.
+          </Alert>
+        )}
         <FormGrid>
           <FormField label="Tax regime">
             <Select isSearchable={false} options={REGIMES} value={form.regimeChoice} onChange={(v) => set("regimeChoice", v || "New")} isDisabled={loading} />

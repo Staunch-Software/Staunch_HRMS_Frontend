@@ -62,3 +62,10 @@
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
 }
+
+.badges {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}

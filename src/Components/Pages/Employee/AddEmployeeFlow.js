@@ -1,5 +1,6 @@
 // Add / Edit Employee wizard (/app/employee/add, /app/employee/edit/:id).
 import React, { useState } from "react";
+import { History } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useEmployees } from "../../../Contexts/EmployeeContext";
 import { useDepartments } from "../../../Contexts/DepartmentContext";
@@ -14,6 +15,7 @@ import StatutoryDetailsForm from "./StatutoryDetails";
 import PaymentMethodForm from "./PaymentMethod";
 import SalaryStructureAssignment from "./SalaryStructureAssignment";
 import useEmployeeEditLoader from "./useEmployeeEditLoader";
+import EmployeeActivityDrawer from "./EmployeeActivityDrawer";
 import { blankFormData, payProfileKey, resolveOrgRefs, savePayProfile, todayIso } from "./employeeFormData";
 
 const steps = ["Basic Details", "Salary Details", "Personal Details", "Statutory & Other", "Payment Information"];
@@ -35,6 +37,7 @@ const AddEmployeeFlow = () => {
   const [originalPayProfileKey, setOriginalPayProfileKey] = useState(payProfileKey(blankFormData));
   // Masked Aadhaar/PAN/account values as loaded in edit mode; see RevealButton.
   const [maskedValues, setMaskedValues] = useState({});
+  const [activityOpen, setActivityOpen] = useState(false);
   const { loadingExisting, loadError } = useEmployeeEditLoader({
     isEditMode, editingEmployeeId, getEmployeeById, setFormData, setOriginalPayProfileKey, setMaskedValues,
   });
@@ -152,6 +155,7 @@ const AddEmployeeFlow = () => {
         subtitle={isEditMode
           ? `Editing ${fullName || "employee"} · ID ${formData.employeeId || "-"}`
           : "Fill in each step; salary components can be assigned right after saving."}
+        actions={isEditMode ? <Button iconLeft={History} onClick={() => setActivityOpen(true)}>Activity</Button> : null}
       />
       <Stepper steps={steps} currentStepIndex={currentStepIndex} />
       {renderCurrentStep()}
@@ -164,6 +168,10 @@ const AddEmployeeFlow = () => {
         }}
         introText="Employee added. Assign any additional salary components (HRA, PF, PT, etc.) now, or click Done to finish — you can always do this later from the Employee List."
       />
+      {isEditMode && (
+        <EmployeeActivityDrawer employeeId={editingEmployeeId} employeeName={fullName} open={activityOpen}
+          onClose={() => setActivityOpen(false)} />
+      )}
     </Page>
   );
 };

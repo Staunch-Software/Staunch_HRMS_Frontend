@@ -16,6 +16,10 @@ import StatutorySettingsContent from "./StatutorySettingsContent";
 import RoundingRulesContent from "./RoundingRulesContent";
 import PayslipSettingsContent from "./PayslipSettingsContent";
 import ApprovalWorkflowContent from "./ApprovalWorkflowContent";
+import ActivityHistoryPage from "./activity/ActivityHistoryPage";
+import EmailSettingsContent from "./EmailSettingsContent";
+import ExemptEmployeesContent from "./ExemptEmployeesContent";
+import GoLiveDataContent from "./GoLiveDataContent";
 
 const SettingsPage = () => {
   return (
@@ -41,8 +45,13 @@ const SettingsPage = () => {
           <Route path="payroll/payslip-settings" element={<PayslipSettingsContent />} />
           <Route path="payroll/approval-flow" element={<ApprovalWorkflowContent />} />
           <Route path="payroll/company-bank" element={<CompanyBankSettingsPage />} />
+          <Route path="payroll/go-live-data" element={<GoLiveDataContent />} />
           <Route path="users" element={<Navigate to="employee-logins" replace />} />
           <Route path="users/employee-logins" element={<EmployeeLoginsPage />} />
+          <Route path="users/activity" element={<ActivityHistoryPage />} />
+          <Route path="users/exemptions" element={<ExemptEmployeesContent />} />
+          <Route path="notifications" element={<Navigate to="email" replace />} />
+          <Route path="notifications/email" element={<EmailSettingsContent />} />
           <Route path="*" element={<Navigate to="/app/settings/attendance" replace />} />
         </Routes>
       </section>

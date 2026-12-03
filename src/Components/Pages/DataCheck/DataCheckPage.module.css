@@ -1,0 +1,39 @@
+.issues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.issueGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-2);
+}
+
+.issueChip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.issueChip:hover {
+  background: var(--surface-hover);
+}
+
+.issueChip.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.issueName {
+  flex: 1;
+}

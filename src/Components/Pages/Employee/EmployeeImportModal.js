@@ -6,6 +6,8 @@ import { Alert, Button, Modal } from "../../../ui";
 import { cx } from "../../../ui/utils";
 import { employeeApiService } from "../../../services/employeeApiService";
 import EmployeeImportPreview from "./EmployeeImportPreview";
+import ImportFormatGuide from "../../Shared/ImportFormatGuide";
+import { EMPLOYEE_MASTER_FORMAT } from "../../Shared/importFormats";
 import styles from "./EmployeeImportModal.module.css";
 
 const fileSize = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
@@ -17,7 +19,20 @@ const EmployeeImportModal = ({ onClose, onImported }) => {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [templateBusy, setTemplateBusy] = useState(false);
   const fileInputRef = useRef(null);
+
+  const downloadTemplate = async () => {
+    setTemplateBusy(true);
+    setError("");
+    try {
+      await employeeApiService.downloadMasterTemplate();
+    } catch (err) {
+      setError(err.message || "Could not download the template.");
+    } finally {
+      setTemplateBusy(false);
+    }
+  };
 
   const handleFileSelected = (selected) => {
     setFile(selected || null);
@@ -89,6 +104,7 @@ const EmployeeImportModal = ({ onClose, onImported }) => {
           Upload the employee master workbook (.xlsx). All employee sheets are combined and matched by Employee ID;
           nothing is saved until you confirm on the next screen.
         </p>
+        <ImportFormatGuide spec={EMPLOYEE_MASTER_FORMAT} onTemplate={downloadTemplate} templateBusy={templateBusy} />
         <button
           type="button"
           className={cx(styles.dropZone, dragOver && styles.dropZoneActive, file && styles.dropZoneFilled)}

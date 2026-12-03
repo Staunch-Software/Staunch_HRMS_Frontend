@@ -126,14 +126,18 @@ const ApplyWfhPage = () => {
         <Card title="How it works">
           <ul className={cards.steps}>
             <li>WFH needs prior approval{rules ? ` and must be requested at least ${rules.min_notice_days} day(s) in advance` : ""}.</li>
-            <li>
-              It goes to{" "}
-              {rules?.has_manager
-                ? `your department manager${rules.manager_name ? ` (${rules.manager_name})` : ""}${
-                    rules.chain === "MANAGER_ONLY" ? "" : " and then HR"}`
-                : "HR"}{" "}
-              for approval.
-            </li>
+            {rules?.auto_approved ? (
+              <li>Your WFH is approved as soon as you submit it; HR is informed.</li>
+            ) : (
+              <li>
+                It goes to{" "}
+                {rules?.has_manager
+                  ? `your department manager${rules.manager_name ? ` (${rules.manager_name})` : ""}${
+                      rules.chain === "MANAGER_ONLY" ? "" : " and then HR"}`
+                  : "HR"}{" "}
+                for approval.
+              </li>
+            )}
             <li>Only working days count; weekly offs and holidays in the range are skipped.</li>
             <li>A single day can be a half day; the other half follows your attendance as usual.</li>
             <li>For a past date or an emergency, contact HR.</li>

@@ -52,11 +52,13 @@ export const loginAndLoadUser = async (username, password) => {
 };
 
 export const changePassword = async (currentPassword, newPassword) => {
-  await apiPostJson("/auth/change-password", {
+  const result = await apiPostJson("/auth/change-password", {
     current_password: currentPassword,
     new_password: newPassword,
   });
+  // The change signs out every older session, this one included: keep the fresh token.
   const user = getStoredUser();
+  if (result && result.access_token) setAuthToken(result.access_token);
   if (user) setStoredUser({ ...user, must_change_password: false });
   return fetchCurrentUser();
 };

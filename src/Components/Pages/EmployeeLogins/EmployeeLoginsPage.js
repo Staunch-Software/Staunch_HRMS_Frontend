@@ -1,6 +1,6 @@
 // Employee self-service portal logins: create, reset, enable / disable.
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { KeyRound, MoreHorizontal, Power, PowerOff, Smartphone, UserPlus, Users } from "lucide-react";
+import { KeyRound, LockOpen, MoreHorizontal, Power, PowerOff, Smartphone, UserPlus, Users } from "lucide-react";
 import { Alert, Button, Card, Checkbox, DataTable, Dropdown, IconButton, Page, PageHeader, SearchInput, Toolbar, useToast } from "../../../ui";
 import { employeeLoginApiService } from "../../../services/employeeLoginApiService";
 import { mobileAttendanceApiService } from "../../../services/mobileAttendanceApiService";
@@ -128,6 +128,13 @@ const EmployeeLoginsPage = () => {
     });
   };
 
+  const handleUnlock = (row) =>
+    run(async () => {
+      const updated = await employeeLoginApiService.unlock(row.employee_id);
+      setRows((prev) => prev.map((r) => (r.employee_id === updated.employee_id ? updated : r)));
+      toast.success(`Login unlocked for ${row.name || row.employee_code}.`);
+    });
+
   const handleToggleEnabled = async (row) => {
     const name = row.name || row.employee_code;
     if (row.login_enabled) {
@@ -178,6 +185,7 @@ const EmployeeLoginsPage = () => {
               <Dropdown
                 trigger={<IconButton icon={MoreHorizontal} label={`Login actions for ${row.name || row.employee_code}`} size="sm" disabled={busy} />}
                 items={[
+                  ...(row.locked ? [{ label: "Unlock login", icon: LockOpen, onClick: () => handleUnlock(row) }] : []),
                   { label: "Reset password", icon: KeyRound, onClick: () => handleReset(row) },
                   { label: "Reset attendance phone", icon: Smartphone, onClick: () => handleResetPhone(row) },
                   row.login_enabled

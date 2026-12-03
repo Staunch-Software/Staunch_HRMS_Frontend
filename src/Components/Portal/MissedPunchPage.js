@@ -170,14 +170,18 @@ const MissedPunchPage = () => {
               Requests can be made for today and the last {rules?.max_back_days ?? 7} day(s), at most{" "}
               {rules?.monthly_cap ?? 3} a month{rules ? ` (${rules.used_this_month} used this month)` : ""}.
             </li>
-            <li>
-              It goes to{" "}
-              {rules?.has_manager
-                ? `your department manager${rules.manager_name ? ` (${rules.manager_name})` : ""}${
-                    rules.chain === "MANAGER_ONLY" ? "" : " and then HR"}`
-                : "HR"}{" "}
-              for approval.
-            </li>
+            {rules?.auto_approved ? (
+              <li>Your request is applied as soon as you submit it; HR is informed.</li>
+            ) : (
+              <li>
+                It goes to{" "}
+                {rules?.has_manager
+                  ? `your department manager${rules.manager_name ? ` (${rules.manager_name})` : ""}${
+                      rules.chain === "MANAGER_ONLY" ? "" : " and then HR"}`
+                  : "HR"}{" "}
+                for approval.
+              </li>
+            )}
             <li>Only the missing side is filled: a punch the device has recorded is never replaced.</li>
             <li>Device punches can arrive a day or two late; check My Attendance before asking.</li>
           </ul>

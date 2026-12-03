@@ -15,7 +15,12 @@ import RunPayrollPage from './Components/Pages/Payroll/RunPayrollPage';
 import PayrollRunDetailPage from './Components/Pages/Payroll/PayrollRunDetailPage';
 import PayBatchPage from './Components/Pages/Payroll/PayBatchPage';
 import PayGroupEditorPage from './Components/Pages/Payroll/PayGroups/PayGroupEditorPage';
-import { AdvanceSalaryPage, FinalSettlementsPage, PayrollSummaryPage } from './Components/Pages/Payroll/PayrollComingSoon';
+import PayrollSummaryPage from './Components/Pages/Payroll/PayrollSummary/PayrollSummaryPage';
+import ReportsPage from './Components/Pages/Reports/ReportsPage';
+import DataCheckPage from './Components/Pages/DataCheck/DataCheckPage';
+import AdvanceSalaryPage from './Components/Pages/Payroll/Advances/AdvanceSalaryPage';
+import FinalSettlementsPage from './Components/Pages/Payroll/Settlements/FinalSettlementsPage';
+import SettlementEditorPage from './Components/Pages/Payroll/Settlements/SettlementEditorPage';
 import OrganisationPage from './Components/Pages/Organisation/OrganisationPage';
 import SettingsPage from './Components/Pages/Settings/SettingsPage';
 import HelpCenterPage from './Components/Pages/Help/HelpCenterPage';
@@ -32,6 +37,7 @@ import MissedPunchPage from "./Components/Portal/MissedPunchPage";
 import MyRequestsPage from "./Components/Portal/MyRequestsPage";
 import LeaveBalancePage from "./Components/Portal/LeaveBalancePage";
 import TeamApprovalsPage from "./Components/Portal/TeamApprovalsPage";
+import TeamCalendarPage from "./Components/Portal/TeamCalendarPage";
 import MarkAttendancePage from "./Components/Portal/MarkAttendancePage";
 import { isNativeApp } from "./services/mobileAttendance/native";
 import MyPayslipsPage from "./Components/Portal/MyPayslipsPage";
@@ -100,6 +106,7 @@ function App() {
         <Route path="requests" element={<MyRequestsPage />} />
         <Route path="leave-balance" element={<LeaveBalancePage />} />
         <Route path="team-approvals" element={<TeamApprovalsPage />} />
+        <Route path="team-calendar" element={<TeamCalendarPage />} />
         <Route path="payslips" element={<MyPayslipsPage />} />
         <Route path="change-password" element={<ChangePasswordPage />} />
         <Route path="*" element={<Navigate to="/portal/profile" replace />} />
@@ -135,8 +142,12 @@ function App() {
         <Route path="payroll/run-payroll/:runId" element={<PayrollRunDetailPage />} />
         <Route path="payroll/pay-batch" element={<PayBatchPage />} />
         <Route path="payroll/summary" element={<PayrollSummaryPage />} />
+        <Route path="reports" element={<ReportsPage />} />
+        <Route path="data-check" element={<DataCheckPage />} />
         <Route path="payroll/advance-salary" element={<AdvanceSalaryPage />} />
         <Route path="payroll/final-settlements" element={<FinalSettlementsPage />} />
+        <Route path="payroll/final-settlements/new" element={<SettlementEditorPage />} />
+        <Route path="payroll/final-settlements/:id" element={<SettlementEditorPage />} />
         <Route path="payroll" element={<Navigate to="/app/payroll/run-payroll" replace />} />
 
         {LEGACY_REDIRECTS.map(([from, to]) => (

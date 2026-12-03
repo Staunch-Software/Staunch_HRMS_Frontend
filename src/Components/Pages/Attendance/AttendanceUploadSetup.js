@@ -1,11 +1,12 @@
 // Step 1 of the upload: kind, month, template and the file.
 import React, { useRef, useState } from "react";
-import { Download, FileSpreadsheet, UploadCloud } from "lucide-react";
+import { FileSpreadsheet, UploadCloud } from "lucide-react";
 import styles from "./AttendanceUploadModal.module.css";
 import RadioGroup from "../../../ui/RadioGroup";
 import FormField from "../../../ui/FormField";
 import TextInput from "../../../ui/TextInput";
-import Button from "../../../ui/Button";
+import ImportFormatGuide from "../../Shared/ImportFormatGuide";
+import { ATTENDANCE_FORMATS } from "../../Shared/importFormats";
 import { cx } from "../../../ui/utils";
 import { KINDS } from "./attendanceUploadUtils";
 
@@ -23,10 +24,9 @@ const AttendanceUploadSetup = ({ kind, onKind, month, onMonth, file, onFile, onT
         <FormField label="Month" required className={styles.monthField}>
           <TextInput type="month" value={month} onChange={(e) => onMonth(e.target.value)} />
         </FormField>
-        <Button variant="link" iconLeft={Download} onClick={onTemplate} disabled={!month}>
-          Download {kindInfo.label.toLowerCase()} template
-        </Button>
       </div>
+      <ImportFormatGuide key={kind} spec={ATTENDANCE_FORMATS[kind]} onTemplate={onTemplate} templateDisabled={!month}
+        templateLabel={`Download ${kindInfo.label.toLowerCase()} template`} />
       <div
         role="button"
         tabIndex={0}

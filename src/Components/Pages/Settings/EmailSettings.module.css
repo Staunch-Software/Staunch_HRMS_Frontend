@@ -1,0 +1,33 @@
+.testRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-5);
+}
+
+.testResult {
+  margin-top: var(--space-4);
+}
+
+.timeRow {
+  margin-top: var(--space-5);
+}
+
+.subject {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.meta {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.error {
+  font-size: var(--fs-xs);
+  color: var(--danger-text);
+  word-break: break-word;
+}

@@ -11,7 +11,16 @@ const formatDateTime = (iso) => (iso ? new Date(iso).toLocaleString("en-IN") : "
 const LoginBadge = ({ row }) => {
   if (!row.has_login) return <Badge tone="neutral" size="sm">No login</Badge>;
   if (!row.login_enabled) return <Badge tone="danger" size="sm" dot>Disabled</Badge>;
-  return <Badge tone="success" size="sm" dot>Enabled</Badge>;
+  return (
+    <span className={styles.badges}>
+      <Badge tone="success" size="sm" dot>Enabled</Badge>
+      {row.locked && (
+        <Badge tone="warning" size="sm" title={row.locked_until ? `Locked until ${formatDateTime(row.locked_until)}` : undefined}>
+          Locked
+        </Badge>
+      )}
+    </span>
+  );
 };
 
 const muted = (text = "-") => <span className={styles.muted}>{text}</span>;

@@ -97,7 +97,10 @@ const ApplyPermissionPage = () => {
               <strong>{minutes > 0 ? `${minutes} minutes` : "Choose a valid time range"}</strong>
               {localIssues.length > 0 && <div className={cards.danger}>{localIssues.join(" ")}</div>}
             </div>
-            {rules && (
+            {rules?.auto_approved && (
+              <p className={styles.muted}>It is approved as soon as you submit it; HR is informed.</p>
+            )}
+            {rules && !rules.auto_approved && (
               <p className={styles.muted}>
                 It goes to{" "}
                 {rules.permission_has_manager

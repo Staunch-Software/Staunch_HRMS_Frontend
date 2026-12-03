@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Download, FileText } from "lucide-react";
 import { Alert, Button, Card, DataTable, Page, PageHeader, formatCurrency, formatDate, useToast } from "../../ui";
 import { payslipApiService } from "../../services/payslipApiService";
+import MyAdvancesCard from "./MyAdvancesCard";
 
 const MyPayslipsPage = () => {
   const toast = useToast();
@@ -66,6 +67,7 @@ const MyPayslipsPage = () => {
           emptyState={{ icon: FileText, title: "No payslips yet", text: "Your payslips appear here after payroll is released." }}
         />
       </Card>
+      <MyAdvancesCard />
     </Page>
   );
 };

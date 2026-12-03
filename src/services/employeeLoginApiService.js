@@ -17,4 +17,6 @@ export const employeeLoginApiService = {
   disable: (employeeId) => apiPostJson(`/employee-logins/${employeeId}/disable`, {}),
 
   enable: (employeeId) => apiPostJson(`/employee-logins/${employeeId}/enable`, {}),
+
+  unlock: (employeeId) => apiPostJson(`/employee-logins/${employeeId}/unlock`, {}),
 };

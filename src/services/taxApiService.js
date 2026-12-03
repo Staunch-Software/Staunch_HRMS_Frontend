@@ -20,6 +20,9 @@ const declarationToCamel = (d) => ({
   oldRegimeDeductions: d.old_regime_deductions,
   previousEmployerIncome: d.previous_employer_income,
   previousEmployerTds: d.previous_employer_tds,
+  openingGross: d.opening_gross,
+  openingTds: d.opening_tds,
+  openingThrough: d.opening_through,
 });
 
 const previewToCamel = (p) => ({

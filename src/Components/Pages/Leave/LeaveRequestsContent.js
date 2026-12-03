@@ -10,6 +10,7 @@ import { useToast } from "../../../ui/Toast";
 import { ApprovalActions, CommentModal, PersonCell, StatusCell, useEmployees } from "./LeaveShared";
 import ApprovalStats from "./ApprovalStats";
 import ApprovalFilters from "./ApprovalFilters";
+import AlsoAway from "../../Shared/AlsoAway";
 import { useLeaveTypes } from "../../../Contexts/LeaveTypesContext";
 import { describeLeaveRange, formatDate, formatDays, leaveApiService } from "../../../services/leaveApiService";
 
@@ -127,7 +128,11 @@ const LeaveRequestsContent = () => {
           subject={`Leave of ${modal.row.employee_name || modal.row.employee_code} (${describeLeaveRange(modal.row)})`}
           onConfirm={runAction}
           onClose={() => setModal(null)}
-        />
+        >
+          {modal.action === "approve" && (
+            <AlsoAway scope="hr" employeeId={modal.row.employee_id} from={modal.row.from_date} to={modal.row.to_date} />
+          )}
+        </CommentModal>
       )}
     </>
   );

@@ -17,6 +17,7 @@ import HeadcountCard from "./Dashboard/HeadcountCard";
 import RecentRunsCard from "./Dashboard/RecentRunsCard";
 import PendingApprovalsCard from "./Dashboard/PendingApprovalsCard";
 import QuickActions from "./Dashboard/QuickActions";
+import DataCheckCard from "./Dashboard/DataCheckCard";
 
 const greetingFor = (hour) => (hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening");
 
@@ -85,6 +86,7 @@ const Dashboard = () => {
         </Alert>
       )}
 
+      <DataCheckCard />
       <DashboardStats data={data} loading={loading} />
 
       <div className={styles.row}>

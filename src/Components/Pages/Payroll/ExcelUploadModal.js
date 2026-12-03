@@ -2,11 +2,12 @@
 // 1) download the pre-filled template, choose a file, upload for a server-side preview;
 // 2) review the parsed rows (UploadPreviewTable), then commit.
 import React, { useState } from "react";
-import { Download } from "lucide-react";
 import { Alert, Button, Modal, useToast } from "../../../ui";
 import { cx } from "../../../ui/utils";
 import FileDropZone from "./FileDropZone";
 import UploadPreviewTable from "./UploadPreviewTable";
+import ImportFormatGuide from "../../Shared/ImportFormatGuide";
+import { FINAL_SHEET_FORMAT, VARIABLE_INPUTS_FORMAT } from "../../Shared/importFormats";
 import { payrollRunApiService } from "../../../services/payrollRunApiService";
 import styles from "./RunExcelUpload.module.css";
 
@@ -138,12 +139,9 @@ const ExcelUploadModal = ({ runId, mode, onClose, onCommitted }) => {
 
         {!preview ? (
           <>
-            <div className={styles.templateRow}>
-              <p className={styles.hint}>Start from the template; it is pre-filled with this run's employees.</p>
-              <Button size="sm" variant="soft" iconLeft={Download} onClick={handleDownloadTemplate} loading={downloading}>
-                Download template
-              </Button>
-            </div>
+            <p className={styles.hint}>Start from the template; it is pre-filled with this run's employees.</p>
+            <ImportFormatGuide spec={mode === "final-sheet" ? FINAL_SHEET_FORMAT : VARIABLE_INPUTS_FORMAT}
+              onTemplate={handleDownloadTemplate} templateBusy={downloading} />
             <FileDropZone file={file} onFile={handleFileSelected} prompt="Drag & drop the filled-in .xlsx here, or click to choose a file" />
           </>
         ) : (

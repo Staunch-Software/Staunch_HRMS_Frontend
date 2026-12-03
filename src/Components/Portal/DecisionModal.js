@@ -9,6 +9,7 @@ import Textarea from "../../ui/Textarea";
 import { describeLeaveRange, formatDate, formatTime } from "../../services/leaveApiService";
 import { describeWfhRange } from "../../services/wfhApiService";
 import { describeMissedPunch } from "../../services/regularizationApiService";
+import AlsoAway from "../Shared/AlsoAway";
 
 const DecisionModal = ({ decision, onConfirm, onClose }) => {
   const { kind, row, approve } = decision;
@@ -57,6 +58,9 @@ const DecisionModal = ({ decision, onConfirm, onClose }) => {
       <div className={styles.modalBody}>
         {error && <Alert tone="danger">{error}</Alert>}
         <p className={styles.muted}>{what}</p>
+        {kind === "leave" && (
+          <AlsoAway scope="me" employeeId={row.employee_id} from={row.from_date} to={row.to_date} />
+        )}
         <FormField label="Comment" optional>
           <Textarea data-autofocus value={comment} maxLength={1000} onChange={(e) => setComment(e.target.value)} />
         </FormField>

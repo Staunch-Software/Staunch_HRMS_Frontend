@@ -144,14 +144,18 @@ const ApplyLeavePage = () => {
         <Card title="How it works">
           <ul className={cards.steps}>
             <li>Leave needs prior approval{rules ? ` and must be applied at least ${rules.min_notice_days} day(s) in advance` : ""}.</li>
-            <li>
-              It goes to{" "}
-              {rules?.has_manager
-                ? `your department manager${rules.manager_name ? ` (${rules.manager_name})` : ""}${
-                    rules.leave_chain === "MANAGER_ONLY" ? "" : " and then HR"}`
-                : "HR"}{" "}
-              for approval.
-            </li>
+            {rules?.auto_approved ? (
+              <li>Your leave is approved as soon as you apply; HR is informed.</li>
+            ) : (
+              <li>
+                It goes to{" "}
+                {rules?.has_manager
+                  ? `your department manager${rules.manager_name ? ` (${rules.manager_name})` : ""}${
+                      rules.leave_chain === "MANAGER_ONLY" ? "" : " and then HR"}`
+                  : "HR"}{" "}
+                for approval.
+              </li>
+            )}
             <li>For emergency or past leave, contact HR.</li>
             <li>Check your <Link to="/portal/leave-balance">leave balance</Link> before applying.</li>
           </ul>

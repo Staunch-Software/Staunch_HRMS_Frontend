@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CalendarCheck, Eye, EyeOff, Lock, ShieldCheck, User, Wallet } from 'lucide-react';
 import styles from './Admin_Login.module.css';
 import StaunchLogo from '../../Images/StaunchLogo.png';
+import Alert from '../../ui/Alert';
 import Button from '../../ui/Button';
 import Checkbox from '../../ui/Checkbox';
 import FormField from '../../ui/FormField';
@@ -21,6 +22,7 @@ function Admin_Login() {
   const [password, setPassword] = useState('');
   const [errorUser, setErrorUser] = useState('');
   const [errorPassword, setErrorPassword] = useState('');
+  const [lockMessage, setLockMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -29,6 +31,7 @@ function Admin_Login() {
 
     setErrorUser('');
     setErrorPassword('');
+    setLockMessage('');
 
     let isValid = true;
 
@@ -55,7 +58,8 @@ function Admin_Login() {
       // HR -> /app, employees -> /portal, pending password change first.
       window.location.href = homePathFor(user);
     } catch (err) {
-      setErrorPassword(err.message || 'Invalid username or password');
+      if (err.status === 423) setLockMessage(err.message);
+      else setErrorPassword(err.message || 'Invalid username or password');
     } finally {
       setSubmitting(false);
     }
@@ -108,6 +112,7 @@ function Admin_Login() {
           <p className={styles.accessText}>Welcome back. Enter your details to continue.</p>
 
           <form onSubmit={handleLogin} noValidate className={styles.form}>
+            {lockMessage && <Alert tone="warning" title="Sign-in locked">{lockMessage}</Alert>}
             <FormField label="Username or Employee ID" error={errorUser}>
               <TextInput
                 id="login-username"

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  ArrowLeftRight, CalendarCheck, CalendarPlus, Clock, FileText, Fingerprint, House, KeyRound, ListChecks, MapPinCheck, Menu, Scale,
+  ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, Clock, FileText, Fingerprint, House, KeyRound, ListChecks, MapPinCheck, Menu, Scale,
   UserCheck, UserRound,
 } from "lucide-react";
 import layout from "../Pages/MainLayout.module.css";
@@ -39,6 +39,7 @@ const PORTAL_SECTIONS = [
       { path: "/portal/requests", label: "My Requests", icon: ListChecks },
       { path: "/portal/leave-balance", label: "Leave Balance", icon: Scale },
       { path: "/portal/team-approvals", label: "Team Approvals", icon: UserCheck, managersOnly: true },
+      { path: "/portal/team-calendar", label: "Team Calendar", icon: CalendarRange, managersOnly: true },
     ],
   },
   {

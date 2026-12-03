@@ -4,6 +4,7 @@ import { Button, Card, DataTable, IconButton, SearchInput, StatusPill, Toolbar, 
 import { payslipApiService } from "../../../../services/payslipApiService";
 import { money } from "../runFormat";
 import BreakdownDrawer from "./BreakdownDrawer";
+import EmailPayslipsButton from "./EmailPayslipsButton";
 import styles from "../PayrollRunDetailPage.module.css";
 
 const nameOf = (li) => li.employeeSnapshot?.name || String(li.employeeId);
@@ -92,9 +93,12 @@ const LineItemsCard = ({ lineItems, loading, runId }) => {
         inset
         actions={
           hasPayslips && (
-            <Button size="sm" iconLeft={FileArchive} loading={downloading === "zip"} onClick={downloadAll}>
-              Download all payslips (ZIP)
-            </Button>
+            <>
+              <EmailPayslipsButton runId={runId} />
+              <Button size="sm" iconLeft={FileArchive} loading={downloading === "zip"} onClick={downloadAll}>
+                Download all payslips (ZIP)
+              </Button>
+            </>
           )
         }
       >

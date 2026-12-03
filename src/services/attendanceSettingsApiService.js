@@ -1,6 +1,6 @@
 // src/services/attendanceSettingsApiService.js
 // HR attendance policy (default + location overrides), holidays, Saturday off and devices.
-import { apiDelete, apiGet, apiPostForm, apiPostJson, apiPutJson } from "./apiClient";
+import { apiDelete, apiGet, apiGetBlob, apiPostForm, apiPostJson, apiPutJson, triggerBlobDownload } from "./apiClient";
 
 export const attendanceSettingsApiService = {
   getPolicy: () => apiGet("/attendance-settings/policy"),
@@ -13,6 +13,10 @@ export const attendanceSettingsApiService = {
   createHoliday: (holiday) => apiPostJson("/attendance-settings/holidays", holiday),
   updateHoliday: (id, holiday) => apiPutJson(`/attendance-settings/holidays/${id}`, holiday),
   deleteHoliday: (id) => apiDelete(`/attendance-settings/holidays/${id}`),
+  downloadHolidayTemplate: async (year) => {
+    const { blob, filename } = await apiGetBlob(`/attendance-settings/holidays/template?year=${year}`, `holidays_${year}_template.xlsx`);
+    triggerBlobDownload(blob, filename);
+  },
   importHolidays: (file) => {
     const formData = new FormData();
     formData.append("file", file);

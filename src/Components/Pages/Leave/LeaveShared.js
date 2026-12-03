@@ -61,7 +61,7 @@ export const ApprovalActions = ({ row, onAction }) => (
 const ACTION_TITLES = { approve: "Approve", reject: "Reject", cancel: "Cancel" };
 
 // Asks for an optional comment before approve / reject / cancel.
-export const CommentModal = ({ action, subject, onConfirm, onClose, cancelNote }) => {
+export const CommentModal = ({ action, subject, onConfirm, onClose, cancelNote, children }) => {
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -97,6 +97,7 @@ export const CommentModal = ({ action, subject, onConfirm, onClose, cancelNote }
     >
       <div className={styles.modalBody}>
         {error && <Alert tone="danger">{error}</Alert>}
+        {children}
         <FormField label="Comment" optional={action === "approve"} help={action === "approve" ? undefined : "Recommended"}>
           <Textarea data-autofocus value={comment} onChange={(e) => setComment(e.target.value)} maxLength={1000} />
         </FormField>

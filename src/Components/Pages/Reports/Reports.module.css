@@ -1,0 +1,73 @@
+.sectionTitle {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.sectionText {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.reportCard {
+  height: 100%;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3);
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.checkBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.checkSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.checkSummary strong {
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+
+.reconTotals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.reconTotals div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.reconTotals strong {
+  font-size: var(--fs-lg);
+  color: var(--text);
+}

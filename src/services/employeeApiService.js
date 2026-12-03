@@ -13,7 +13,7 @@
 // returned here is enriched with those denormalized fields by joining
 // against Department/Designation/WorkLocation lookups fetched alongside it.
 
-import { apiGet, apiPostJson, apiPatchJson, apiPutJson, apiDelete, apiPostForm } from "./apiClient";
+import { apiGet, apiPostJson, apiPatchJson, apiPutJson, apiDelete, apiPostForm, apiGetBlob, triggerBlobDownload } from "./apiClient";
 
 // Aadhaar, PAN and bank account numbers come back masked (e.g. "XXXXXXXX1234").
 // Sending a masked value (or null) back tells the backend to keep the stored one.
@@ -287,6 +287,11 @@ export const employeeApiService = {
   },
 
   // --- Employee master Excel import -----------------------------------------
+  downloadMasterTemplate: async () => {
+    const { blob, filename } = await apiGetBlob("/employees/import/master/template", "employee_master_template.xlsx");
+    triggerBlobDownload(blob, filename);
+  },
+
   previewMasterImport: async (file) => {
     const formData = new FormData();
     formData.append("file", file);

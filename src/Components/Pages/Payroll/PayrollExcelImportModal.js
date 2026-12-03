@@ -10,6 +10,8 @@ import { employeeApiService } from "../../../services/employeeApiService";
 import FileDropZone from "./FileDropZone";
 import ImportSheet, { rowKey } from "./PayrollImport/ImportSheet";
 import ImportResult from "./PayrollImport/ImportResult";
+import ImportFormatGuide from "../../Shared/ImportFormatGuide";
+import { PAYROLL_WORKBOOK_FORMAT } from "../../Shared/importFormats";
 import { NEEDS_REVIEW, STATUS_TONE } from "./PayrollImport/ImportPreviewRow";
 import styles from "./PayrollExcelImportModal.module.css";
 
@@ -126,6 +128,7 @@ const PayrollExcelImportModal = ({ onClose, onCommitted }) => {
           <ImportResult result={result} onClose={onClose} />
         ) : (
           <>
+            {!preview && <ImportFormatGuide spec={PAYROLL_WORKBOOK_FORMAT} />}
             <div className={styles.controls}>
               <FormField label="Payroll month" className={styles.monthField}>
                 <TextInput type="month" value={period} onChange={(e) => setPeriod(e.target.value)} />
