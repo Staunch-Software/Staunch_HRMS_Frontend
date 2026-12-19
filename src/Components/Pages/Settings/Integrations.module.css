@@ -1,0 +1,35 @@
+.actionRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+
+.muted {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.result {
+  margin-top: var(--space-4);
+}
+
+.secretBox {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-sm);
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface-2, var(--surface));
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.pem {
+  margin: var(--space-3) 0;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-xs);
+}

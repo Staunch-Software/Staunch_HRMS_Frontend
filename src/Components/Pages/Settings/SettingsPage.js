@@ -20,6 +20,7 @@ import ActivityHistoryPage from "./activity/ActivityHistoryPage";
 import EmailSettingsContent from "./EmailSettingsContent";
 import ExemptEmployeesContent from "./ExemptEmployeesContent";
 import GoLiveDataContent from "./GoLiveDataContent";
+import IntegrationsContent from "./IntegrationsContent";
 
 const SettingsPage = () => {
   return (
@@ -52,6 +53,7 @@ const SettingsPage = () => {
           <Route path="users/exemptions" element={<ExemptEmployeesContent />} />
           <Route path="notifications" element={<Navigate to="email" replace />} />
           <Route path="notifications/email" element={<EmailSettingsContent />} />
+          <Route path="integrations" element={<IntegrationsContent />} />
           <Route path="*" element={<Navigate to="/app/settings/attendance" replace />} />
         </Routes>
       </section>

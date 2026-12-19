@@ -6,12 +6,14 @@ import StaunchLogo from "../../Images/StaunchLogo.png";
 import IconButton from "../../ui/IconButton";
 import { cx } from "../../ui/utils";
 import { NAV_SECTIONS, isItemActive } from "./navConfig";
+import { filterSections, useSite } from "../../services/siteService";
 
 /**
  * App sidebar shared by the HR app and the employee portal.
  * sections: [{ id, title, items: [{ path, label, icon, match?, exact? }] }]
  * collapsed / onToggleCollapsed: icon rail on desktop;
  * mobileOpen / onCloseMobile: off-canvas drawer below 1024px.
+ * moduleFilter: hide menus of modules the company has off (not in the provider console).
  */
 const Sidebar = ({
   sections = NAV_SECTIONS,
@@ -21,9 +23,12 @@ const Sidebar = ({
   onToggleCollapsed,
   mobileOpen = false,
   onCloseMobile,
+  moduleFilter = true,
 }) => {
   const { pathname } = useLocation();
   const navRef = useRef(null);
+  const site = useSite(moduleFilter);
+  const visibleSections = filterSections(sections, site);
 
   // Keep the active item visible in a long (or collapsed) menu.
   useEffect(() => {
@@ -55,7 +60,7 @@ const Sidebar = ({
         </div>
 
         <nav className={styles.nav} ref={navRef}>
-          {sections.map((section) => (
+          {visibleSections.map((section) => (
             <div key={section.id} className={styles.section}>
               {section.title && <div className={styles.sectionTitle}>{section.title}</div>}
               <ul className={styles.list}>

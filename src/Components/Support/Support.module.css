@@ -1,0 +1,28 @@
+.page {
+  max-width: 520px;
+  margin: 15vh auto 0;
+  padding: 0 var(--space-4);
+}
+
+.waiting {
+  color: var(--muted);
+  text-align: center;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-4);
+  background: var(--warning-soft, #fff4e5);
+  color: var(--warning-strong, #8a4b00);
+  border-bottom: 1px solid var(--warning-border, #f5c27a);
+  font-size: var(--fs-sm);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}

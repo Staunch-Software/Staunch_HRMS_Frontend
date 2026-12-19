@@ -4,6 +4,7 @@ import { FileText, Search } from "lucide-react";
 import styles from "./TopSection.module.css";
 import { useClickOutside } from "../../ui/utils";
 import { searchPages } from "./navConfig";
+import { filterItems, useSite } from "../../services/siteService";
 
 /** Top-bar page search: type to filter pages, arrows + Enter to go, "/" focuses it. */
 const PageSearch = ({ recruiter = false }) => {
@@ -13,7 +14,7 @@ const PageSearch = ({ recruiter = false }) => {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
-  const results = searchPages(query, 8, recruiter);
+  const results = filterItems(searchPages(query, 8, recruiter), useSite());
   const close = useCallback(() => setOpen(false), []);
   useClickOutside(ref, open, close);
 

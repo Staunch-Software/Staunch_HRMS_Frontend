@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { CalendarCheck, Eye, EyeOff, Lock, ShieldCheck, User, Wallet } from 'lucide-react';
 import styles from './Admin_Login.module.css';
 import StaunchLogo from '../../Images/StaunchLogo.png';
@@ -11,6 +12,7 @@ import { canUsePortal, homePathFor, loginAndLoadUser } from '../../services/auth
 import { API_BASE_URL, DEFAULT_API_BASE_URL, normalizeServerUrl, setApiBaseUrl } from '../../services/apiClient';
 import { portalReturnPath } from '../../services/portalReturnPath';
 import { isNativeApp } from '../../services/mobileAttendance/native';
+import { changeCompany, companyCodesEnabled, getCompany, needsCompany } from '../../services/companyService';
 
 const FEATURES = [
   { icon: CalendarCheck, text: 'Attendance, leave and permissions in one place' },
@@ -26,6 +28,10 @@ function Admin_Login() {
   const [lockMessage, setLockMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+  const company = getCompany();
+
+  if (needsCompany()) return <Navigate to="/company" replace />;
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -107,8 +113,18 @@ function Admin_Login() {
       <main className={styles.formPanel}>
         <div className={styles.signInForm}>
           <div className={styles.mobileBrand}>
-            <img src={StaunchLogo} alt="Staunch logo" className={styles.mobileLogo} />
-            <span className={styles.brandName}>Staunch HRMS</span>
+            {company ? (
+              <>
+                <img src={company.logo_url && !logoFailed ? company.logo_url : StaunchLogo} alt=""
+                  className={styles.mobileLogo} onError={() => setLogoFailed(true)} />
+                <span className={styles.brandName}>{company.name}</span>
+              </>
+            ) : (
+              <>
+                <img src={StaunchLogo} alt="Staunch logo" className={styles.mobileLogo} />
+                <span className={styles.brandName}>Staunch HRMS</span>
+              </>
+            )}
           </div>
           <h1 className={styles.title}>Sign in</h1>
           <p className={styles.accessText}>Welcome back. Enter your details to continue.</p>
@@ -171,7 +187,15 @@ function Admin_Login() {
             </Button>
           </form>
           <p className={styles.formFoot}>Trouble signing in? Contact your HR administrator.</p>
-          {isNativeApp() && (
+          {companyCodesEnabled() && company && (
+            <p className={styles.formFoot}>
+              Company: {company.name} ({company.code}){' '}
+              <button type="button" className={styles.serverButton} onClick={changeCompany}>
+                Change
+              </button>
+            </p>
+          )}
+          {isNativeApp() && !companyCodesEnabled() && (
             <p className={styles.formFoot}>
               Server: {API_BASE_URL.replace(/^https?:\/\//, '').replace(/\/api\/v1$/, '')}{' '}
               <button type="button" className={styles.serverButton} onClick={changeServer}>

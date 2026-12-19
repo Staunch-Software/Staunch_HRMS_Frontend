@@ -10,6 +10,7 @@
 
 # production
 /build
+/build-candidate
 
 # misc
 .DS_Store

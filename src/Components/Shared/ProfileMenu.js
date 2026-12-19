@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeftRight, ChevronDown, Lock, LogOut } from "lucide-react";
+import { ArrowLeftRight, Building2, ChevronDown, Lock, LogOut } from "lucide-react";
 import styles from "./ProfileMenu.module.css";
 import Avatar from "../../ui/Avatar";
+import { changeCompany, companyCodesEnabled, getCompany } from "../../services/companyService";
 
 export const displayName = (user) => user?.employee_name || user?.username || "User";
 
@@ -39,6 +40,7 @@ const ProfileMenu = ({ user, links = [], onLogout }) => {
     ? `${user.employee_name || "Employee"}${user.employee_code ? ` (${user.employee_code})` : ""}`
     : "Not linked";
   const signedIn = formatDateTime(user?.last_login_at);
+  const company = companyCodesEnabled() ? getCompany() : null;
 
   return (
     <div className={styles.wrap} ref={wrapRef}>
@@ -83,6 +85,12 @@ const ProfileMenu = ({ user, links = [], onLogout }) => {
                 <dd>{signedIn}</dd>
               </>
             )}
+            {company && (
+              <>
+                <dt>Company</dt>
+                <dd>{company.name}</dd>
+              </>
+            )}
           </dl>
 
           <div className={styles.actions}>
@@ -95,6 +103,12 @@ const ProfileMenu = ({ user, links = [], onLogout }) => {
                 </Link>
               );
             })}
+            {company && (
+              <button type="button" className={styles.action} role="menuitem" onClick={changeCompany}>
+                <Building2 className={styles.actionIcon} aria-hidden="true" />
+                Change company
+              </button>
+            )}
             <button type="button" className={`${styles.action} ${styles.logout}`} role="menuitem" onClick={onLogout}>
               <LogOut className={styles.actionIcon} aria-hidden="true" />
               Log out

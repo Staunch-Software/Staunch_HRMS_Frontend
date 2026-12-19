@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { Route, Routes, Navigate } from "react-router-dom";
 import Admin_Login from "./Components/AdminLoginPage/Admin_Login";
 import MainLayout from "./Components/Pages/MainLayout";
@@ -29,6 +29,8 @@ import OrganisationPage from './Components/Pages/Organisation/OrganisationPage';
 import SettingsPage from './Components/Pages/Settings/SettingsPage';
 import HelpCenterPage from './Components/Pages/Help/HelpCenterPage';
 import Redirect from './Components/Shared/Redirect';
+import SupportLoginPage from "./Components/Support/SupportLoginPage";
+import CompanyCodePage from "./Components/AdminLoginPage/CompanyCodePage";
 
 import PortalLayout from "./Components/Portal/PortalLayout";
 import MyProfilePage from "./Components/Portal/MyProfilePage";
@@ -50,6 +52,8 @@ import { EmployeeProvider } from "./Contexts/EmployeeContext";
 import { ReferenceDataProvider } from "./Contexts/ReferenceDataContext";
 import { DepartmentProvider } from "./Contexts/DepartmentContext";
 import { LeaveTypesProvider } from "./Contexts/LeaveTypesContext";
+// Provider console (Staunch staff only), loaded on demand.
+const ConsoleApp = lazy(() => import("./console/ConsoleApp"));
 
 
 // Old URLs, kept working after configuration moved to Organisation and Settings.
@@ -92,6 +96,9 @@ function App() {
       <Route path="/prejoin" element={<Prejoin />} />
       <Route path="/" element={<Admin_Login />} />
       <Route path="/login" element={<Admin_Login />} />
+      <Route path="/company" element={<CompanyCodePage />} />
+      <Route path="/support-login" element={<SupportLoginPage />} />
+      <Route path="/console/*" element={<Suspense fallback={null}><ConsoleApp /></Suspense>} />
       <Route path="/change-password" element={<RequireAuth area="any"><ChangePasswordPage standalone /></RequireAuth>} />
       <Route
         path="/portal"

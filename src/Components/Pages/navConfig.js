@@ -84,6 +84,10 @@ export const SETTINGS_GROUPS = [
     label: "Notifications",
     items: [{ path: "/app/settings/notifications/email", label: "Email" }],
   },
+  {
+    label: "Integrations",
+    items: [{ path: "/app/settings/integrations", label: "Bank, Attendance & Email" }],
+  },
 ];
 
 // Sidebar: sections of items. `match` lists extra path prefixes that make

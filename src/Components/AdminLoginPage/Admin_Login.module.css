@@ -258,6 +258,15 @@
   text-align: center;
 }
 
+/* One-column screens without the brand panel (company code). */
+.single {
+  grid-template-columns: 1fr;
+}
+
+.single .mobileBrand {
+  display: flex;
+}
+
 @media (max-width: 959px) {
   .container {
     grid-template-columns: 1fr;

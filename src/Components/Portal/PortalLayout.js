@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import layout from "../Pages/MainLayout.module.css";
 import top from "../Pages/TopSection.module.css";
+import { filterItems, useSite } from "../../services/siteService";
 import styles from "./PortalLayout.module.css";
 import Sidebar from "../Pages/Sidebar";
 import { DateChip, TopTitle } from "../Pages/TopSection";
@@ -81,14 +82,15 @@ const PortalLayout = () => {
     [user?.has_reports, recruitmentMember]
   );
   // Phones: a bottom tab bar for the most used pages; "Menu" opens the drawer.
-  const tabs = [
+  const site = useSite();
+  const tabs = filterItems([
     isNativeApp()
       ? { path: "/portal/mark-attendance", label: "Punch", icon: MapPinCheck }
       : { path: "/portal/profile", label: "Profile", icon: UserRound },
     { path: "/portal/attendance", label: "Attendance", icon: CalendarCheck },
     { path: "/portal/apply-leave", label: "Leave", icon: CalendarPlus },
     { path: "/portal/requests", label: "Requests", icon: ListChecks },
-  ];
+  ], site);
 
   const current = PORTAL_SECTIONS.flatMap((s) => s.items).find((item) => isPathActive(pathname, item.path));
   const title = current?.label || "Employee Portal";

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import TopSection from "./TopSection";
+import SupportBanner from "../Support/SupportBanner";
 import styles from "./MainLayout.module.css";
 import { NAV_SECTIONS } from "./navConfig";
 import { useRecruitmentRoles } from "../../services/recruitmentAccess";
@@ -57,6 +58,7 @@ const MainLayout = () => {
         onCloseMobile={shell.closeMobile}
       />
       <div className={styles.contentWrapper}>
+        <SupportBanner />
         <TopSection onOpenMenu={shell.openMobile} recruiter={recruiter} />
         <main className={styles.mainContent} id="main-content">
           <div className={styles.mainInner}>
