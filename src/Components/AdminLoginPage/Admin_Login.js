@@ -7,8 +7,9 @@ import Button from '../../ui/Button';
 import Checkbox from '../../ui/Checkbox';
 import FormField from '../../ui/FormField';
 import TextInput from '../../ui/TextInput';
-import { homePathFor, loginAndLoadUser } from '../../services/authService';
+import { canUsePortal, homePathFor, loginAndLoadUser } from '../../services/authService';
 import { API_BASE_URL, DEFAULT_API_BASE_URL, normalizeServerUrl, setApiBaseUrl } from '../../services/apiClient';
+import { portalReturnPath } from '../../services/portalReturnPath';
 import { isNativeApp } from '../../services/mobileAttendance/native';
 
 const FEATURES = [
@@ -56,7 +57,8 @@ function Admin_Login() {
       // client-side route change right after login would otherwise leave
       // their pre-login failed fetch unresolved until a manual refresh.
       // HR -> /app, employees -> /portal, pending password change first.
-      window.location.href = homePathFor(user);
+      const next = portalReturnPath(new URLSearchParams(window.location.search).get('next'));
+      window.location.href = canUsePortal(user) && !user.must_change_password && next ? next : homePathFor(user);
     } catch (err) {
       if (err.status === 423) setLockMessage(err.message);
       else setErrorPassword(err.message || 'Invalid username or password');

@@ -2,6 +2,8 @@
 // Small fetch wrapper for talking to the FastAPI backend. Native fetch only —
 // no axios — per Phase 1 scope (no new required frontend dependency).
 
+import { portalLoginPath } from "./portalReturnPath";
+
 const SERVER_STORAGE_KEY = "staunch_api_base_url";
 
 export const DEFAULT_API_BASE_URL =
@@ -116,7 +118,7 @@ const buildErrorFromResponse = async (response) => {
 const handleUnauthorized = () => {
   setAuthToken(null);
   if (typeof window !== "undefined" && window.location.pathname !== "/login") {
-    window.location.href = "/login";
+    window.location.href = portalLoginPath(window.location.pathname + window.location.search);
   }
 };
 

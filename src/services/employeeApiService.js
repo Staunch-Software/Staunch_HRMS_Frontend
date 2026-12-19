@@ -148,6 +148,7 @@ const toDenormalizedEmployee = (apiEmployee, { departments, designations, locati
     designation: designation ? designation.name : undefined,
     workLocation: location ? location.name : undefined,
     status: apiEmployee.status,
+    paySetupPending: !!apiEmployee.pay_setup_pending,
     profilePictureUrl: apiEmployee.profile_picture_url,
     dateOfJoining: apiEmployee.date_of_joining,
     dateOfLeaving: apiEmployee.date_of_leaving,

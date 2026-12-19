@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import { portalLoginPath } from "../../services/portalReturnPath";
 import { getAuthToken } from "../../services/apiClient";
 import {
   canUsePortal,
@@ -15,6 +16,7 @@ import {
 // employee) or "any" (e.g. the forced change-password page). A pending
 // password change is enforced before any other area.
 const RequireAuth = ({ children, area = "hr" }) => {
+  const { pathname, search } = useLocation();
   const token = getAuthToken();
   // Read on every render: React reuses this instance across sibling routes,
   // so a copy kept in state would go stale (e.g. after a password change).
@@ -39,7 +41,7 @@ const RequireAuth = ({ children, area = "hr" }) => {
   }, [token, user]);
 
   if (!token) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={portalLoginPath(pathname + search)} replace />;
   }
   if (!user) {
     return <div style={{ padding: 24, color: error ? "#dc3545" : "#495057" }}>{error || "Loading..."}</div>;

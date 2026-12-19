@@ -6,14 +6,14 @@ import { useClickOutside } from "../../ui/utils";
 import { searchPages } from "./navConfig";
 
 /** Top-bar page search: type to filter pages, arrows + Enter to go, "/" focuses it. */
-const PageSearch = () => {
+const PageSearch = ({ recruiter = false }) => {
   const navigate = useNavigate();
   const ref = useRef(null);
   const inputRef = useRef(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
-  const results = searchPages(query);
+  const results = searchPages(query, 8, recruiter);
   const close = useCallback(() => setOpen(false), []);
   useClickOutside(ref, open, close);
 

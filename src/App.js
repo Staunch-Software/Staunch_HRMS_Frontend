@@ -3,6 +3,10 @@ import { Route, Routes, Navigate } from "react-router-dom";
 import Admin_Login from "./Components/AdminLoginPage/Admin_Login";
 import MainLayout from "./Components/Pages/MainLayout";
 import RequireAuth from "./Components/Pages/RequireAuth";
+import Careers from "./Components/Pages/Recruitment/Careers";
+import Prejoin from "./Components/Pages/Recruitment/Prejoin";
+import { screens as recruitmentScreens } from "./Components/Pages/Recruitment/Workspace";
+import RecruitmentPage from "./Components/Pages/Recruitment/RecruitmentPage";
 import DashboardPage from "./Components/Pages/Dashboard";
 import EmployeeList from "./Components/Pages/Employee/EmployeeList";
 import AddEmployeeFlow from "./Components/Pages/Employee/AddEmployeeFlow";
@@ -84,6 +88,8 @@ const HrProviders = ({ children }) => (
 function App() {
   return (
     <Routes>
+      <Route path="/careers/:slug?/:job?" element={<Careers />} />
+      <Route path="/prejoin" element={<Prejoin />} />
       <Route path="/" element={<Admin_Login />} />
       <Route path="/login" element={<Admin_Login />} />
       <Route path="/change-password" element={<RequireAuth area="any"><ChangePasswordPage standalone /></RequireAuth>} />
@@ -106,6 +112,8 @@ function App() {
         <Route path="requests" element={<MyRequestsPage />} />
         <Route path="leave-balance" element={<LeaveBalancePage />} />
         <Route path="team-approvals" element={<TeamApprovalsPage />} />
+        <Route path="interviews" element={<RecruitmentPage portal screen="interviews" />} />
+        <Route path="hiring-requests" element={<RecruitmentPage portal />} />
         <Route path="team-calendar" element={<TeamCalendarPage />} />
         <Route path="payslips" element={<MyPayslipsPage />} />
         <Route path="change-password" element={<ChangePasswordPage />} />
@@ -130,6 +138,14 @@ function App() {
 
         <Route path="organisation/*" element={<OrganisationPage />} />
         <Route path="settings/*" element={<SettingsPage />} />
+        <Route path="recruitment" element={<Navigate to="/app/recruitment/dashboard" replace />} />
+        {Object.keys(recruitmentScreens).map(screen=><Route key={screen} path={"recruitment/"+screen}
+          element={<RecruitmentPage screen={screen}/>}/>)}
+        <Route path="recruitment/requests" element={<RecruitmentPage />} />
+        <Route path="recruitment/openings/:recordId?" element={<RecruitmentPage showOpenings />} />
+        <Route path="recruitment/candidates/:recordId" element={<RecruitmentPage screen="candidates" />} />
+        <Route path="recruitment/prejoin/:recordId" element={<RecruitmentPage screen="prejoin" />} />
+        <Route path="settings/recruitment" element={<RecruitmentPage screen="careers" />} />
         <Route path="settings/payroll/pay-groups/:id" element={<PayGroupEditorPage />} />
         <Route path="account/change-password" element={<ChangePasswordPage />} />
         <Route path="help" element={<HelpCenterPage />} />

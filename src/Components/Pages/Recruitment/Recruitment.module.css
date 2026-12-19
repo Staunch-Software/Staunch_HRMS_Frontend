@@ -1,0 +1,144 @@
+.filters,
+.actions,
+.pager,
+.tabs,
+.historyHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.filters {
+  align-items: flex-end;
+}
+
+.filters label:first-child {
+  min-width: min(300px, 100%);
+}
+
+.filters label,
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.filters input,
+.filters select,
+.form input,
+.form select,
+.form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 6px;
+  background: var(--surface, #fff);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.tabs {
+  border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
+.tabs a {
+  padding: 10px 4px;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.tabs a[aria-current="page"] {
+  color: var(--primary, #1755af);
+  border-color: currentColor;
+  font-weight: 600;
+}
+
+.tableScroll {
+  overflow: auto;
+}
+
+.tableCard table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tableCard th,
+.tableCard td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  white-space: nowrap;
+}
+
+.tableCard small {
+  display: block;
+  font-weight: 400;
+}
+
+.rowLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary, #1755af);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pager,
+.actions {
+  justify-content: flex-end;
+}
+
+.pager {
+  padding-top: 12px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.form > span {
+  align-self: flex-start;
+}
+
+.fields,
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.facts dt,
+.historyHeading > span {
+  font-size: 0.875rem;
+}
+
+.facts dd,
+.history p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.history {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding-left: 22px;
+}

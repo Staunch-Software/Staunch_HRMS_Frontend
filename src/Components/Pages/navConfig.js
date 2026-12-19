@@ -88,6 +88,19 @@ export const SETTINGS_GROUPS = [
 
 // Sidebar: sections of items. `match` lists extra path prefixes that make
 // an item active (its own path always does).
+const RECRUITMENT_ITEMS = [
+  { path: "/app/recruitment/dashboard", label: "Recruitment Overview", icon: Briefcase },
+  { path: "/app/recruitment/requests", label: "Hiring Requests", icon: ClipboardList },
+  { path: "/app/recruitment/openings", label: "Vacancies", icon: Briefcase },
+  { path: "/app/recruitment/candidates", label: "Candidates", icon: Briefcase },
+  { path: "/app/recruitment/applications", label: "Pipeline", icon: Briefcase },
+  { path: "/app/recruitment/interviews", label: "Interviews", icon: Briefcase },
+  { path: "/app/recruitment/offers", label: "Offers", icon: Briefcase },
+  { path: "/app/recruitment/prejoin", label: "Joining", icon: Briefcase },
+  { path: "/app/recruitment/integrations", label: "Channels", icon: Briefcase },
+  { path: "/app/recruitment/careers", label: "Careers & settings", icon: Briefcase },
+];
+
 export const NAV_SECTIONS = [
   {
     id: "main",
@@ -99,6 +112,7 @@ export const NAV_SECTIONS = [
     ],
   },
   { id: "leave-attendance", title: "Leave & Attendance", items: LEAVE_ATTENDANCE_ITEMS },
+  { id: "recruitment", title: "Recruitment", items: RECRUITMENT_ITEMS },
   { id: "payroll", title: "Payroll", items: PAYROLL_ITEMS },
   { id: "reports", title: "Reports", items: REPORT_ITEMS },
   { id: "organisation", title: "Organisation", items: ORGANISATION_ITEMS },
@@ -131,16 +145,18 @@ export const SEARCHABLE_PAGES = [
   ...LEAVE_ATTENDANCE_ITEMS.map((item) => ({ ...item, group: "Leave & Attendance" })),
   ...LEAVE_TABS.map((item) => ({ ...item, group: "Leave & Attendance" })),
   ...PAYROLL_ITEMS.map((item) => ({ ...item, group: "Payroll" })),
+  ...RECRUITMENT_ITEMS.map((item) => ({ ...item, group: "Recruitment" })),
   ...REPORT_ITEMS.map((item) => ({ ...item, group: "Reports" })),
   ...ORGANISATION_ITEMS.map((item) => ({ ...item, group: "Organisation" })),
   ...SETTINGS_GROUPS.flatMap((g) => g.items.map((item) => ({ ...item, group: `Settings / ${g.label}` }))),
   { path: "/app/account/change-password", label: "Change Password", group: "My account" },
 ];
 
-export const searchPages = (query, limit = 8) => {
+export const searchPages = (query, limit = 8, recruiter = true) => {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return SEARCHABLE_PAGES.filter((page) => {
+    if (!recruiter && page.group === "Recruitment") return false;
     const text = `${page.label} ${page.group}`.toLowerCase();
     return words.every((w) => text.includes(w));
   }).slice(0, limit);

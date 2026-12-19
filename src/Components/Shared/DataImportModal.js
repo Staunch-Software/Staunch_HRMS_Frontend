@@ -29,7 +29,21 @@ const Lines = ({ items, className }) => (items || []).map((text, i) => (
   <div key={i} className={className}>{text}</div>
 ));
 
-const DataImportModal = ({ kind, title, spec, onClose, onImported }) => {
+// Imports with a custom row editor share the same accessible dialog and step layout.
+const DataImportModal = ({ title, onClose, children, preview, result, busy, footer, error, ...props }) =>
+  children ? (
+    <Modal open onClose={() => !busy && onClose()} size={preview && !result ? "xl" : "md"}
+      title={`Import ${title.toLowerCase()}`}
+      subtitle={result ? "Finished" : preview ? "Step 2 of 2 · Review and confirm" : "Step 1 of 2 · Choose the file"}
+      closeOnOverlay={!busy} closeOnEsc={!busy} footer={footer}>
+      <div className={styles.stack}>
+        {error && <Alert tone="danger" title="Import problem">{error}</Alert>}
+        {children}
+      </div>
+    </Modal>
+  ) : <StandardImport {...props} title={title} onClose={onClose}/>;
+
+const StandardImport = ({ kind, title, spec, onClose, onImported }) => {
   const [file, setFile] = useState(null);
   const [dragOver, setDragOver] = useState(false);
   const [preview, setPreview] = useState(null);
@@ -198,21 +212,8 @@ const DataImportModal = ({ kind, title, spec, onClose, onImported }) => {
   );
 
   return (
-    <Modal
-      open
-      onClose={() => !busy && onClose()}
-      size={preview && !result ? "xl" : "md"}
-      title={`Import ${title.toLowerCase()}`}
-      subtitle={result ? "Finished" : preview ? "Step 2 of 2 · Review and confirm" : "Step 1 of 2 · Choose the file"}
-      closeOnOverlay={!busy}
-      closeOnEsc={!busy}
-      footer={footer}
-    >
-      <div className={styles.stack}>
-        {error && <Alert tone="danger" title="Import problem">{error}</Alert>}
-        {body}
-      </div>
-    </Modal>
+    <DataImportModal title={title} onClose={onClose} preview={preview} result={result}
+      busy={busy} footer={footer} error={error}>{body}</DataImportModal>
   );
 };
 

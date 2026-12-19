@@ -17,6 +17,8 @@ const renderCell = (emp, key) => {
   const value = emp[key];
   switch (key) {
     case "status":
+      if (value === "Active" && emp.paySetupPending)
+        return <StatusPill status="Pending" label="Pay setup pending" tone="warning" size="sm" />;
       return value ? <StatusPill status={value} size="sm" /> : "-";
     case "pfApplicable":
     case "esiApplicable":

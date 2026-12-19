@@ -52,7 +52,7 @@ export const TopTitle = ({ title, section, onOpenMenu }) => (
   </>
 );
 
-const TopSection = ({ onOpenMenu }) => {
+const TopSection = ({ onOpenMenu, recruiter = false }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [user, setUser] = useState(getStoredUser);
@@ -80,7 +80,7 @@ const TopSection = ({ onOpenMenu }) => {
     <header className={styles.topSection}>
       <TopTitle title={title} section={section} onOpenMenu={onOpenMenu} />
       <div className={styles.right}>
-        <PageSearch />
+        <PageSearch recruiter={recruiter} />
         <DateChip />
         <Dropdown
           items={ADD_OPTIONS}

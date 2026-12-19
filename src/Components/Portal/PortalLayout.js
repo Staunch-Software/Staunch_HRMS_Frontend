@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, Clock, FileText, Fingerprint, House, KeyRound, ListChecks, MapPinCheck, Menu, Scale,
+  ArrowLeftRight, Briefcase, CalendarCheck, CalendarPlus, CalendarRange, Clock, FileText, Fingerprint, House, KeyRound, ListChecks, MapPinCheck, Menu, Scale,
   UserCheck, UserRound,
 } from "lucide-react";
 import layout from "../Pages/MainLayout.module.css";
@@ -16,6 +16,7 @@ import { fetchCurrentUser, getStoredUser, isHr, logout } from "../../services/au
 import NotificationBell from "../Shared/NotificationBell";
 import ProfileMenu from "../Shared/ProfileMenu";
 import { isNativeApp } from "../../services/mobileAttendance/native";
+import { useRecruitmentRoles } from "../../services/recruitmentAccess";
 
 const PORTAL_SECTIONS = [
   {
@@ -43,6 +44,12 @@ const PORTAL_SECTIONS = [
     ],
   },
   {
+    id: "recruitment",
+    title: "Recruitment",
+    items: [{ path: "/portal/hiring-requests", label: "Hiring Requests", icon: Briefcase },
+      { path: "/portal/interviews", label: "My Interviews", icon: Briefcase }],
+  },
+  {
     id: "account",
     title: "Account",
     items: [{ path: "/portal/change-password", label: "Change Password", icon: KeyRound }],
@@ -62,15 +69,16 @@ const PortalLayout = () => {
       .catch(() => {});
   }, []);
 
+  const recruitmentMember = useRecruitmentRoles().length > 0;
   const sections = useMemo(
     () =>
-      PORTAL_SECTIONS.map((section) => ({
+      PORTAL_SECTIONS.filter((section) => section.id !== "recruitment" || recruitmentMember).map((section) => ({
         ...section,
         items: section.items.filter(
           (item) => (!item.managersOnly || user?.has_reports) && (!item.appOnly || isNativeApp())
         ),
       })),
-    [user?.has_reports]
+    [user?.has_reports, recruitmentMember]
   );
   // Phones: a bottom tab bar for the most used pages; "Menu" opens the drawer.
   const tabs = [
