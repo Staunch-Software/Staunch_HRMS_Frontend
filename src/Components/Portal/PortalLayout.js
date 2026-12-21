@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -18,6 +19,8 @@ import NotificationBell from "../Shared/NotificationBell";
 import ProfileMenu from "../Shared/ProfileMenu";
 import { isNativeApp } from "../../services/mobileAttendance/native";
 import { useRecruitmentRoles } from "../../services/recruitmentAccess";
+import { appointmentLetterApi } from "../../services/appointmentLetterApi";
+import Alert from "../../ui/Alert";
 
 const PORTAL_SECTIONS = [
   {
@@ -28,6 +31,7 @@ const PORTAL_SECTIONS = [
       { path: "/portal/profile", label: "My Profile", icon: UserRound },
       { path: "/portal/attendance", label: "My Attendance", icon: CalendarCheck },
       { path: "/portal/payslips", label: "My Payslips", icon: FileText },
+      { path: "/portal/appointment-letters", label: "My Appointment Letter", icon: FileText },
     ],
   },
   {
@@ -62,12 +66,19 @@ const PortalLayout = () => {
   const { pathname } = useLocation();
   const shell = useShellState();
   const [user, setUser] = useState(getStoredUser);
+  const [appointmentPending, setAppointmentPending] = useState(false);
+  const [appointmentError, setAppointmentError] = useState("");
 
   // Refresh once per visit so has_reports (Team Approvals) stays current.
   useEffect(() => {
     fetchCurrentUser()
       .then(setUser)
       .catch(() => {});
+  }, []);
+  useEffect(() => {
+    appointmentLetterApi.pending()
+      .then((rows) => setAppointmentPending(rows.length > 0))
+      .catch((err) => setAppointmentError(err.message || "Could not check Appointment Letter approvals."));
   }, []);
 
   const recruitmentMember = useRecruitmentRoles().length > 0;
@@ -76,10 +87,11 @@ const PortalLayout = () => {
       PORTAL_SECTIONS.filter((section) => section.id !== "recruitment" || recruitmentMember).map((section) => ({
         ...section,
         items: section.items.filter(
-          (item) => (!item.managersOnly || user?.has_reports) && (!item.appOnly || isNativeApp())
+          (item) => (!item.managersOnly || user?.has_reports ||
+            (item.path === "/portal/team-approvals" && appointmentPending)) && (!item.appOnly || isNativeApp())
         ),
       })),
-    [user?.has_reports, recruitmentMember]
+    [user?.has_reports, recruitmentMember, appointmentPending]
   );
   // Phones: a bottom tab bar for the most used pages; "Menu" opens the drawer.
   const site = useSite();
@@ -135,6 +147,7 @@ const PortalLayout = () => {
         </header>
         <main className={layout.mainContent} id="main-content">
           <div className={layout.mainInner}>
+            {appointmentError && <Alert tone="danger">{appointmentError}</Alert>}
             <Outlet context={{ user }} />
           </div>
         </main>

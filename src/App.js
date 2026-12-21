@@ -10,6 +10,7 @@ import RecruitmentPage from "./Components/Pages/Recruitment/RecruitmentPage";
 import DashboardPage from "./Components/Pages/Dashboard";
 import EmployeeList from "./Components/Pages/Employee/EmployeeList";
 import AddEmployeeFlow from "./Components/Pages/Employee/AddEmployeeFlow";
+import AppointmentLettersPage from "./Components/Pages/Employee/AppointmentLettersPage";
 import AddLocationPage from "./Components/Pages/Location/AddLocation";
 import LeavePage from "./Components/Pages/Leave/LeavePage";
 import AttendancePage from "./Components/Pages/Attendance/AttendancePage";
@@ -47,6 +48,7 @@ import TeamCalendarPage from "./Components/Portal/TeamCalendarPage";
 import MarkAttendancePage from "./Components/Portal/MarkAttendancePage";
 import { isNativeApp } from "./services/mobileAttendance/native";
 import MyPayslipsPage from "./Components/Portal/MyPayslipsPage";
+import MyAppointmentLettersPage from "./Components/Portal/MyAppointmentLettersPage";
 
 import { EmployeeProvider } from "./Contexts/EmployeeContext";
 import { ReferenceDataProvider } from "./Contexts/ReferenceDataContext";
@@ -123,6 +125,7 @@ function App() {
         <Route path="hiring-requests" element={<RecruitmentPage portal />} />
         <Route path="team-calendar" element={<TeamCalendarPage />} />
         <Route path="payslips" element={<MyPayslipsPage />} />
+        <Route path="appointment-letters" element={<MyAppointmentLettersPage />} />
         <Route path="change-password" element={<ChangePasswordPage />} />
         <Route path="*" element={<Navigate to="/portal/profile" replace />} />
       </Route>
@@ -141,6 +144,7 @@ function App() {
         <Route path="employee" element={<EmployeeList />} />
         <Route path="employee/add" element={<AddEmployeeFlow />} />
         <Route path="employee/edit/:id" element={<AddEmployeeFlow />} />
+        <Route path="appointment-letters" element={<AppointmentLettersPage />} />
         <Route path="locations/add" element={<AddLocationPage />} />
 
         <Route path="organisation/*" element={<OrganisationPage />} />

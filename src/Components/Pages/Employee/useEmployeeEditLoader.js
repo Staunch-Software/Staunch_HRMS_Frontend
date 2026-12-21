@@ -4,10 +4,11 @@
 import { useEffect, useState } from "react";
 import { employeeApiService } from "../../../services/employeeApiService";
 import { payGroupApiService } from "../../../services/payGroupApiService";
-import { payProfileToForm } from "./SalaryDetails";
+import { payProfileToForm } from "./payProfileForm";
 import { blankFormData, masterFieldsToForm, payProfileKey, todayIso } from "./employeeFormData";
 
-const useEmployeeEditLoader = ({ isEditMode, editingEmployeeId, getEmployeeById, setFormData, setOriginalPayProfileKey, setMaskedValues }) => {
+const useEmployeeEditLoader = ({ isEditMode, editingEmployeeId, getEmployeeById, setFormData, setOriginalPayProfileKey,
+  setOriginalPayProfile, setMaskedValues }) => {
   const [loadingExisting, setLoadingExisting] = useState(isEditMode);
   const [loadError, setLoadError] = useState("");
 
@@ -21,8 +22,10 @@ const useEmployeeEditLoader = ({ isEditMode, editingEmployeeId, getEmployeeById,
       payGroupApiService.getEmployeePayProfile(existing.id),
     ])
       .then(([bankAccount, payProfile]) => {
-        const payFields = { ...payProfileToForm(payProfile), payEffectiveFrom: todayIso() };
+        const payFields = payProfileToForm(payProfile);
+        if (!payProfile) payFields.payEffectiveFrom = todayIso();
         setOriginalPayProfileKey(payProfileKey(payProfile ? payFields : blankFormData));
+        setOriginalPayProfile(payProfile);
         setFormData({
           ...blankFormData,
           firstName: existing.firstName || "",

@@ -9,6 +9,7 @@ import IconButton from "../../ui/IconButton";
 import DataTable from "../../ui/DataTable";
 import { useToast } from "../../ui/Toast";
 import DecisionModal from "./DecisionModal";
+import AppointmentApprovalCard from "./AppointmentApprovalCard";
 import { describeLeaveRange, formatDate, formatDays, formatTime, leaveApiService } from "../../services/leaveApiService";
 import { describeWfhRange, wfhApiService } from "../../services/wfhApiService";
 import { appliedLabel, describePunchTimes, regularizationApiService } from "../../services/regularizationApiService";
@@ -123,6 +124,7 @@ const TeamApprovalsPage = () => {
     <Page>
       <PageHeader subtitle="Leave, permission, work-from-home and missed-punch requests from the departments you manage. After your approval HR gives the final approval, unless the approval workflow makes your approval final." />
       {error && <Alert tone="danger">{error}</Alert>}
+      <AppointmentApprovalCard />
       <Card padding="none" title="Leave" subtitle={loading ? "Loading..." : `${inbox.leave.length} waiting for you`}
         actions={<CalendarDays className={styles.cardIcon} aria-hidden="true" />}>
         <DataTable columns={LEAVE_COLUMNS} rows={inbox.leave} loading={loading} skeletonRows={3}
