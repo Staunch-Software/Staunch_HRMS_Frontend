@@ -345,7 +345,7 @@ export default function RecruitmentPage({ portal = false, showOpenings = false, 
       {loading && <p role="status">Loading Recruitment…</p>}
       {error && <Alert tone="danger">{error}</Alert>}
       {data?.length === 0 && <Card><EmptyState icon={Briefcase} title="No Recruitment company access"
-        text="Ask your HRMS administrator to enable Recruitment for your account." /></Card>}
+        text="HR can set up Recruitment in Settings > Recruitment > Team &amp; Approvals." /></Card>}
       {company && (
         <>
           {data.length > 1 && (

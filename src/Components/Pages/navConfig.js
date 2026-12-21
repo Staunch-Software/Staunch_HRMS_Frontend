@@ -81,6 +81,10 @@ export const SETTINGS_GROUPS = [
     ],
   },
   {
+    label: "Recruitment",
+    items: [{ path: "/app/settings/recruitment/team", label: "Team & Approvals" }],
+  },
+  {
     label: "Notifications",
     items: [{ path: "/app/settings/notifications/email", label: "Email" }],
   },

@@ -21,6 +21,7 @@ import EmailSettingsContent from "./EmailSettingsContent";
 import ExemptEmployeesContent from "./ExemptEmployeesContent";
 import GoLiveDataContent from "./GoLiveDataContent";
 import IntegrationsContent from "./IntegrationsContent";
+import RecruitmentSetupContent from "./RecruitmentSetupContent";
 
 const SettingsPage = () => {
   return (
@@ -53,6 +54,8 @@ const SettingsPage = () => {
           <Route path="users/exemptions" element={<ExemptEmployeesContent />} />
           <Route path="notifications" element={<Navigate to="email" replace />} />
           <Route path="notifications/email" element={<EmailSettingsContent />} />
+          <Route path="recruitment" element={<Navigate to="team" replace />} />
+          <Route path="recruitment/team" element={<RecruitmentSetupContent />} />
           <Route path="integrations" element={<IntegrationsContent />} />
           <Route path="*" element={<Navigate to="/app/settings/attendance" replace />} />
         </Routes>
