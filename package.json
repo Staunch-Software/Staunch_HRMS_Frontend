@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@azure/msal-browser": "^5.32.0",
+    "@azure/msal-react": "^5.9.1",
     "@capacitor/android": "6.2.1",
     "@capacitor/app": "6.0.3",
     "@capacitor/core": "6.2.1",
