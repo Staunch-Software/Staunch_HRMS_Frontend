@@ -21,7 +21,10 @@ const useEmployeeEditLoader = ({ isEditMode, editingEmployeeId, getEmployeeById,
       payGroupApiService.getEmployeePayProfile(existing.id),
     ])
       .then(([bankAccount, payProfile]) => {
-        const payFields = { ...payProfileToForm(payProfile), payEffectiveFrom: todayIso() };
+        const payFields = {
+  ...payProfileToForm(payProfile),
+  payEffectiveFrom: payProfile?.effectiveFrom || todayIso(),
+};
         setOriginalPayProfileKey(payProfileKey(payProfile ? payFields : blankFormData));
         setFormData({
           ...blankFormData,

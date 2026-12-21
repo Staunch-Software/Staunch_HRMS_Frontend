@@ -41,6 +41,17 @@ import TeamCalendarPage from "./Components/Portal/TeamCalendarPage";
 import MarkAttendancePage from "./Components/Portal/MarkAttendancePage";
 import { isNativeApp } from "./services/mobileAttendance/native";
 import MyPayslipsPage from "./Components/Portal/MyPayslipsPage";
+import ResignationDashboardPage from "./Components/Portal/ResignationDashboardPage";
+import RaiseResignationPage from "./Components/Portal/RaiseResignationPage";
+import ResignationDetailPage from "./Components/Portal/ResignationDetailPage";
+import TeamResignationsPage from "./Components/Portal/TeamResignationsPage";
+import TeamResignationDetailPage from "./Components/Portal/TeamResignationDetailPage";
+import ResignationAdminPage from "./Components/Pages/Resignation/ResignationAdminPage";
+import ResignationRequestPage from "./Components/Pages/Resignation/ResignationRequestPage";
+import BankChangePage from "./Components/Portal/BankChangePage";
+import MyBankChangeRequestsPage from "./Components/Portal/MyBankChangeRequestsPage";
+import BankChangeAdminPage from "./Components/Pages/BankChange/BankChangeAdminPage";
+import BankChangeRequestPage from "./Components/Pages/BankChange/BankChangeRequestPage";
 
 import { EmployeeProvider } from "./Contexts/EmployeeContext";
 import { ReferenceDataProvider } from "./Contexts/ReferenceDataContext";
@@ -108,6 +119,13 @@ function App() {
         <Route path="team-approvals" element={<TeamApprovalsPage />} />
         <Route path="team-calendar" element={<TeamCalendarPage />} />
         <Route path="payslips" element={<MyPayslipsPage />} />
+        <Route path="bank-change" element={<BankChangePage />} />
+        <Route path="bank-change-requests" element={<MyBankChangeRequestsPage />} />
+        <Route path="resignation" element={<ResignationDashboardPage />} />
+        <Route path="resignation/new" element={<RaiseResignationPage />} />
+        <Route path="resignation/:id" element={<ResignationDetailPage />} />
+        <Route path="team-resignations" element={<TeamResignationsPage />} />
+        <Route path="team-resignations/:id" element={<TeamResignationDetailPage />} />
         <Route path="change-password" element={<ChangePasswordPage />} />
         <Route path="*" element={<Navigate to="/portal/profile" replace />} />
       </Route>
@@ -137,6 +155,12 @@ function App() {
         <Route path="leave/*" element={<LeavePage />} />
         <Route path="attendance/*" element={<AttendancePage />} />
         <Route path="shifts" element={<ShiftManagementPage />} />
+
+        <Route path="resignation/request/:id" element={<ResignationRequestPage />} />
+        <Route path="resignation/*" element={<ResignationAdminPage />} />
+
+        <Route path="bank-change/request/:id" element={<BankChangeRequestPage />} />
+        <Route path="bank-change/*" element={<BankChangeAdminPage />} />
 
         <Route path="payroll/run-payroll" element={<RunPayrollPage />} />
         <Route path="payroll/run-payroll/:runId" element={<PayrollRunDetailPage />} />

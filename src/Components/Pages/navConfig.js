@@ -1,9 +1,9 @@
 // Navigation shared by the HR sidebar, the Organisation and Settings
 // sub-navigation, the top-bar page title and the top-bar page search.
 import {
-  Banknote, Briefcase, Building2, CalendarClock, CalendarDays, CalendarRange, CircleHelp, ClipboardCheck, ClipboardList,
-  Clock, FileSpreadsheet, FileText, Fingerprint, HandCoins, House, Layers, LayoutDashboard, ListChecks, MapPin, Scale, SlidersHorizontal,
-  Timer, UserCog, Users, Wallet,
+  BadgeCheck, Banknote, Briefcase, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CircleHelp, CircleX, ClipboardCheck,
+  ClipboardList, Clock, DoorOpen, FileBadge, FileSpreadsheet, FileText, Fingerprint, HandCoins, Handshake, Hourglass, House, Laptop, Landmark, Layers,
+  LayoutDashboard, ListChecks, MapPin, Scale, SlidersHorizontal, Stamp, Timer, UserCheck, UserCog, UserMinus, Users, Wallet,
 } from "lucide-react";
 
 export const isPathActive = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
@@ -31,6 +31,34 @@ export const PAYROLL_ITEMS = [
   { path: "/app/payroll/summary", label: "Payroll Summary", icon: FileSpreadsheet },
   { path: "/app/payroll/advance-salary", label: "Advance Salary", icon: HandCoins },
   { path: "/app/payroll/final-settlements", label: "Final Settlements", icon: Banknote },
+];
+
+export const RESIGNATION_ITEMS = [
+  { path: "/app/resignation/all", label: "All Resignation Requests", icon: DoorOpen, match: ["/app/resignation/request"] },
+  { path: "/app/resignation/pending-manager", label: "Pending Manager Approval", icon: UserCheck },
+  { path: "/app/resignation/pending-hr", label: "Pending HR Approval", icon: Hourglass },
+  { path: "/app/resignation/approved", label: "Approved Resignations", icon: BadgeCheck },
+  { path: "/app/resignation/rejected", label: "Rejected Resignations", icon: CircleX },
+  { path: "/app/resignation/notice-period", label: "Notice Period Management", icon: CalendarClock },
+  { path: "/app/resignation/lwd-verification", label: "Last Working Day Verification", icon: CalendarCheck },
+  { path: "/app/resignation/handover", label: "Handover Tracking", icon: Handshake },
+  { path: "/app/resignation/asset-clearance", label: "Asset Clearance", icon: Laptop },
+  { path: "/app/resignation/final-settlement", label: "Final Settlement Integration", icon: Banknote },
+  { path: "/app/resignation/relieving-letters", label: "Relieving Letter Generation", icon: FileText },
+  { path: "/app/resignation/experience-letters", label: "Experience Letter Generation", icon: FileBadge },
+  { path: "/app/resignation/document-approvals", label: "Document Approval & Publishing", icon: Stamp },
+  { path: "/app/resignation/completed", label: "Completed Exits", icon: UserMinus },
+];
+
+export const BANK_CHANGE_ITEMS = [
+  { path: "/app/bank-change", label: "Bank Change Requests", icon: Landmark },
+];
+
+// Tabs of the Bank Change Requests page (one sidebar item); listed for search.
+export const BANK_CHANGE_TABS = [
+  { path: "/app/bank-change/pending", label: "Pending Bank Change Requests", icon: Hourglass },
+  { path: "/app/bank-change/approved", label: "Approved Bank Change Requests", icon: BadgeCheck },
+  { path: "/app/bank-change/rejected", label: "Rejected Bank Change Requests", icon: CircleX },
 ];
 
 export const REPORT_ITEMS = [
@@ -100,6 +128,8 @@ export const NAV_SECTIONS = [
   },
   { id: "leave-attendance", title: "Leave & Attendance", items: LEAVE_ATTENDANCE_ITEMS },
   { id: "payroll", title: "Payroll", items: PAYROLL_ITEMS },
+  { id: "resignation", title: "Resignation Management", items: RESIGNATION_ITEMS },
+  { id: "bank-change", title: "Bank Details", items: BANK_CHANGE_ITEMS },
   { id: "reports", title: "Reports", items: REPORT_ITEMS },
   { id: "organisation", title: "Organisation", items: ORGANISATION_ITEMS },
   {
@@ -131,6 +161,9 @@ export const SEARCHABLE_PAGES = [
   ...LEAVE_ATTENDANCE_ITEMS.map((item) => ({ ...item, group: "Leave & Attendance" })),
   ...LEAVE_TABS.map((item) => ({ ...item, group: "Leave & Attendance" })),
   ...PAYROLL_ITEMS.map((item) => ({ ...item, group: "Payroll" })),
+  ...RESIGNATION_ITEMS.map((item) => ({ ...item, group: "Resignation Management" })),
+  ...BANK_CHANGE_ITEMS.map((item) => ({ ...item, group: "Bank Details" })),
+  ...BANK_CHANGE_TABS.map((item) => ({ ...item, group: "Bank Details" })),
   ...REPORT_ITEMS.map((item) => ({ ...item, group: "Reports" })),
   ...ORGANISATION_ITEMS.map((item) => ({ ...item, group: "Organisation" })),
   ...SETTINGS_GROUPS.flatMap((g) => g.items.map((item) => ({ ...item, group: `Settings / ${g.label}` }))),
@@ -156,6 +189,9 @@ const EXTRA_TITLES = [
   { path: "/app/attendance", label: "Attendance", group: "Leave & Attendance" },
   { path: "/app/help", label: "Help Center", group: "" },
   { path: "/app/payroll/final-settlements/new", label: "New Final Settlement", group: "Payroll" },
+  { path: "/app/resignation/request", label: "Resignation Request", group: "Resignation Management" },
+  { path: "/app/bank-change/all", label: "All Bank Change Requests", group: "Bank Details" },
+  { path: "/app/bank-change/request", label: "Bank Change Request", group: "Bank Details" },
 ];
 
 // { title, section } for the top bar, from the longest matching page path.

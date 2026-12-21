@@ -295,3 +295,55 @@
   color: var(--primary);
   cursor: pointer;
 }
+
+
+/* Microsoft sign-in */
+.microsoftDivider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0 16px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.microsoftDivider::before,
+.microsoftDivider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.microsoftButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: #242424;
+  font-family: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.microsoftButton:hover:not(:disabled) {
+  background: #f5f5f5;
+  border-color: #8a8a8a;
+}
+
+.microsoftButton:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.microsoftButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

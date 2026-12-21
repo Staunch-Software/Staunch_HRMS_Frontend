@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, Clock, FileText, Fingerprint, House, KeyRound, ListChecks, MapPinCheck, Menu, Scale,
-  UserCheck, UserRound,
+  ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, Clock, DoorOpen, FileText, Fingerprint, House, KeyRound, Landmark, ListChecks, MapPinCheck, Menu, Scale,
+  UserCheck, UserMinus, UserRound,
 } from "lucide-react";
 import layout from "../Pages/MainLayout.module.css";
 import top from "../Pages/TopSection.module.css";
@@ -26,6 +26,9 @@ const PORTAL_SECTIONS = [
       { path: "/portal/profile", label: "My Profile", icon: UserRound },
       { path: "/portal/attendance", label: "My Attendance", icon: CalendarCheck },
       { path: "/portal/payslips", label: "My Payslips", icon: FileText },
+      { path: "/portal/bank-change", label: "Bank Account Change", icon: Landmark },
+      { path: "/portal/bank-change-requests", label: "My Bank Change Requests", icon: ListChecks },
+      { path: "/portal/resignation", label: "Resignation", icon: DoorOpen },
     ],
   },
   {
@@ -41,6 +44,11 @@ const PORTAL_SECTIONS = [
       { path: "/portal/team-approvals", label: "Team Approvals", icon: UserCheck, managersOnly: true },
       { path: "/portal/team-calendar", label: "Team Calendar", icon: CalendarRange, managersOnly: true },
     ],
+  },
+  {
+    id: "team",
+    title: "My Team",
+    items: [{ path: "/portal/team-resignations", label: "Resignation Approvals", icon: UserMinus, directReportsOnly: true }],
   },
   {
     id: "account",
@@ -67,10 +75,13 @@ const PortalLayout = () => {
       PORTAL_SECTIONS.map((section) => ({
         ...section,
         items: section.items.filter(
-          (item) => (!item.managersOnly || user?.has_reports) && (!item.appOnly || isNativeApp())
+          (item) =>
+            (!item.managersOnly || user?.has_reports) &&
+            (!item.directReportsOnly || user?.has_direct_reports) &&
+            (!item.appOnly || isNativeApp())
         ),
-      })),
-    [user?.has_reports]
+      })).filter((section) => section.items.length > 0),
+    [user?.has_reports, user?.has_direct_reports]
   );
   // Phones: a bottom tab bar for the most used pages; "Menu" opens the drawer.
   const tabs = [

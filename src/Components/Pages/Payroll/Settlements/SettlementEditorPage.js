@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Ban, Calculator, CheckCircle2, ChevronDown, Download, FileSpreadsheet, FileText, MoreHorizontal, Save, Send, Wallet } from "lucide-react";
 import {
   Alert,
@@ -32,6 +32,7 @@ const byAt = (by, at) => [by, formatDateTime(at)].filter(Boolean).join(" · ");
 
 const SettlementEditorPage = () => {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const isNew = !id;
   const navigate = useNavigate();
   const toast = useToast();
@@ -130,6 +131,17 @@ const SettlementEditorPage = () => {
       toast.error(err.message || "Please try again.", "Could not load the employee's details");
     }
   };
+
+  // /new?employee_id=... (from Resignation Management) behaves like choosing the employee in the dropdown.
+  const presetEmployeeId = Number(searchParams.get("employee_id")) || null;
+  const pickRef = useRef(pickEmployee);
+  pickRef.current = pickEmployee;
+  const presetApplied = useRef(null);
+  useEffect(() => {
+    if (!isNew || !presetEmployeeId || presetApplied.current === presetEmployeeId) return;
+    presetApplied.current = presetEmployeeId;
+    pickRef.current(presetEmployeeId);
+  }, [isNew, presetEmployeeId]);
 
   const status = settlement?.status ?? null;
   const editable = EDITABLE.includes(status);
