@@ -17,7 +17,7 @@ import styles from "./SalaryDetails.module.css";
 
 export { PAY_PROFILE_FIELDS, payProfileToForm, formToPayProfile, skillKey } from "./payProfileForm";
 
-const SalaryDetailsForm = ({ data, updateData, onNext, onBack, onCancel }) => {
+const SalaryDetailsForm = ({ data, updateData, onNext, onBack, onCancel, originalPayEffectiveFrom }) => {
   const { id: editingEmployeeId } = useParams();
   const [errors, setErrors] = useState({});
   const [groups, setGroups] = useState([]);
@@ -68,7 +68,10 @@ const SalaryDetailsForm = ({ data, updateData, onNext, onBack, onCancel }) => {
           />
         </FormField>
         {group ? (
-          <FormField label="Effective from" required error={errors.payEffectiveFrom} help="The pay profile applies from this date.">
+          <FormField label="Effective from" required error={errors.payEffectiveFrom}
+            help={originalPayEffectiveFrom
+              ? `The saved profile starts on ${originalPayEffectiveFrom}. Choose a different date when changing its values.`
+              : "The pay profile applies from this date."}>
             <DateInput value={data.payEffectiveFrom ?? ""} onChange={(e) => change("payEffectiveFrom", e.target.value)} />
           </FormField>
         ) : (

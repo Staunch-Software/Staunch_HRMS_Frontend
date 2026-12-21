@@ -16,7 +16,7 @@ import PaymentMethodForm from "./PaymentMethod";
 import SalaryStructureAssignment from "./SalaryStructureAssignment";
 import useEmployeeEditLoader from "./useEmployeeEditLoader";
 import EmployeeActivityDrawer from "./EmployeeActivityDrawer";
-import { blankFormData, payProfileKey, resolveOrgRefs, savePayProfile, todayIso } from "./employeeFormData";
+import { blankFormData, payProfileChangeError, payProfileKey, resolveOrgRefs, savePayProfile, todayIso } from "./employeeFormData";
 
 const steps = ["Basic Details", "Salary Details", "Personal Details", "Statutory & Other", "Payment Information"];
 const SENSITIVE_API_KEYS = { aadhaarNumber: "aadhaar_number", panNumber: "pan_number", accountNumber: "account_number" };
@@ -35,11 +35,13 @@ const AddEmployeeFlow = () => {
   const [formData, setFormData] = useState(blankFormData);
   // payProfileKey of the profile loaded in edit mode ('' -> none on file).
   const [originalPayProfileKey, setOriginalPayProfileKey] = useState(payProfileKey(blankFormData));
+  const [originalPayProfile, setOriginalPayProfile] = useState(null);
   // Masked Aadhaar/PAN/account values as loaded in edit mode; see RevealButton.
   const [maskedValues, setMaskedValues] = useState({});
   const [activityOpen, setActivityOpen] = useState(false);
   const { loadingExisting, loadError } = useEmployeeEditLoader({
-    isEditMode, editingEmployeeId, getEmployeeById, setFormData, setOriginalPayProfileKey, setMaskedValues,
+    isEditMode, editingEmployeeId, getEmployeeById, setFormData, setOriginalPayProfileKey,
+    setOriginalPayProfile, setMaskedValues,
   });
 
   const updateFormData = (field, value) => setFormData((prev) => ({ ...prev, [field]: value }));
@@ -65,6 +67,11 @@ const AddEmployeeFlow = () => {
   const handleCancel = () => navigate("/app/employee");
 
   const handleSubmitFlow = async () => {
+    const profileChangeError = payProfileChangeError(formData, originalPayProfileKey, originalPayProfile?.effectiveFrom);
+    if (profileChangeError) {
+      toast.error(profileChangeError, "Cannot save pay profile");
+      return;
+    }
     const { error, departmentObject, designationObject } = resolveOrgRefs(formData, departments, designations);
     if (error) {
       toast.error(error, "Cannot save the employee");
@@ -83,7 +90,8 @@ const AddEmployeeFlow = () => {
       if (isEditMode) {
         const updated = await updateEmployee(editingEmployeeId, submissionData);
         if (!updated) return; // updateEmployee already alerted on failure
-        const profileError = await savePayProfile(updated.id || editingEmployeeId, formData, originalPayProfileKey);
+        const profileError = await savePayProfile(updated.id || editingEmployeeId, formData, originalPayProfileKey,
+          originalPayProfile);
         if (profileError) toast.warning(`Employee updated, but saving the pay profile failed: ${profileError}`);
         else toast.success("Employee updated successfully.");
         navigate("/app/employee");
@@ -113,7 +121,7 @@ const AddEmployeeFlow = () => {
             referenceDataError={refError} />
         );
       case 1:
-        return <SalaryDetailsForm {...stepProps} onCancel={handleCancel} />;
+        return <SalaryDetailsForm {...stepProps} onCancel={handleCancel} originalPayEffectiveFrom={originalPayProfile?.effectiveFrom} />;
       case 2:
         return <PersonalDetailsForm {...stepProps} onCancel={handleCancel} masked={masked} />;
       case 3:
