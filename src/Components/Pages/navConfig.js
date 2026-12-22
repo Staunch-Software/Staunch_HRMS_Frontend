@@ -111,6 +111,8 @@ export const SETTINGS_GROUPS = [
       { path: "/app/settings/users/employee-logins", label: "Employee Logins" },
       { path: "/app/settings/users/activity", label: "Activity History" },
       { path: "/app/settings/users/exemptions", label: "Exempt Employees" },
+      { path: "/app/settings/users/sign-in", label: "Sign-in Methods" },
+      { path: "/app/settings/users/access-requests", label: "Access Requests" },
     ],
   },
   {
