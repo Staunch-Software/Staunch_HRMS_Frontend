@@ -5,7 +5,10 @@ import { useEffect, useState } from "react";
 import { apiGet } from "./apiClient";
 
 const MODULE_PATHS = {
-  payroll: ["/app/payroll", "/app/settings/payroll", "/portal/payslips"],
+  payroll: [
+    "/app/payroll", "/app/settings/payroll", "/app/appointment-letters", "/portal/payslips",
+    "/portal/appointment-letters",
+  ],
   leave: [
     "/app/leave", "/app/settings/leave", "/portal/apply-leave", "/portal/apply-permission", "/portal/apply-wfh",
     "/portal/leave-balance", "/portal/team-calendar",
@@ -57,6 +60,9 @@ export const isPathHidden = (path, site) => {
     ([module, prefixes]) => !site.modules.includes(module) && prefixes.some((prefix) => under(path, prefix))
   );
 };
+
+export const isModuleOff = (module, site) =>
+  Boolean(site && Array.isArray(site.modules) && !site.modules.includes(module));
 
 export const filterItems = (items, site) => (items || []).filter((item) => !isPathHidden(item.path, site));
 

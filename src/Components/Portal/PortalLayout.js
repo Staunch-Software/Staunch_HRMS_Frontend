@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import layout from "../Pages/MainLayout.module.css";
 import top from "../Pages/TopSection.module.css";
-import { filterItems, useSite } from "../../services/siteService";
+import { filterItems, isModuleOff, useSite } from "../../services/siteService";
 import styles from "./PortalLayout.module.css";
 import Sidebar from "../Pages/Sidebar";
 import { DateChip, TopTitle } from "../Pages/TopSection";
@@ -18,6 +18,7 @@ import NotificationBell from "../Shared/NotificationBell";
 import ProfileMenu from "../Shared/ProfileMenu";
 import { isNativeApp } from "../../services/mobileAttendance/native";
 import { useRecruitmentRoles } from "../../services/recruitmentAccess";
+import { appointmentLetterApi } from "../../services/appointmentLetterApi";
 
 const PORTAL_SECTIONS = [
   {
@@ -28,6 +29,7 @@ const PORTAL_SECTIONS = [
       { path: "/portal/profile", label: "My Profile", icon: UserRound },
       { path: "/portal/attendance", label: "My Attendance", icon: CalendarCheck },
       { path: "/portal/payslips", label: "My Payslips", icon: FileText },
+      { path: "/portal/appointment-letters", label: "My Appointment Letter", icon: FileText },
     ],
   },
   {
@@ -62,6 +64,9 @@ const PortalLayout = () => {
   const { pathname } = useLocation();
   const shell = useShellState();
   const [user, setUser] = useState(getStoredUser);
+  const [appointmentPending, setAppointmentPending] = useState(false);
+  const site = useSite();
+  const payrollOff = isModuleOff("payroll", site);
 
   // Refresh once per visit so has_reports (Team Approvals) stays current.
   useEffect(() => {
@@ -69,6 +74,13 @@ const PortalLayout = () => {
       .then(setUser)
       .catch(() => {});
   }, []);
+  // An approver who manages nobody still needs Team Approvals while a letter waits for them.
+  useEffect(() => {
+    if (payrollOff) return;
+    appointmentLetterApi.pending()
+      .then((rows) => setAppointmentPending(rows.length > 0))
+      .catch(() => setAppointmentPending(false));
+  }, [payrollOff]);
 
   const recruitmentMember = useRecruitmentRoles().length > 0;
   const sections = useMemo(
@@ -76,13 +88,13 @@ const PortalLayout = () => {
       PORTAL_SECTIONS.filter((section) => section.id !== "recruitment" || recruitmentMember).map((section) => ({
         ...section,
         items: section.items.filter(
-          (item) => (!item.managersOnly || user?.has_reports) && (!item.appOnly || isNativeApp())
+          (item) => (!item.managersOnly || user?.has_reports ||
+            (item.path === "/portal/team-approvals" && appointmentPending)) && (!item.appOnly || isNativeApp())
         ),
       })),
-    [user?.has_reports, recruitmentMember]
+    [user?.has_reports, recruitmentMember, appointmentPending]
   );
   // Phones: a bottom tab bar for the most used pages; "Menu" opens the drawer.
-  const site = useSite();
   const tabs = filterItems([
     isNativeApp()
       ? { path: "/portal/mark-attendance", label: "Punch", icon: MapPinCheck }

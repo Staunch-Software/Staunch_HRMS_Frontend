@@ -1,5 +1,5 @@
 // Form-state helpers for the Add/Edit Employee wizard (moved out of AddEmployeeFlow.js unchanged).
-import { PAY_PROFILE_FIELDS, formToPayProfile } from "./SalaryDetails";
+import { PAY_PROFILE_FIELDS, formToPayProfile, payProfileToForm } from "./payProfileForm";
 import { payGroupApiService } from "../../../services/payGroupApiService";
 
 // Employee master fields persisted by the backend (camelCase, same keys as
@@ -51,13 +51,29 @@ export const todayIso = () => new Date().toISOString().slice(0, 10);
 
 // Pay-profile form values compared to decide whether a new profile is needed.
 export const payProfileKey = (data) =>
+  JSON.stringify(PAY_PROFILE_FIELDS.map((k) => data[k] ?? ""));
+
+const payProfileValuesKey = (data) =>
   JSON.stringify(PAY_PROFILE_FIELDS.filter((k) => k !== "payEffectiveFrom").map((k) => data[k] ?? ""));
+
+export const payProfileChangeError = (data, originalKey, originalEffectiveFrom) =>
+  originalEffectiveFrom && data.payGroupId && data.payEffectiveFrom === originalEffectiveFrom &&
+  payProfileKey(data) !== originalKey
+    ? "Choose a different effective date for the pay profile change to preserve the existing profile history."
+    : "";
 
 // Saves the pay profile when a group is chosen and something changed;
 // returns an error message (the employee itself is already saved) or ''.
-export const savePayProfile = async (employeeId, formData, originalKey) => {
+export const savePayProfile = async (employeeId, formData, originalKey, originalProfile = null) => {
   if (!formData.payGroupId || payProfileKey(formData) === originalKey) return "";
   try {
+    if (originalProfile && payProfileValuesKey(formData) === payProfileValuesKey(payProfileToForm(originalProfile))) {
+      await payGroupApiService.setEmployeePayProfile(employeeId, {
+        ...originalProfile,
+        effectiveFrom: formData.payEffectiveFrom,
+      });
+      return "";
+    }
     const group = await payGroupApiService.getPayGroup(formData.payGroupId);
     await payGroupApiService.setEmployeePayProfile(employeeId, formToPayProfile(formData, group));
     return "";

@@ -116,6 +116,7 @@ export const NAV_SECTIONS = [
     items: [
       { path: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard, match: ["/app"], exact: ["/app"] },
       { path: "/app/employee", label: "Employees", icon: Users },
+      { path: "/app/appointment-letters", label: "Appointment Letters", icon: FileText },
       { path: "/app/data-check", label: "Data Check", icon: ClipboardCheck },
     ],
   },
@@ -149,6 +150,7 @@ export const SEARCHABLE_PAGES = [
   { path: "/app/dashboard", label: "Dashboard", group: "" },
   { path: "/app/employee", label: "Employees", group: "" },
   { path: "/app/employee/add", label: "Add Employee", group: "Employees" },
+  { path: "/app/appointment-letters", label: "Appointment Letters", group: "Employees" },
   { path: "/app/data-check", label: "Data Check", group: "Employees" },
   ...LEAVE_ATTENDANCE_ITEMS.map((item) => ({ ...item, group: "Leave & Attendance" })),
   ...LEAVE_TABS.map((item) => ({ ...item, group: "Leave & Attendance" })),

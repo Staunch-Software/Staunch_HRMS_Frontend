@@ -39,6 +39,7 @@ export const payProfileToForm = (profile) => ({
   payPfCap: str(profile?.pfCap),
   payFixedMonthlyAmount: str(profile?.fixedMonthlyAmount),
   payExtra: profile ? Object.fromEntries(Object.entries(profile.extra || {}).map(([k, v]) => [k, str(v)])) : "",
+  payEffectiveFrom: str(profile?.effectiveFrom),
 });
 
 // Wizard form -> payload for payGroupApiService.setEmployeePayProfile. With a
