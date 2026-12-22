@@ -5,8 +5,8 @@ import styles from "./FileDropZone.module.css";
 
 const fileSize = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
-// Drag-and-drop or click-to-choose for a single .xlsx file. compact: one-line layout.
-const FileDropZone = ({ file, onFile, accept = ".xlsx", prompt, compact = false, disabled = false, id }) => {
+// Drag-and-drop or click-to-choose for a single file (.xlsx by default). compact: one-line layout.
+const FileDropZone = ({ file, onFile, accept = ".xlsx", prompt, hint = "Excel workbook, .xlsx only", compact = false, disabled = false, id }) => {
   const inputRef = useRef(null);
   const [dragOver, setDragOver] = useState(false);
 
@@ -36,7 +36,7 @@ const FileDropZone = ({ file, onFile, accept = ".xlsx", prompt, compact = false,
         <Icon className={styles.icon} aria-hidden="true" />
         <span className={styles.text}>
           <span className={styles.title}>{file ? file.name : prompt || "Drag & drop the .xlsx here, or click to choose a file"}</span>
-          <span className={styles.meta}>{file ? `${fileSize(file.size)} · click to choose another file` : "Excel workbook, .xlsx only"}</span>
+          <span className={styles.meta}>{file ? `${fileSize(file.size)} · click to choose another file` : hint}</span>
         </span>
       </button>
       <input

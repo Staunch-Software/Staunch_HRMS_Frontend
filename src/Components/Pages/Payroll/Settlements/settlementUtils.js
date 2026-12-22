@@ -51,13 +51,18 @@ export const formFromSettlement = (s) => ({
   remarks: s.remarks || "",
 });
 
-export const formFromDefaults = (d) => ({
-  ...blankForm(),
-  employeeId: d.employee_id,
-  resignationDate: d.notice_start_date || "",
-  lastWorkingDay: d.date_of_leaving || "",
-  noticePeriodDays: str(d.default_notice_days),
-});
+// An approved resignation (when present) wins over the employee-record defaults.
+export const formFromDefaults = (d) => {
+  const r = d.resignation;
+  const noticeDays = r && r.notice_period_days !== null && r.notice_period_days !== undefined ? r.notice_period_days : d.default_notice_days;
+  return {
+    ...blankForm(),
+    employeeId: d.employee_id,
+    resignationDate: (r && r.resignation_date) || d.notice_start_date || "",
+    lastWorkingDay: (r && r.last_working_day) || d.date_of_leaving || "",
+    noticePeriodDays: str(noticeDays),
+  };
+};
 
 const num = (v) => (v === "" || v === null || v === undefined ? null : Number(v));
 

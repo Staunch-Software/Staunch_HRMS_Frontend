@@ -6,8 +6,9 @@ import { apiGet } from "./apiClient";
 
 const MODULE_PATHS = {
   payroll: [
-    "/app/payroll", "/app/settings/payroll", "/app/appointment-letters", "/portal/payslips",
-    "/portal/appointment-letters",
+    "/app/payroll", "/app/settings/payroll", "/app/appointment-letters", "/app/bank-change",
+    "/app/resignation/final-settlement", "/portal/payslips", "/portal/appointment-letters", "/portal/bank-change",
+    "/portal/bank-change-requests",
   ],
   leave: [
     "/app/leave", "/app/settings/leave", "/portal/apply-leave", "/portal/apply-permission", "/portal/apply-wfh",
