@@ -14,6 +14,7 @@ import HrNoticeTab from "./HrNoticeTab";
 import HrSettlementTab from "./HrSettlementTab";
 import HrDocumentsTab from "./HrDocumentsTab";
 import { exitProgress, resignationApiService } from "../../../services/resignationApiService";
+import { isModuleOff, useSite } from "../../../services/siteService";
 
 const TAB_KEYS = ["overview", "checklist", "notice", "settlement", "documents", "history"];
 
@@ -22,7 +23,10 @@ const ResignationRequestPage = () => {
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const [completing, setCompleting] = useState(false);
-  const tab = TAB_KEYS.includes(params.get("tab")) ? params.get("tab") : "overview";
+  // Final Settlement is part of Payroll.
+  const payrollOff = isModuleOff("payroll", useSite());
+  const tabKeys = payrollOff ? TAB_KEYS.filter((key) => key !== "settlement") : TAB_KEYS;
+  const tab = tabKeys.includes(params.get("tab")) ? params.get("tab") : "overview";
 
   const load = useCallback(() => resignationApiService.hr.get(id), [id]);
   const { data: r, loading, error, reload, setData } = useLoader(load, "Could not load this resignation.");
@@ -41,7 +45,7 @@ const ResignationRequestPage = () => {
     { value: "overview", label: "Overview & approval" },
     { value: "checklist", label: "Exit checklist", count: checklist.total ? `${checklist.done}/${checklist.total}` : undefined },
     { value: "notice", label: "Notice & last day" },
-    { value: "settlement", label: "Final settlement" },
+    ...(payrollOff ? [] : [{ value: "settlement", label: "Final settlement" }]),
     { value: "documents", label: "Documents", count: r?.documents?.filter((d) => d.status !== "SUPERSEDED").length || undefined },
     { value: "history", label: "History" },
   ];

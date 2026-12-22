@@ -33,12 +33,19 @@ export const PAYROLL_ITEMS = [
   { path: "/app/payroll/final-settlements", label: "Final Settlements", icon: Banknote },
 ];
 
-export const RESIGNATION_ITEMS = [
-  { path: "/app/resignation/all", label: "All Resignation Requests", icon: DoorOpen, match: ["/app/resignation/request"] },
+// The request lists are tabs of one page, so one sidebar item covers them.
+export const RESIGNATION_TABS = [
   { path: "/app/resignation/pending-manager", label: "Pending Manager Approval", icon: UserCheck },
   { path: "/app/resignation/pending-hr", label: "Pending HR Approval", icon: Hourglass },
   { path: "/app/resignation/approved", label: "Approved Resignations", icon: BadgeCheck },
   { path: "/app/resignation/rejected", label: "Rejected Resignations", icon: CircleX },
+  { path: "/app/resignation/completed", label: "Completed Exits", icon: UserMinus },
+  { path: "/app/resignation/document-approvals", label: "Document Approval & Publishing", icon: Stamp },
+];
+
+export const RESIGNATION_ITEMS = [
+  { path: "/app/resignation/all", label: "Resignation Requests", icon: DoorOpen,
+    match: ["/app/resignation/request", ...RESIGNATION_TABS.map((tab) => tab.path)] },
   { path: "/app/resignation/notice-period", label: "Notice Period Management", icon: CalendarClock },
   { path: "/app/resignation/lwd-verification", label: "Last Working Day Verification", icon: CalendarCheck },
   { path: "/app/resignation/handover", label: "Handover Tracking", icon: Handshake },
@@ -46,8 +53,6 @@ export const RESIGNATION_ITEMS = [
   { path: "/app/resignation/final-settlement", label: "Final Settlement Integration", icon: Banknote },
   { path: "/app/resignation/relieving-letters", label: "Relieving Letter Generation", icon: FileText },
   { path: "/app/resignation/experience-letters", label: "Experience Letter Generation", icon: FileBadge },
-  { path: "/app/resignation/document-approvals", label: "Document Approval & Publishing", icon: Stamp },
-  { path: "/app/resignation/completed", label: "Completed Exits", icon: UserMinus },
 ];
 
 export const BANK_CHANGE_ITEMS = [
@@ -187,6 +192,7 @@ export const SEARCHABLE_PAGES = [
   ...PAYROLL_ITEMS.map((item) => ({ ...item, group: "Payroll" })),
   ...RECRUITMENT_ITEMS.map((item) => ({ ...item, group: "Recruitment" })),
   ...RESIGNATION_ITEMS.map((item) => ({ ...item, group: "Resignation Management" })),
+  ...RESIGNATION_TABS.map((item) => ({ ...item, group: "Resignation Management" })),
   ...BANK_CHANGE_ITEMS.map((item) => ({ ...item, group: "Bank Details" })),
   ...BANK_CHANGE_TABS.map((item) => ({ ...item, group: "Bank Details" })),
   ...REPORT_ITEMS.map((item) => ({ ...item, group: "Reports" })),
