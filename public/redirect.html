@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signing in</title>
+</head>
+<body>
+  <p>Signing in with Microsoft...</p>
+  <!-- Copy of @azure/msal-browser lib/redirect-bridge/msal-redirect-bridge.min.js; keep the same version as package.json. -->
+  <script src="/msal-redirect-bridge.min.js"></script>
+  <script>
+    msalRedirectBridge.broadcastResponseToMainFrame().catch(function (error) {
+      console.error("Microsoft sign-in could not finish:", error);
+    });
+  </script>
+</body>
+</html>

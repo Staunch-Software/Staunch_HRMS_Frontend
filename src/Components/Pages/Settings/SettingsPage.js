@@ -22,6 +22,8 @@ import ExemptEmployeesContent from "./ExemptEmployeesContent";
 import GoLiveDataContent from "./GoLiveDataContent";
 import IntegrationsContent from "./IntegrationsContent";
 import RecruitmentSetupContent from "./RecruitmentSetupContent";
+import SignInSettingsContent from "./SignInSettingsContent";
+import AccessRequestsPage from "../AccessRequests/AccessRequestsPage";
 
 const SettingsPage = () => {
   return (
@@ -52,6 +54,8 @@ const SettingsPage = () => {
           <Route path="users/employee-logins" element={<EmployeeLoginsPage />} />
           <Route path="users/activity" element={<ActivityHistoryPage />} />
           <Route path="users/exemptions" element={<ExemptEmployeesContent />} />
+          <Route path="users/sign-in" element={<SignInSettingsContent />} />
+          <Route path="users/access-requests" element={<AccessRequestsPage />} />
           <Route path="notifications" element={<Navigate to="email" replace />} />
           <Route path="notifications/email" element={<EmailSettingsContent />} />
           <Route path="recruitment" element={<Navigate to="team" replace />} />
