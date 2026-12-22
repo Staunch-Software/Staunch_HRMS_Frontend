@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  ArrowLeftRight, Briefcase, CalendarCheck, CalendarPlus, CalendarRange, Clock, FileText, Fingerprint, House, KeyRound, ListChecks, MapPinCheck, Menu, Scale,
-  UserCheck, UserRound,
+  ArrowLeftRight, Briefcase, CalendarCheck, CalendarPlus, CalendarRange, Clock, DoorOpen, FileText, Fingerprint, House,
+  KeyRound, Landmark, ListChecks, MapPinCheck, Menu, Scale, UserCheck, UserMinus, UserRound,
 } from "lucide-react";
 import layout from "../Pages/MainLayout.module.css";
 import top from "../Pages/TopSection.module.css";
@@ -30,6 +30,9 @@ const PORTAL_SECTIONS = [
       { path: "/portal/attendance", label: "My Attendance", icon: CalendarCheck },
       { path: "/portal/payslips", label: "My Payslips", icon: FileText },
       { path: "/portal/appointment-letters", label: "My Appointment Letter", icon: FileText },
+      { path: "/portal/bank-change", label: "Bank Account Change", icon: Landmark },
+      { path: "/portal/bank-change-requests", label: "My Bank Change Requests", icon: ListChecks },
+      { path: "/portal/resignation", label: "Resignation", icon: DoorOpen },
     ],
   },
   {
@@ -51,6 +54,11 @@ const PORTAL_SECTIONS = [
     title: "Recruitment",
     items: [{ path: "/portal/hiring-requests", label: "Hiring Requests", icon: Briefcase },
       { path: "/portal/interviews", label: "My Interviews", icon: Briefcase }],
+  },
+  {
+    id: "team",
+    title: "My Team",
+    items: [{ path: "/portal/team-resignations", label: "Resignation Approvals", icon: UserMinus, directReportsOnly: true }],
   },
   {
     id: "account",
@@ -88,11 +96,14 @@ const PortalLayout = () => {
       PORTAL_SECTIONS.filter((section) => section.id !== "recruitment" || recruitmentMember).map((section) => ({
         ...section,
         items: section.items.filter(
-          (item) => (!item.managersOnly || user?.has_reports ||
-            (item.path === "/portal/team-approvals" && appointmentPending)) && (!item.appOnly || isNativeApp())
+          (item) =>
+            (!item.managersOnly || user?.has_reports ||
+              (item.path === "/portal/team-approvals" && appointmentPending)) &&
+            (!item.directReportsOnly || user?.has_direct_reports) &&
+            (!item.appOnly || isNativeApp())
         ),
-      })),
-    [user?.has_reports, recruitmentMember, appointmentPending]
+      })).filter((section) => section.items.length > 0),
+    [user?.has_reports, user?.has_direct_reports, recruitmentMember, appointmentPending]
   );
   // Phones: a bottom tab bar for the most used pages; "Menu" opens the drawer.
   const tabs = filterItems([

@@ -199,6 +199,23 @@ export const apiGetBlob = async (path, fallbackFilename = "download.xlsx") => {
   return { blob, filename };
 };
 
+// POST with a JSON body that returns a binary file (e.g. a PDF preview).
+export const apiPostJsonBlob = async (path, body, fallbackFilename = "download.pdf") => {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeader() },
+    body: JSON.stringify(body || {}),
+  });
+
+  if (!response.ok) {
+    if (response.status === 401) handleUnauthorized();
+    throw await buildErrorFromResponse(response);
+  }
+
+  const blob = await response.blob();
+  return { blob, filename: extractFilename(response, fallbackFilename) };
+};
+
 export const triggerBlobDownload = (blob, filename) => {
   const url = window.URL.createObjectURL(blob);
   const link = document.createElement("a");
