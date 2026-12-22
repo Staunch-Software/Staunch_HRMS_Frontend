@@ -30,7 +30,6 @@ const STATUS_TEXT = {
   DRAFT: "Draft", PENDING_MANAGER: "Pending manager approval", PENDING_HR: "Pending HR approval",
   APPROVED: "Approved — ready to publish", REJECTED: "Rejected", PUBLISHED: "Published",
 };
-const PROVISION_COMMAND = "python scripts/provision_appointment_letter_template.py --approver <HR username>";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const cents = (value) => {
@@ -191,6 +190,8 @@ const PayrollBanner = ({ state, payroll, saved, source, edited, onConfirmProfile
 const AppointmentLettersPage = () => {
   const [employees, setEmployees] = useState([]);
   const [templates, setTemplates] = useState([]);
+  const [templatesLoaded, setTemplatesLoaded] = useState(false);
+  const [standard, setStandard] = useState(null);
   const [rows, setRows] = useState([]);
   const [current, setCurrent] = useState(null);
   const [emailDelivery, setEmailDelivery] = useState(null);
@@ -226,8 +227,28 @@ const AppointmentLettersPage = () => {
     ]);
     setEmployees(employeeRows);
     setTemplates(templateRows);
+    setTemplatesLoaded(true);
     setRows(letterRows);
   }, []);
+  // No approved template yet: HR reads the built-in wording (sample values, this company's
+  // name and logo) and approves it here.
+  const needsStandard = templatesLoaded && templates.length === 0;
+  useEffect(() => {
+    if (!needsStandard) return undefined;
+    let url = null;
+    let cancelled = false;
+    appointmentLetterApi.standardTemplate()
+      .then((data) => {
+        if (cancelled) return;
+        url = previewBlobUrl(data.pdf_base64);
+        setStandard({ ...data, url });
+      })
+      .catch((err) => { if (!cancelled) setError(err.message || "Could not load the standard template."); });
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [needsStandard]);
   useEffect(() => {
     load().catch((err) => setError(err.message || "Could not load Appointment Letters."));
   }, [load]);
@@ -271,6 +292,12 @@ const AppointmentLettersPage = () => {
       setProblems(err.detail?.problems || []);
     } finally { setBusy(false); }
   };
+  const approveStandard = () => run(async () => {
+    await appointmentLetterApi.approveStandardTemplate();
+    setStandard(null);
+    await load();
+    setNotice("The standard template is approved. You can now generate Appointment Letters.");
+  });
 
   const loadDetail = async (id) => {
     const data = await appointmentLetterApi.detail(id);
@@ -548,12 +575,19 @@ const AppointmentLettersPage = () => {
               />
             )}
           >
-            {isTemplate && templates.length === 0 && (
-              <EmptyState
-                compact icon={FileText} title="No approved Appointment Letter template is available"
-                text="An administrator must provision the initial template before letters can be generated. Run:"
-                action={<code className={styles.command}>{PROVISION_COMMAND}</code>}
-              />
+            {isTemplate && needsStandard && (
+              <div className={styles.standardTemplate}>
+                <EmptyState
+                  compact icon={FileText} title="Approve the standard Appointment Letter template"
+                  text="Before letters can be generated, read the standard wording below. It shows sample values with your company's name and logo. Have it checked by your HR or legal team, then approve it. Your name is recorded as the approver."
+                />
+                {standard
+                  ? <iframe title="Standard Appointment Letter preview" src={standard.url} className={styles.preview} />
+                  : <Skeleton lines={4} />}
+                <Button iconLeft={UserCheck} disabled={busy || !standard} onClick={approveStandard}>
+                  Approve this template
+                </Button>
+              </div>
             )}
             {isTemplate && templates.length > 0 && (
               <div className={styles.templateGrid} role="radiogroup" aria-label="Approved template">

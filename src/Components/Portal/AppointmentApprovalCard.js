@@ -49,10 +49,12 @@ const AppointmentApprovalCard = () => {
     } finally { setBusy(false); }
   };
 
+  if (rows.length === 0 && !review && !error) return null;
+
   return (
     <Card title="Appointment Letters" subtitle={`${rows.length} waiting for you`}>
       {error && <Alert tone="danger">{error}</Alert>}
-      {rows.length === 0 && <p>No Appointment Letters waiting for you.</p>}
+      {rows.length === 0 && !review && <p>No Appointment Letters waiting for you.</p>}
       {rows.map((row) => (
         <div key={row.id}>
           <strong>{row.employee?.name}</strong> ({row.employee?.employee_code}) — {row.employee?.designation || "Designation not provided"}

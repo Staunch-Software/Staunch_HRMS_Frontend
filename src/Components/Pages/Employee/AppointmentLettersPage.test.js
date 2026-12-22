@@ -11,6 +11,7 @@ jest.mock("../../../services/appointmentLetterApi", () => ({
     templates: jest.fn(), list: jest.fn(), detail: jest.fn(), employeeContext: jest.fn(),
     payrollStructure: jest.fn(), create: jest.fn(), emailStatus: jest.fn(), retryEmail: jest.fn(),
     preview: jest.fn(), submit: jest.fn(), upload: jest.fn(),
+    standardTemplate: jest.fn(), approveStandardTemplate: jest.fn(),
   },
   previewBlobUrl: jest.fn(),
 }));
@@ -146,11 +147,21 @@ test("offers approved templates as selectable cards", async () => {
   expect(card).toHaveTextContent("Approved by hr");
 });
 
-test("shows the empty state when no approved template exists", async () => {
-  appointmentLetterApi.templates.mockResolvedValue([]);
+test("HR previews and approves the standard template when none is approved", async () => {
+  URL.revokeObjectURL = jest.fn();
+  previewBlobUrl.mockReturnValue("blob:standard");
+  appointmentLetterApi.templates.mockResolvedValueOnce([])
+    .mockResolvedValue([{ id: 3, name: "Standard Appointment Letter", version_number: 1 }]);
   appointmentLetterApi.list.mockResolvedValue([]);
+  appointmentLetterApi.standardTemplate.mockResolvedValue({ approved: false, pdf_base64: "JVBER" });
+  appointmentLetterApi.approveStandardTemplate.mockResolvedValue({ id: 3, action: "created" });
   render(<AppointmentLettersPage />);
-  expect(await screen.findByText(/No approved Appointment Letter template is available/)).toBeInTheDocument();
+  expect(await screen.findByText("Approve the standard Appointment Letter template")).toBeInTheDocument();
+  expect((await screen.findByTitle("Standard Appointment Letter preview")).getAttribute("src")).toBe("blob:standard");
+  fireEvent.click(screen.getByRole("button", { name: "Approve this template" }));
+  await waitFor(() => expect(appointmentLetterApi.approveStandardTemplate).toHaveBeenCalledTimes(1));
+  expect(await screen.findByText(/standard template is approved/)).toBeInTheDocument();
+  expect(screen.queryByTitle("Standard Appointment Letter preview")).toBeNull();
 });
 
 test("calculates gross and CTC from the structured compensation", async () => {

@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -7,7 +6,7 @@ import {
 } from "lucide-react";
 import layout from "../Pages/MainLayout.module.css";
 import top from "../Pages/TopSection.module.css";
-import { filterItems, useSite } from "../../services/siteService";
+import { filterItems, isModuleOff, useSite } from "../../services/siteService";
 import styles from "./PortalLayout.module.css";
 import Sidebar from "../Pages/Sidebar";
 import { DateChip, TopTitle } from "../Pages/TopSection";
@@ -20,7 +19,6 @@ import ProfileMenu from "../Shared/ProfileMenu";
 import { isNativeApp } from "../../services/mobileAttendance/native";
 import { useRecruitmentRoles } from "../../services/recruitmentAccess";
 import { appointmentLetterApi } from "../../services/appointmentLetterApi";
-import Alert from "../../ui/Alert";
 
 const PORTAL_SECTIONS = [
   {
@@ -67,7 +65,8 @@ const PortalLayout = () => {
   const shell = useShellState();
   const [user, setUser] = useState(getStoredUser);
   const [appointmentPending, setAppointmentPending] = useState(false);
-  const [appointmentError, setAppointmentError] = useState("");
+  const site = useSite();
+  const payrollOff = isModuleOff("payroll", site);
 
   // Refresh once per visit so has_reports (Team Approvals) stays current.
   useEffect(() => {
@@ -75,11 +74,13 @@ const PortalLayout = () => {
       .then(setUser)
       .catch(() => {});
   }, []);
+  // An approver who manages nobody still needs Team Approvals while a letter waits for them.
   useEffect(() => {
+    if (payrollOff) return;
     appointmentLetterApi.pending()
       .then((rows) => setAppointmentPending(rows.length > 0))
-      .catch((err) => setAppointmentError(err.message || "Could not check Appointment Letter approvals."));
-  }, []);
+      .catch(() => setAppointmentPending(false));
+  }, [payrollOff]);
 
   const recruitmentMember = useRecruitmentRoles().length > 0;
   const sections = useMemo(
@@ -94,7 +95,6 @@ const PortalLayout = () => {
     [user?.has_reports, recruitmentMember, appointmentPending]
   );
   // Phones: a bottom tab bar for the most used pages; "Menu" opens the drawer.
-  const site = useSite();
   const tabs = filterItems([
     isNativeApp()
       ? { path: "/portal/mark-attendance", label: "Punch", icon: MapPinCheck }
@@ -147,7 +147,6 @@ const PortalLayout = () => {
         </header>
         <main className={layout.mainContent} id="main-content">
           <div className={layout.mainInner}>
-            {appointmentError && <Alert tone="danger">{appointmentError}</Alert>}
             <Outlet context={{ user }} />
           </div>
         </main>

@@ -5,6 +5,8 @@ const me = "/me/appointment-letters";
 
 export const appointmentLetterApi = {
   templates: () => apiGet(`${hr}/templates`),
+  standardTemplate: () => apiGet(`${hr}/templates/standard`),
+  approveStandardTemplate: () => apiPostJson(`${hr}/templates/standard/approve`, {}),
   employeeContext: (employeeId) => apiGet(`${hr}/employees/${employeeId}/context`),
   payrollStructure: (employeeId, asOf, profileId) => {
     const query = [asOf && `as_of=${encodeURIComponent(asOf)}`, profileId && `profile_id=${encodeURIComponent(profileId)}`]
