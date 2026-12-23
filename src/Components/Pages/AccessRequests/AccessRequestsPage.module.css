@@ -82,3 +82,10 @@
   background: #fff;
   font: inherit;
 }
+
+.option { min-width: 0; overflow-wrap: anywhere; }
+.option:focus-visible { box-shadow: var(--ring); }
+@media (max-width: 600px) {
+  .options { grid-template-columns: minmax(0, 1fr); }
+  .actions { flex-wrap: wrap; }
+}

@@ -138,3 +138,17 @@
     grid-template-columns: 1fr;
   }
 }
+
+.header { height: var(--topbar-h); box-sizing: border-box; padding-inline: var(--gutter); flex-shrink: 0; }
+.pageName { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
+.spacer { min-width: 0; }
+.who { overflow: hidden; }
+.who strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.modules { grid-template-columns: repeat(auto-fill, minmax(min(220px,100%), 1fr)); }
+.authPage { box-sizing: border-box; background: var(--canvas); }
+.authTitle { font-size: 24px; letter-spacing: -.03em; }
+@media (max-width: 540px) {
+  .header { gap: 5px; }
+  .who { display: none; }
+  .pageName { font-size: 16px; }
+}

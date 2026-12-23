@@ -19,18 +19,18 @@ ChartJS.register(
   LineController, LineElement, LinearScale, PointElement, Tooltip
 );
 
-// Fixed categorical order (validated for colour-blind separation); never cycle past it.
+// Fixed categorical order shared with tokens.css; never cycle past it.
 // "Other" / remainder series use CHART_OTHER.
-export const CHART_COLORS = ["#2563EB", "#14B8A6", "#F59E0B", "#8B5CF6", "#60A5FA"];
-export const CHART_OTHER = "#94A3B8";
+export const CHART_COLORS = ["#2e3033", "#f7bd2d", "#2e9183", "#9481d7", "#65afde"];
+export const CHART_OTHER = "#b1aea6";
 export const CHART_NAMED = {
-  blue: "#2563EB", sky: "#60A5FA", teal: "#14B8A6", amber: "#F59E0B", violet: "#8B5CF6", slate: "#94A3B8",
+  blue: "#457ab9", sky: "#59b7ed", teal: "#2e9183", amber: "#f7bd2d", violet: "#9f74e5", slate: "#b1aea6",
 };
 
-const FONT = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+const FONT = '"DM Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 ChartJS.defaults.font.family = FONT;
 ChartJS.defaults.font.size = 12;
-ChartJS.defaults.color = "#64748B";
+ChartJS.defaults.color = "#706e69";
 ChartJS.defaults.animation.duration = 450;
 
 export const colorAt = (i, label) =>
@@ -47,8 +47,8 @@ export const withAlpha = (hex, alpha) => {
 // White card-style tooltip.
 export const tooltipStyle = (format) => ({
   backgroundColor: "#FFFFFF",
-  titleColor: "#0F172A",
-  bodyColor: "#475569",
+  titleColor: "#1d1d20",
+  bodyColor: "#555558",
   borderColor: "#E6E9F0",
   borderWidth: 1,
   cornerRadius: 10,
@@ -74,7 +74,7 @@ export const cartesianScales = ({ yFormat, stacked = false, horizontal = false, 
     beginAtZero,
     max: yMax,
     border: { display: false },
-    grid: { color: "#EEF1F6", drawTicks: false },
+    grid: { color: "#f1f0ea", drawTicks: false },
     ticks: { padding: 8, maxTicksLimit: 6, callback: yFormat ? (v) => yFormat(v) : undefined },
   };
   const categoryAxis = {

@@ -238,3 +238,12 @@
   margin: 0;
   padding-left: var(--space-4);
 }
+
+.itemMain, .docMain { overflow-wrap: anywhere; min-width: 0; }
+.actions > * { max-width: 100%; }
+@media (max-width: 620px) {
+  .item, .doc { flex-wrap: wrap; gap: 10px; }
+  .itemMain, .docMain { flex-basis: 100%; }
+  .itemSide, .chips { flex-wrap: wrap; justify-content: flex-start; }
+  .actions > * { flex: 1 1 auto; }
+}

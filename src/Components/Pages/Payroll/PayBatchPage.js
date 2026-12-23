@@ -148,6 +148,7 @@ const PayBatchPage = () => {
 
       <Card padding="none" title="Approved runs" subtitle="Open a run to generate its bank file or download earlier versions">
         <DataTable
+          stackOnMobile
           columns={buildBatchRunColumns(scheduleName)}
           rows={runs}
           loading={loading}

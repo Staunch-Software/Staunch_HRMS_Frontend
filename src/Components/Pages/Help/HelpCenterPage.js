@@ -5,6 +5,7 @@ import {
   ChevronDown, ChevronRight, ClipboardList, FileSpreadsheet, KeyRound, LifeBuoy, Search, UserPlus, Wallet, CalendarRange,
 } from "lucide-react";
 import { Card, Grid, Page, PageHeader } from "../../../ui";
+import { isPathHidden, useSite } from "../../../services/siteService";
 import styles from "./HelpCenterPage.module.css";
 
 const GUIDES = [
@@ -39,12 +40,14 @@ const FAQS = [
   },
 ];
 
-const HelpCenterPage = () => (
+const HelpCenterPage = () => {
+  const site = useSite();
+  return (
   <Page>
     <PageHeader title="Help & support" subtitle="Guides for everyday HR tasks, answers to common questions and where to get help." />
 
     <Grid min={260} gap={16}>
-      {GUIDES.map(({ to, icon: Icon, title, text }) => (
+      {GUIDES.filter(guide => !isPathHidden(guide.to, site)).map(({ to, icon: Icon, title, text }) => (
         <Link key={to} to={to} className={styles.guide}>
           <span className={styles.guideIcon}><Icon aria-hidden="true" /></span>
           <span className={styles.guideText}>
@@ -86,7 +89,7 @@ const HelpCenterPage = () => (
           <ul className={styles.tips}>
             <li>
               <Search aria-hidden="true" />
-              <span>Press <kbd className={styles.kbd}>/</kbd> to jump to any page with the search in the top bar.</span>
+              <span>Choose a module in the sidebar or press <kbd className={styles.kbd}>/</kbd> to find a page. Press Escape to go back.</span>
             </li>
             <li>
               <ClipboardList aria-hidden="true" />
@@ -97,6 +100,7 @@ const HelpCenterPage = () => (
       </div>
     </div>
   </Page>
-);
+  );
+};
 
 export default HelpCenterPage;

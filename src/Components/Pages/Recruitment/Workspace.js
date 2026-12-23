@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { css, dateTime, Facts, Form, Input, Load, options, Rows, scope, services, title, useAction } from "./Controls";
 import { Interviews, Joiners, Offers, Pipeline } from "./Hiring";
 import { ApplyFilters } from "./RecruitmentActions";
+import HiringOverview from "./HiringOverview";
 import Candidates from "./Candidates";
 import { Preferences } from "./Publishing";
 
@@ -60,18 +61,11 @@ function Reports({base,config,api}) {
   </details>;
 }
 
-function Dashboard({base,config,screen,api,refresh}) {
+function Dashboard({base,company,config,screen,api,refresh}) {
   const [offset,page]=useState(0);
   return <Load path={base+"/dashboard"}>{data=><>
     {screen==="dashboard" ? <>
-      <div className={css.grid}>{Object.entries(data.metrics).map(([label,value])=>
-        <section className={css.stat} key={label}><span>{label}</span><strong>{value??"—"}</strong></section>)}</div>
-      <div className={css.grid}>
-        <section className={css.box}><h3>Current pipeline</h3><Rows items={Object.entries(data.stages).map(([stage,count])=>({stage:title(stage),count}))}/></section>
-        <section className={css.box}><h3>Source performance</h3>
-          <Rows items={Object.entries(data.sources).map(([source,applications])=>({source,applications,joined:data.hires[source]||0}))}/>
-        </section>
-      </div>
+      <HiringOverview data={data} company={company} />
       <Reports {...{api,base,config}}/>
       {!!data.pending.length && <div className={css.box}>Pay profiles pending for employee IDs {data.pending.join(", ")}</div>}
       {config.admin && data.metrics["Failed candidate emails"]>0 &&

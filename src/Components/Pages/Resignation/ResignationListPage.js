@@ -57,7 +57,7 @@ const ResignationListPage = ({ view }) => {
         <Toolbar inset>
           <SearchInput value={search} onChange={setSearch} placeholder="Search by employee or request no." width={300} />
         </Toolbar>
-        <DataTable columns={COLUMNS} rows={rows} loading={loading} pagination caption={VIEW_TITLES[view]}
+        <DataTable stackOnMobile columns={COLUMNS} rows={rows} loading={loading} pagination caption={VIEW_TITLES[view]}
           defaultSort={{ key: "submitted_at", direction: "desc" }}
           onRowClick={(r) => navigate(detailPath(r.id))}
           emptyState={{

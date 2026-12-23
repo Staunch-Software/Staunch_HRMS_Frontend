@@ -22,7 +22,8 @@
     justify-content: space-around;
     border-top: 1px solid var(--border);
     background: var(--surface);
-    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+    gap: 3px;
+    padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
     z-index: 2;
   }
 
@@ -47,6 +48,13 @@
 
   .tabActive {
     color: var(--primary);
-    background: var(--primary-soft);
+    background: var(--sun);
+    font-weight: 700;
+    border-radius: 14px;
   }
+}
+
+@media (max-width: 640px) {
+  .hrLink.hrLink { padding-inline: 9px; gap: 0; }
+  .tab { min-height: 48px; }
 }

@@ -27,6 +27,7 @@ const DataTable = ({
   defaultSort,
   pagination,
   stickyHeader = true,
+  stackOnMobile = false,
   maxHeight,
   dense = false,
   caption,
@@ -118,6 +119,10 @@ const DataTable = ({
           key={key}
           className={cx(styles.tr, onRowClick && styles.clickable, isSelected && styles.selected, rowClassName?.(row))}
           onClick={onRowClick ? () => onRowClick(row) : undefined}
+          tabIndex={onRowClick ? 0 : undefined}
+          onKeyDown={onRowClick ? (event) => {
+            if (event.target === event.currentTarget && event.key === "Enter") onRowClick(row);
+          } : undefined}
           aria-selected={selectable ? isSelected : undefined}
         >
           {selectable && (
@@ -128,7 +133,7 @@ const DataTable = ({
           {columns.map((col) => {
             const value = getValue(row, col);
             return (
-              <td key={col.key} className={cx(styles.td, alignClass(col.align), col.align === "right" && styles.num, col.className)}>
+              <td key={col.key} data-title={stackOnMobile && typeof col.header === "string" ? col.header : undefined} className={cx(styles.td, alignClass(col.align), col.align === "right" && styles.num, col.className)}>
                 {col.render ? col.render(row, value, index) : value ?? "-"}
               </td>
             );
@@ -146,7 +151,7 @@ const DataTable = ({
   return (
     <div className={cx(styles.wrap, className)}>
       <div className={styles.scroller} style={maxHeight ? { maxHeight } : undefined}>
-        <table className={cx(styles.table, stickyHeader && styles.sticky, dense && styles.dense, styles.hoverable)}>
+        <table className={cx(styles.table, stackOnMobile && styles.records, stickyHeader && styles.sticky, dense && styles.dense, styles.hoverable)}>
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>{header}</thead>
           <tbody className={styles.tbody}>{body}</tbody>

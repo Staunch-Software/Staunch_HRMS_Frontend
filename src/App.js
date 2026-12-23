@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from "react";
 import { Route, Routes, Navigate } from "react-router-dom";
-import Admin_Login from "./Components/AdminLoginPage/Admin_Login";
+import AdminLogin from "./Components/AdminLoginPage/Admin_Login";
 import MainLayout from "./Components/Pages/MainLayout";
 import RequireAuth from "./Components/Pages/RequireAuth";
 import Careers from "./Components/Pages/Recruitment/Careers";
@@ -14,7 +14,7 @@ import AppointmentLettersPage from "./Components/Pages/Employee/AppointmentLette
 import AddLocationPage from "./Components/Pages/Location/AddLocation";
 import LeavePage from "./Components/Pages/Leave/LeavePage";
 import AttendancePage from "./Components/Pages/Attendance/AttendancePage";
-import ShiftManagementPage from "./Components/Pages//Attendance/Shifts/ShiftManagementPage";
+import ShiftManagementPage from "./Components/Pages/Attendance/Shifts/ShiftManagementPage";
 
 import RunPayrollPage from './Components/Pages/Payroll/RunPayrollPage';
 import PayrollRunDetailPage from './Components/Pages/Payroll/PayrollRunDetailPage';
@@ -107,8 +107,8 @@ function App() {
     <Routes>
       <Route path="/careers/:slug?/:job?" element={<Careers />} />
       <Route path="/prejoin" element={<Prejoin />} />
-      <Route path="/" element={<Admin_Login />} />
-      <Route path="/login" element={<Admin_Login />} />
+      <Route path="/" element={<AdminLogin />} />
+      <Route path="/login" element={<AdminLogin />} />
       <Route path="/company" element={<CompanyCodePage />} />
       <Route path="/support-login" element={<SupportLoginPage />} />
       <Route path="/console/*" element={<Suspense fallback={null}><ConsoleApp /></Suspense>} />

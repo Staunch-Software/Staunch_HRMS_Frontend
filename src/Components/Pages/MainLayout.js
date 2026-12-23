@@ -14,9 +14,9 @@ export const useShellState = () => {
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(() => {
     try {
-      return window.localStorage.getItem(COLLAPSED_KEY) === "1";
+      return window.localStorage.getItem(COLLAPSED_KEY) !== "0";
     } catch (e) {
-      return false;
+      return true;
     }
   });
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -37,6 +37,13 @@ export const useShellState = () => {
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const resized = () => { if (window.innerWidth >= 1024) closeMobile(); };
+    window.addEventListener("resize", resized);
+    return () => window.removeEventListener("resize", resized);
+  }, [mobileOpen, closeMobile]);
 
   return { collapsed, toggleCollapsed, mobileOpen, openMobile, closeMobile };
 };

@@ -155,7 +155,7 @@ const MyRequestsPage = () => {
         ]}
       />
       <Card padding="none">
-        <DataTable
+        <DataTable stackOnMobile
           columns={view.columns}
           rows={rows}
           loading={loading}

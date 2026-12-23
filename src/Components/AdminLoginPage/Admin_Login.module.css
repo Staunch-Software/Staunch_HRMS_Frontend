@@ -1,185 +1,64 @@
 .container {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
   min-height: 100vh;
-  background: var(--surface);
-  font-family: var(--font-sans);
-  color: var(--text);
-}
-
-/* Brand panel */
-.brandPanel {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
-  padding: 48px 56px;
-  overflow: hidden;
-  background:
-    radial-gradient(120% 80% at 0% 0%, rgba(96, 165, 250, 0.35) 0%, rgba(96, 165, 250, 0) 60%),
-    radial-gradient(90% 70% at 100% 100%, rgba(37, 99, 235, 0.22) 0%, rgba(37, 99, 235, 0) 65%),
-    linear-gradient(160deg, #f4f8ff 0%, #e6efff 55%, #dbe7ff 100%);
-  border-right: 1px solid var(--border);
-}
-
-.brandPanel::after {
-  content: "";
-  position: absolute;
-  right: -120px;
-  top: 38%;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  border: 1px solid rgba(37, 99, 235, 0.14);
-  box-shadow: 0 0 0 48px rgba(37, 99, 235, 0.04), 0 0 0 96px rgba(37, 99, 235, 0.03);
-  pointer-events: none;
-}
-
-.brandTop {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.logoTile {
-  width: 52px;
-  height: 52px;
-  padding: 6px;
+  min-height: 100dvh;
   box-sizing: border-box;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: var(--shadow-card);
-  object-fit: contain;
+  padding: clamp(16px,2vw,38px);
+  background: radial-gradient(ellipse at 50% 94%,#ffe77880,transparent 58%), #fcfbf6;
+  color: var(--text);
 }
-
-.brandName {
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
-  letter-spacing: -0.01em;
-}
-
-.brandBody {
+.brandPanel {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: end;
   position: relative;
-  z-index: 1;
-  max-width: 460px;
+  overflow: hidden;
+  border-radius: clamp(26px, 3.4vw, 54px);
+  padding: clamp(30px, 4.2vw, 84px);
+  background: linear-gradient(0deg,#1c150de3, #301b113d 33%,transparent 55%),
+    url("../../Images/workplace.png") center 25% / cover, #e7b445;
 }
-
 .headline {
-  margin: 0 0 14px;
-  font-size: 34px;
-  font-weight: var(--fw-bold);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-
-.tagline {
-  margin: 0 0 28px;
-  font-size: var(--fs-lg);
-  line-height: 1.55;
-  color: var(--text-2);
-}
-
-.features {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  font-size: clamp(38px,4.2vw,78px);
+  color: white;
+  font-weight: 550;
+  line-height: 1.03;
   margin: 0;
-  padding: 0;
-  list-style: none;
+  letter-spacing: -.055em;
 }
-
-.feature {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: var(--fs-base);
-  font-weight: var(--fw-medium);
-  color: var(--text);
-}
-
-.featureIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.8);
-  color: var(--primary);
-  box-shadow: var(--shadow-card);
-  flex-shrink: 0;
-}
-
-.featureIcon svg {
-  width: 17px;
-  height: 17px;
-}
-
-.brandFoot {
-  position: relative;
-  z-index: 1;
-  font-size: var(--fs-xs);
-  color: var(--text-2);
-}
-
-/* Form side */
+.headline em { color: var(--sun); font-style: normal; }
 .formPanel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 24px;
-  background: var(--bg);
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  padding: 36px clamp(24px,4vw,88px);
+  min-width: 0;
 }
-
 .signInForm {
   width: 100%;
-  max-width: 400px;
-  padding: 36px 32px 32px;
-  box-sizing: border-box;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.06);
+  max-width: 420px;
+  min-width: 0;
+  --control-h-md: 52px;
+  --radius-control: 16px;
+  --border-strong: #e6e3d8;
 }
-
 .mobileBrand {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 24px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:clamp(38px,7vh,90px);
+  overflow-wrap:anywhere;
 }
-
-.mobileLogo {
-  width: 40px;
-  height: 40px;
-  padding: 4px;
-  box-sizing: border-box;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  object-fit: contain;
-}
-
-.title {
-  margin: 0 0 6px;
-  font-size: var(--fs-2xl);
-  font-weight: var(--fw-semibold);
-  letter-spacing: -0.01em;
-}
-
-.accessText {
-  margin: 0 0 28px;
-  font-size: var(--fs-base);
-  color: var(--text-2);
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
+.mobileLogo { width:52px; height:52px; border-radius:16px; padding:6px; background:white; box-sizing:border-box; object-fit:contain; box-shadow:var(--shadow-card); }
+.brandName { font-weight:700; font-size:21px; letter-spacing:-.05em; }
+.title { margin:0; font-weight:600; font-size:clamp(34px,3.2vw,54px); line-height:1.12; letter-spacing:-.055em; }
+.accessText { margin:10px 0 34px; color:var(--text-2); font-size:16px; }
+.form { display:flex; flex-direction:column; gap:20px; }
+.form .signInButton { font-size:16px; min-height:52px; }
+.form .signInButton > svg { position:absolute; right:20px; height:20px; width:20px; }
 .passwordWrap {
   position: relative;
 }
@@ -267,35 +146,6 @@
   display: flex;
 }
 
-@media (max-width: 959px) {
-  .container {
-    grid-template-columns: 1fr;
-  }
-
-  .brandPanel {
-    display: none;
-  }
-
-  .mobileBrand {
-    display: flex;
-  }
-
-  .formPanel {
-    align-items: flex-start;
-    padding-top: 10vh;
-  }
-}
-
-@media (max-width: 480px) {
-  .formPanel {
-    padding: 24px 16px;
-  }
-
-  .signInForm {
-    padding: 28px 20px 24px;
-  }
-}
-
 .serverButton {
   padding: 0;
   border: 0;
@@ -369,7 +219,7 @@
 .otpBox:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: var(--ring);
 }
 
 .otpInvalid {
@@ -380,4 +230,20 @@
   margin: 0;
   color: var(--danger, #dc2626);
   font-size: var(--fs-sm);
+}
+
+
+.otpBox { min-width:0; }
+@media (max-width:959px) {
+  .container { grid-template-columns:minmax(0,1fr); padding:0; background:var(--canvas); }
+  .brandPanel { display:none; }
+  .formPanel { padding: max(32px,env(safe-area-inset-top)) 24px 45px; }
+  .signInForm { max-width:400px; }
+  .mobileBrand { margin-bottom:clamp(40px,8vh,90px); }
+  .signInForm input { font-size:16px; }
+}
+@media (max-width:380px) {
+  .formPanel { padding-inline:18px; }
+  .optionsRow { gap:7px; }
+  .optionsRow, .optionsRow label { font-size:12px; }
 }

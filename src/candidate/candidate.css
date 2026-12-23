@@ -1,38 +1,22 @@
-:root {
-  --candidate-accent: #155e75;
-}
+@import "../ui/tokens.css";
+@import "../ui/controls.css";
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #1f2937;
-  background: #f8fafc;
-}
-
-.candidate-shell {
-  min-height: 100vh;
-}
-
+:root { --candidate-accent: #126d76; }
+body { margin: 0; font-family: var(--font-sans); color: var(--text); background: var(--canvas) fixed; }
+.candidate-shell { min-height: 100vh; }
 .candidate-header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 24px;
-  background: #fff;
-  border-bottom: 3px solid var(--candidate-accent);
+  gap: 14px;
+  padding: 15px max(var(--gutter), calc((100vw - 1090px) / 2));
+  background: var(--surface);
+  border-top: 4px solid var(--candidate-accent);
+  border-bottom: 1px solid var(--border);
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
+  box-shadow: var(--shadow-card);
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
 }
-
-.candidate-header img {
-  height: 36px;
-  width: auto;
-}
-
-.candidate-note {
-  max-width: 640px;
-  margin: 48px auto;
-  padding: 0 24px;
-  text-align: center;
-  color: #4b5563;
-}
+.candidate-header img { height: 38px; max-width: 36%; object-fit: contain; }
+.candidate-note { max-width: 640px; margin: 48px auto; padding: 0 24px; text-align: center; color: var(--text-2); }

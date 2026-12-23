@@ -89,3 +89,9 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+.emailRow { overflow-wrap: anywhere; flex-wrap: wrap; }
+@media (max-width: 620px) {
+  .actions > * { min-width: 0; max-width: 100%; flex: 1 1 auto; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

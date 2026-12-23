@@ -47,6 +47,7 @@ const ConsoleLayout = () => {
   const shell = useShellState();
   const navigate = useNavigate();
   const user = getConsoleUser();
+  const sections = sectionsFor(user);
   const leave = () => {
     signOut();
     navigate("/console/login");
@@ -54,7 +55,7 @@ const ConsoleLayout = () => {
   return (
     <div className={layout.layoutContainer}>
       <Sidebar
-        sections={sectionsFor(user)}
+        sections={sections}
         homePath="/console/customers"
         subtitle="Provider console"
         moduleFilter={false}
@@ -66,6 +67,7 @@ const ConsoleLayout = () => {
       <div className={layout.contentWrapper}>
         <header className={styles.header}>
           <IconButton icon={Menu} label="Open menu" className={styles.menuButton} onClick={shell.openMobile} />
+          <h1 className={styles.pageName}>Provider console</h1>
           <span className={styles.spacer} />
           <span className={styles.who}>
             <strong>{user?.display_name}</strong>

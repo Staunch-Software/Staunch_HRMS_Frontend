@@ -27,7 +27,8 @@
   min-height: 84px;
   box-sizing: border-box;
   padding: 6px 8px;
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
+  border-left: 3px solid currentColor;
   border-radius: var(--radius-control);
   background: var(--surface);
   color: var(--text);
@@ -53,7 +54,7 @@ button.cell:focus-visible {
 
 .selected,
 button.selected:hover {
-  border-color: var(--primary);
+  border-color: var(--focus);
   box-shadow: var(--ring);
 }
 

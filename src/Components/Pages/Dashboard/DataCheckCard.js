@@ -29,7 +29,7 @@ const DataCheckCard = () => {
       action={<Button size="sm" to="/app/data-check">Review</Button>}
     >
       {blocking
-        ? `${blocking} with details missing that stop payroll or the bank transfer (pay group, joining date or bank account).`
+        ? `Missing pay group, joining date or bank details block payment for ${blocking}.`
         : "Missing details such as PAN, UAN, email or department."}
     </Alert>
   );

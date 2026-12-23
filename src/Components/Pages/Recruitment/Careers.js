@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { css, Form, Input, keyForRequest, Load, publicApi, title } from "./Controls";
 import Turnstile, { resetTurnstile } from "./Turnstile";
@@ -87,7 +88,7 @@ function Site({site, slug, job, path}) {
     document.title = (job ? site.items[0].title : "Careers") + " · " + site.company;
     return () => { document.title = previous; };
   }, [job, site]);
-  const banner = site.banner ? {backgroundImage:"linear-gradient(90deg,#102d43fa,#102d4380),url(" + JSON.stringify(site.banner) + ")",backgroundSize:"cover"} : {};
+  const banner = site.banner ? {backgroundImage:"linear-gradient(90deg,#1d1d20fa,#1d1d2080),url(" + JSON.stringify(site.banner) + ")",backgroundSize:"cover"} : {};
   return <div className={css.content} style={{"--brand":site.color}}>
     {job && <Link to={home}>← All jobs</Link>}
     <header className={css.hero} style={banner}>
@@ -100,12 +101,15 @@ function Site({site, slug, job, path}) {
       {["city","workplace_type","employment_type"].map(k=><Input key={k} name={k} choices={Array.from(new Set(site.items.map(j=>j[k]).filter(Boolean))).sort()}
         value={filters[k]||""} onChange={e=>setFilters({...filters,[k]:e.target.value})}/>)}
     </div></>}
-    {!list.length && <p>No openings match this search.</p>}
+    {!list.length && <div className={css.noResults} role="status">
+      <p>{site.items.length ? "No openings match this search." : "There are no open positions at the moment."}</p>
+      {!!site.items.length && <button type="button" onClick={()=>{setSearch("");setFilters({});}}>Clear filters</button>}
+    </div>}
     {list.map(item => <article className={css.box} key={item.slug}>
-      {!job && <h2><Link to={{pathname:home + "/" + item.slug,search:query.toString()}}>{item.title}</Link></h2>}
-      <div className={css.row}><span className={css.pill}>{item.city}, {item.country}</span>
+      {!job && <h2><Link className={css.jobLink} to={{pathname:home + "/" + item.slug,search:query.toString()}}>{item.title}<ArrowUpRight size={21} aria-hidden="true"/></Link></h2>}
+      <div className={css.row}><span className={css.pill}><MapPin size={14} aria-hidden="true"/>{[item.city, item.country].filter(Boolean).join(", ")}</span>
         {title(item.workplace_type)} · {title(item.employment_type)} · {item.experience_min}–{item.experience_max} years
-        <small>Apply by {item.deadline}</small></div>
+        {item.deadline && <small>Apply by {item.deadline}</small>}</div>
       {job && <>
         <script type="application/ld+json">{JSON.stringify({"@context":"https://schema.org","@type":"JobPosting",
           title:item.title,description:item.description,datePosted:item.posted,validThrough:item.deadline,

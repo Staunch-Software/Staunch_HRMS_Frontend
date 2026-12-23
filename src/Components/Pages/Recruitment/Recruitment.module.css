@@ -47,9 +47,23 @@
   resize: vertical;
 }
 
-.tabs {
-  border-bottom: 1px solid var(--border, #e2e8f0);
+.contextBar, .switcher { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.contextBar { flex-wrap: wrap; gap: 14px 22px; }
+.contextBar > :first-child { margin-right: auto; }
+.contextBar > strong { font-size: clamp(22px,2vw,30px); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.switcher {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  max-width: 100%;
+  flex-wrap: wrap;
+  white-space: nowrap;
 }
+.contextBar .switcher select { flex: 1 0 auto; width: min(194px, 100%); }
+@media(max-width:640px) {
+  .contextBar .switcher { gap: 6px 10px; }
+  .contextBar .switcher select { width: min(160px, 100%); }
+}
+.switcher select {font:inherit;font-weight:600;color:var(--text);height:var(--control-h-md);padding-inline:12px;min-width:0;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-control)}
 
 .tabs a {
   padding: 10px 4px;
@@ -141,4 +155,16 @@
   gap: 10px;
   margin: 8px 0 0;
   padding-left: 22px;
+}
+
+.filters, .switcher { min-width: 0; }
+.filters label, .form label { max-width: 100%; min-width: 0; color: var(--text-2); font-size: 13px; }
+.filters :is(input,select), .form :is(input,select,textarea) { min-width: 0; border-color: var(--border-strong); border-radius: var(--radius-control); font-size: 14px; color: var(--text); }
+.filters :focus, .form :focus { border-color: var(--primary); box-shadow: var(--ring); }
+.tableCard th { background: var(--surface-2); font-size: 12px; color: var(--text-2); }
+.tableCard td { font-size: 13px; }
+.tableCard tbody tr:hover { background: var(--surface-2); }
+@media (max-width: 640px) {
+  .filters > label, .switcher, .switcher select { flex: 1 1 auto; }
+  .fields, .facts { grid-template-columns: minmax(0, 1fr); }
 }

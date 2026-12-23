@@ -101,7 +101,7 @@
   height: 20px;
   margin-top: 0;
   border-radius: var(--radius-pill);
-  background: #cbd5e1;
+  background: #d5d3cc;
   transition: background-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
 }
 
@@ -165,13 +165,15 @@
 }
 
 .cards .choice {
-  flex: 1 1 200px;
+  flex: 0 1 auto;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--surface);
   transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
 }
+
+.cards.row .choice { flex: 1 1 200px; }
 
 .cards .choiceChecked {
   border-color: var(--primary);

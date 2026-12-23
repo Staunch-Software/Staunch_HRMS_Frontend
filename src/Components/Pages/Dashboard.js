@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { CalendarDays, RefreshCw } from "lucide-react";
+import { CalendarDays, RefreshCw, Sun, Moon } from "lucide-react";
 import styles from "./Dashboard.module.css";
 import { Page } from "../../ui/PageHeader";
 import Alert from "../../ui/Alert";
 import Button from "../../ui/Button";
 import IconButton from "../../ui/IconButton";
 import { formatDate } from "../../ui/format";
+import { isModuleOff, useSite } from "../../services/siteService";
 import { getStoredUser } from "../../services/authService";
 import { getDashboardOverview } from "../../services/dashboardApiService";
 import { toSyncStatus } from "../../services/attendanceApiService";
@@ -32,6 +33,7 @@ const Dashboard = () => {
   const [error, setError] = useState("");
   const user = getStoredUser();
   const now = new Date();
+  const DayIcon = now.getHours() < 18 && now.getHours() >= 6 ? Sun : Moon;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -49,16 +51,20 @@ const Dashboard = () => {
     load();
   }, [load]);
 
-  const att = data?.attendance_today;
+  const site = useSite();
+  const attendance = !isModuleOff("attendance", site);
+  const payroll = !isModuleOff("payroll", site);
+  const leave = !isModuleOff("leave", site);
+  const att = attendance && data?.attendance_today;
 
   return (
     <Page>
       <div className={styles.greeting}>
-        <div>
+        <div className={styles.welcome}>
+          <span className={styles.dayIcon}><DayIcon aria-hidden="true" size={24} /></span>
           <h2 className={styles.hello}>
             {greetingFor(now.getHours())}, {firstName(user)}
           </h2>
-          <p className={styles.helloSub}>Here is what is happening across your workforce today.</p>
         </div>
         <div className={styles.greetingRight}>
           <span className={styles.dateChip}>
@@ -78,30 +84,26 @@ const Dashboard = () => {
           {error}
         </Alert>
       )}
-      {!loading && <SyncStaleAlert status={toSyncStatus(data?.attendance_sync)} onSynced={load} />}
-      {!loading && att?.has_data && !att.is_today && (
-        <Alert tone="info">
-          No attendance has been recorded for today yet, so today's attendance figures show{" "}
-          {formatDate(att.date, "long")}, the latest day with data.
-        </Alert>
-      )}
-
-      <DataCheckCard />
-      <DashboardStats data={data} loading={loading} />
+      <DashboardStats data={data} loading={loading} site={site} />
+      <div className={styles.notices}>
+        <div className={styles.attendanceNotes}>
+          {!loading && attendance && <SyncStaleAlert status={toSyncStatus(data?.attendance_sync)} onSynced={load} />}
+          {!loading && att?.has_data && !att.is_today && (
+            <Alert tone="info">
+              Today’s attendance is pending. Showing {formatDate(att.date, "long")}.
+            </Alert>
+          )}
+        </div>
+        <DataCheckCard />
+      </div>
 
       <div className={styles.row}>
-        <PayrollTrendCard trend={data?.payroll_trend} summary={data?.payroll_summary} loading={loading} />
+        {payroll && <PayrollTrendCard trend={data?.payroll_trend} summary={data?.payroll_summary} loading={loading} />}
         <HeadcountCard headcount={data?.headcount} loading={loading} />
-      </div>
-
-      <div className={styles.row}>
-        <AttendanceTrendCard trend={data?.attendance_trend} loading={loading} />
-        <QuickActions />
-      </div>
-
-      <div className={styles.row}>
-        <RecentRunsCard runs={data?.recent_runs} loading={loading} />
-        <PendingApprovalsCard pending={data?.pending_approvals} loading={loading} />
+        {attendance && <AttendanceTrendCard trend={data?.attendance_trend} loading={loading} />}
+        <QuickActions site={site} />
+        {payroll && <RecentRunsCard runs={data?.recent_runs} loading={loading} />}
+        {leave && <PendingApprovalsCard pending={data?.pending_approvals} loading={loading} />}
       </div>
     </Page>
   );

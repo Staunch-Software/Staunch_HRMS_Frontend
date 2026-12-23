@@ -19,7 +19,7 @@ const AttendanceTrendCard = ({ trend = [], loading }) => {
   const labels = useMemo(() => points.map((p) => formatDate(p.date, "short")), [points]);
   const series = useMemo(
     () => [
-      { label: "Present", data: points.map((p) => p.present), color: "blue", fill: true },
+      { label: "Present", data: points.map((p) => p.present), color: "teal", fill: true },
       { label: "Expected", data: points.map((p) => p.expected), color: "slate", dashed: true },
     ],
     [points]

@@ -1,80 +1,51 @@
-// ShiftDefinitionList.js (Conceptual Example)
-import React, { useState } from 'react';
-// import { useShifts } from '../../contexts/ShiftContext'; // Assuming ShiftContext
-import styles from './ShiftManagement.module.css'; // Create this CSS
-import ShiftDefinitionForm from './ShiftDefinitionForm';
+import React, { useState } from "react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Alert, Button, Card, EmptyState, IconButton, Modal } from "../../../../ui";
+import { apiDelete, apiPostJson, apiPutJson } from "../../../../services/apiClient";
+import ShiftDefinitionForm from "./ShiftDefinitionForm";
+import styles from "./ShiftManagement.module.css";
 
-const ShiftDefinitionList = () => {
-  // const { shiftDefinitions, addShiftDefinition, updateShiftDefinition, deleteShiftDefinition } = useShifts();
-  // --- Dummy Data for Now ---
-  const [shiftDefinitions, setShiftDefinitions] = useState([
-      { id: 'sh1', name: 'Morning Shift', startTime: '08:00', endTime: '16:00', color: '#aeeeee' },
-      { id: 'sh2', name: 'Evening Shift', startTime: '14:00', endTime: '22:00', color: '#f5deb3' },
-      { id: 'sh3', name: 'Night Shift', startTime: '22:00', endTime: '06:00', color: '#d3d3d3' },
-  ]);
-  const addShiftDefinition = (newShift) => setShiftDefinitions(s => [...s, { ...newShift, id: `sh${Date.now()}` }]);
-  // --- End Dummy Data ---
+export const hours = s => s.start_time + " – " + s.end_time + (s.end_time < s.start_time ? " (+1 day)" : "");
 
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingShift, setEditingShift] = useState(null);
-
-  const handleAdd = () => {
-    setEditingShift(null); // Clear editing state
-    setIsFormOpen(true);
-  };
-
-  const handleEdit = (shift) => {
-      setEditingShift(shift);
-      setIsFormOpen(true);
-  };
-
-  const handleDelete = (shiftId) => {
-      if (window.confirm("Are you sure you want to delete this shift?")) {
-          // deleteShiftDefinition(shiftId); // Call context function
-          setShiftDefinitions(s => s.filter(sh => sh.id !== shiftId)); // Update local dummy data
-          console.log("Deleting shift:", shiftId);
-      }
-  };
-
-  const handleFormSubmit = (formData) => {
-      if (editingShift) {
-          // updateShiftDefinition({ ...editingShift, ...formData }); // Context
-          setShiftDefinitions(s => s.map(sh => sh.id === editingShift.id ? { ...sh, ...formData } : sh)); // Dummy update
-          console.log("Updating Shift", formData);
-      } else {
-          addShiftDefinition(formData); // Context
-          console.log("Adding Shift", formData);
-      }
-      setIsFormOpen(false);
-      setEditingShift(null);
-  };
-
-  return (
-    <div className={styles.shiftDefinitionContainer}>
-      <h3>Defined Shifts</h3>
-      <button onClick={handleAdd} className={styles.addButton}>+ Add New Shift</button>
-      <ul className={styles.shiftList}>
-        {shiftDefinitions.map(shift => (
-          <li key={shift.id} className={styles.shiftItem}>
-            <span className={styles.shiftColorIndicator} style={{ backgroundColor: shift.color || '#ccc' }}></span>
-            <span className={styles.shiftName}>{shift.name}</span>
-            <span className={styles.shiftTimes}>{shift.startTime} - {shift.endTime}</span>
-            <div className={styles.shiftActions}>
-              <button onClick={() => handleEdit(shift)} className={styles.editBtn}>Edit</button>
-              <button onClick={() => handleDelete(shift.id)} className={styles.deleteBtn}>Delete</button>
-            </div>
-          </li>
-        ))}
-      </ul>
-      {isFormOpen && (
-        <ShiftDefinitionForm
-          initialData={editingShift}
-          onSubmit={handleFormSubmit}
-          onClose={() => setIsFormOpen(false)}
-        />
-      )}
-    </div>
-  );
-};
-
-export default ShiftDefinitionList;
+export default function ShiftDefinitionList({ shifts, onSaved }) {
+  const [editing, edit] = useState(null);
+  const [removing, remove] = useState(null);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  function close() {
+    if (saving) return;
+    setError("");
+    edit(null);
+    remove(null);
+  }
+  async function save(values) {
+    if (saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      if (removing) await apiDelete("/shifts/" + removing.id);
+      else if (editing.id) await apiPutJson("/shifts/" + editing.id, values);
+      else await apiPostJson("/shifts", values);
+      onSaved(removing ? "Shift deleted." : "Shift saved.");
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  }
+  return <Card title="Shifts" actions={<Button iconLeft={Plus} size="sm" onClick={() => edit({})}>Add shift</Button>}>
+    {!shifts.length && <EmptyState title="No shifts yet" text="Add working hours to start scheduling." />}
+    {shifts.map(shift => <div className={styles.shiftItem} key={shift.id}>
+      <span className={styles.dot} style={{ background: shift.color }} />
+      <div className={styles.name}><strong>{shift.name}</strong><span>{hours(shift)}</span></div>
+      <IconButton size="sm" variant="ghost" icon={Pencil} label={"Edit " + shift.name} onClick={() => edit(shift)} />
+      <IconButton size="sm" variant="ghost" icon={Trash2} label={"Delete " + shift.name} onClick={() => remove(shift)} />
+    </div>)}
+    {editing && <ShiftDefinitionForm initialData={editing} onSubmit={save} onClose={close} saving={saving} error={error} />}
+    <Modal open={!!removing} onClose={close} title="Delete shift?" size="sm"
+      footer={<><Button disabled={saving} onClick={close}>Cancel</Button>
+        <Button loading={saving} variant="danger" onClick={() => save()}>Delete</Button></>}>
+      {error && <Alert tone="danger">{error}</Alert>}
+      Delete {removing?.name}? Shifts with assignments cannot be deleted.
+    </Modal>
+  </Card>;
+}

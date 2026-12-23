@@ -153,3 +153,13 @@
     padding-right: var(--space-4);
   }
 }
+
+.overlay { overscroll-behavior: contain; }
+.title, .subtitle { overflow-wrap: anywhere; }
+.footer { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .panel { max-height: calc(100dvh - 24px); }
+  .panel.drawer { max-height: 100dvh; }
+  .footer { gap: 8px; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .footer > button { flex: 1 1 auto; }
+}

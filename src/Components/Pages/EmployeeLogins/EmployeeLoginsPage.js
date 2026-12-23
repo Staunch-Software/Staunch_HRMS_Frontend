@@ -174,7 +174,7 @@ const EmployeeLoginsPage = () => {
           <SearchInput value={search} onChange={setSearch} placeholder="Search by name, ID, department..." />
           <Checkbox label="Show inactive employees" checked={includeInactive} onChange={(e) => setIncludeInactive(e.target.checked)} />
         </Toolbar>
-        <DataTable
+        <DataTable stackOnMobile
           columns={columns}
           rows={visibleRows}
           rowKey="employee_id"

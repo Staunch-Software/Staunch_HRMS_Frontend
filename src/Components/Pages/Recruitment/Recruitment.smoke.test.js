@@ -37,7 +37,7 @@ test("keeps the selected company when leaving hiring requests for vacancies", as
   );
   const selector = await screen.findByLabelText("Company");
   fireEvent.change(selector, { target: { value: "2" } });
-  fireEvent.click(screen.getByRole("link", { name: "Vacancies" }));
+  fireEvent.change(screen.getByLabelText("Recruitment page"), { target: { value: "openings" } });
   expect(await screen.findByText("No vacancies yet")).toBeTruthy();
   expect(api.listOpenings).toHaveBeenLastCalledWith(2, 0);
   expect(screen.getByLabelText("Company").value).toBe("2");

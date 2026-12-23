@@ -3,6 +3,7 @@ import { CalendarCheck, CalendarDays, Fingerprint, Timer, TrendingDown } from "l
 import styles from "./Portal.module.css";
 import PageHeader, { Grid, Page } from "../../ui/PageHeader";
 import Card from "../../ui/Card";
+import MyShifts from "./MyShifts";
 import StatCard from "../../ui/StatCard";
 import Alert from "../../ui/Alert";
 import Skeleton from "../../ui/Skeleton";
@@ -109,6 +110,7 @@ const MyAttendancePage = () => {
           )}
         </Card>
       )}
+      <MyShifts key={month} attendanceMonth={month} />
     </Page>
   );
 };

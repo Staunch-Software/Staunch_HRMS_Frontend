@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { CalendarRange, Upload, UserPlus, Wallet } from "lucide-react";
 import styles from "../Dashboard.module.css";
+import { isPathHidden } from "../../../services/siteService";
 import Card from "../../../ui/Card";
 
 const ACTIONS = [
@@ -11,10 +12,10 @@ const ACTIONS = [
   { to: "/app/attendance/attendance-log", label: "Upload attendance", text: "Daily or muster sheet", icon: Upload },
 ];
 
-const QuickActions = () => (
-  <Card title="Quick actions" subtitle="Common HR tasks">
+const QuickActions = ({ site }) => (
+  <Card title="Quick actions">
     <div className={styles.actions}>
-      {ACTIONS.map(({ to, label, text, icon: Icon }) => (
+      {ACTIONS.filter(action => !isPathHidden(action.to, site)).map(({ to, label, text, icon: Icon }) => (
         <Link key={to} to={to} className={styles.action}>
           <span className={styles.actionIcon}>
             <Icon aria-hidden="true" />

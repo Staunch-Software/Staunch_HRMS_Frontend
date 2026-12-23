@@ -465,3 +465,11 @@
 .standardTemplate .preview {
   width: 100%;
 }
+
+.profileName, .factValue, .readValue, .letterMain { overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .letterRow, .profileHead, .templateTop { flex-wrap: wrap; }
+  .templateGrid, .groupGrid { grid-template-columns: minmax(0, 1fr); }
+  .summaryValue { font-size: 20px; overflow-wrap: anywhere; }
+  .actions > * { flex: 1 1 auto; min-width: 0; }
+}

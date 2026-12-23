@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 
 const {TextEncoder,TextDecoder}=require("util");
 Object.assign(global,{TextEncoder,TextDecoder,crypto:require("crypto").webcrypto});
@@ -24,6 +24,8 @@ test("search and apply on the hosted site without HR credentials",async()=>{
   const search=await screen.findByRole("searchbox");
   fireEvent.change(search,{target:{value:"unmatched"}});
   expect(screen.queryByText(job.title)).toBeNull();
+  fireEvent.click(screen.getByRole("button", {name:"Clear filters"}));
+  expect(screen.getByRole("link", {name:job.title})).toBeInTheDocument();
   fireEvent.change(search,{target:{value:"chennai"}});
   fireEvent.click(screen.getByRole("link",{name:job.title}));
   const submit=await screen.findByRole("button",{name:"Send application"});
@@ -38,7 +40,8 @@ test("search and apply on the hosted site without HR credentials",async()=>{
 
 test("personal link clears the URL and keeps the session in memory",async()=>{
   window.history.replaceState(null,"","/prejoin#test-link");
-  global.fetch=jest.fn().mockResolvedValueOnce(response({ok:true})).mockResolvedValueOnce(response({session:"opaque"}))
+  global.fetch=jest.fn().mockResolvedValueOnce(response({site_key:""}))
+    .mockResolvedValueOnce(response({ok:true})).mockResolvedValueOnce(response({session:"opaque"}))
     .mockResolvedValue(response({id:4,name:"Example",fields:{},reviews:{},draft:{},files:[],checklist:[],status:"VERIFIED"}));
   render(<Prejoin/>);
   expect(window.location.hash).toBe("");
@@ -46,7 +49,9 @@ test("personal link clears the URL and keeps the session in memory",async()=>{
   fireEvent.change(await screen.findByLabelText("Verification code"),{target:{value:"123456"}});
   fireEvent.click(screen.getByText("Verify and continue"));
   expect(await screen.findByText("Example")).toBeTruthy();
-  expect(global.fetch.mock.calls[2][1].headers["X-Prejoin-Session"]).toBe("opaque");
+  expect(global.fetch.mock.calls[0][0]).toBe("/api/v1/public/prejoin/captcha");
+  expect(global.fetch.mock.calls[2][0]).toBe("/api/v1/public/prejoin/verify");
+  expect(global.fetch.mock.calls[3][1].headers["X-Prejoin-Session"]).toBe("opaque");
   expect(JSON.stringify(window.localStorage)).not.toContain("opaque");
 });
 
@@ -115,7 +120,9 @@ test("report filtering works without exposing export controls",async()=>{
   fireEvent.change(await screen.findByLabelText("Location"),{target:{value:"Chennai"}});
   fireEvent.click(screen.getByText("Apply filters"));
   await waitFor(()=>expect(apiGet).toHaveBeenCalledWith("/recruitment/tenants/7/reports?location=Chennai"));
-  expect(await screen.findByText("Unique applicants")).toBeTruthy();
+  const reports = within(screen.getByText("Filter reports and export").closest("details"));
+  const applicants = await reports.findByText("Unique applicants");
+  expect(applicants.nextElementSibling).toHaveTextContent("2");
   expect(screen.queryByText("Export filtered workbook")).toBeNull();
 });
 
@@ -183,4 +190,20 @@ test("editing the employee code invalidates the previous joining preview", async
   expect(await screen.findByText("Confirm joining and create employee")).toBeTruthy();
   fireEvent.change(code,{target:{value:"HR991"}});
   expect(screen.queryByText("Confirm joining and create employee")).toBeNull();
+});
+
+
+test("vacancy counts and interview links stay in the selected company", async () => {
+  apiGet.mockImplementation(async path => path.endsWith("/dashboard") ? {
+    metrics: { Applications: 3, "Queued candidate emails": 2 }, pending: [],
+    stages: { APPLIED: 2, SHORTLIST: 1 }, sources: { Referral: 3 },
+    pipeline: [{ id: 41, title: "Engineer", status: "OPEN", filled: 0, target: 1, stages: { APPLIED: 2, SHORTLIST: 1 } }],
+    upcoming: [{ id: 7, title: "Design review", vacancy: "Engineer", starts_at: "2030-07-18T08:00:00Z" }]
+  } : {});
+  render(<MemoryRouter><Workspace company={{id:7}} screen="dashboard"/></MemoryRouter>);
+  expect(await screen.findByRole("link", {name:"Engineer"})).toHaveAttribute("href", "/app/recruitment/applications?company=7&opening=41");
+  expect(screen.getByText("Shortlist")).toBeInTheDocument();
+  expect(screen.getByText("Design review")).toBeInTheDocument();
+  expect(screen.getByText("Queued candidate emails")).toBeInTheDocument();
+  expect(screen.getByText("3 applied · 0 joined")).toBeInTheDocument();
 });

@@ -61,7 +61,7 @@ const MyProfilePage = () => {
 
       <Card
         title={`Leave balance ${year}`}
-        subtitle="Available = balance minus requests still awaiting approval"
+        subtitle="Available days exclude pending requests."
         actions={<Button variant="link" size="sm" to="/portal/leave-balance">View details</Button>}
       >
         {balances !== null && balances.length === 0 ? (

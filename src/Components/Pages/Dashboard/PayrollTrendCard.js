@@ -32,8 +32,8 @@ const PayrollTrendCard = ({ trend = [], summary, loading }) => {
   const labels = useMemo(() => points.map((p) => p.label.replace(/ (\d{2})(\d{2})$/, " '$2")), [points]);
   const series = useMemo(
     () => [
-      { label: "Net pay", data: points.map((p) => p.net), color: "blue" },
-      { label: "Deductions", data: points.map((p) => p.deductions), color: "teal" },
+      { label: "Net pay", data: points.map((p) => p.net), color: "#29292b" },
+      { label: "Deductions", data: points.map((p) => p.deductions), color: "amber" },
     ],
     [points]
   );
@@ -49,7 +49,7 @@ const PayrollTrendCard = ({ trend = [], summary, loading }) => {
         labels={labels}
         series={series}
         stacked
-        height={300}
+        height={240}
         yFormat={money}
         loading={loading}
         emptyText="Calculated payroll runs will appear here."

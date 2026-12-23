@@ -74,7 +74,7 @@ const BankChangeListPage = ({ status, title }) => {
         <Toolbar inset>
           <SearchInput value={search} onChange={setSearch} placeholder="Search by employee or request ID" width={300} />
         </Toolbar>
-        <DataTable columns={COLUMNS} rows={rows} loading={loading} pagination caption={title}
+        <DataTable stackOnMobile columns={COLUMNS} rows={rows} loading={loading} pagination caption={title}
           defaultSort={{ key: "submitted_at", direction: "desc" }} onRowClick={(r) => navigate(detailPath(r.id))}
           emptyState={{
             icon: Landmark,

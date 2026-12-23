@@ -3,7 +3,9 @@
 import {
   BadgeCheck, Banknote, Briefcase, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CircleHelp, CircleX, ClipboardCheck,
   ClipboardList, Clock, DoorOpen, FileBadge, FileSpreadsheet, FileText, Fingerprint, HandCoins, Handshake, Hourglass, House, Laptop, Landmark, Layers,
-  LayoutDashboard, ListChecks, MapPin, Scale, SlidersHorizontal, Stamp, Timer, UserCheck, UserCog, UserMinus, Users, Wallet,
+  LayoutDashboard, ListChecks, MapPin, Scale, Stamp, UserCheck, UserMinus, Users, Wallet,
+  CalendarFold, Columns3, FileSignature, Globe2, Network, RadioTower, Settings2, Smartphone,
+  UserRoundPlus, ShieldCheck, FolderCheck,
 } from "lucide-react";
 
 export const isPathActive = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`);
@@ -11,6 +13,8 @@ export const isPathActive = (pathname, path) => pathname === path || pathname.st
 export const LEAVE_ATTENDANCE_ITEMS = [
   { path: "/app/attendance/attendance-log", label: "Attendance Log", icon: ClipboardList },
   { path: "/app/attendance/monthly-summary", label: "Monthly Summary", icon: CalendarRange },
+  { path: "/app/shifts", label: "Shift Management", icon: CalendarClock },
+  { path: "/app/attendance/mobile-punches", label: "Mobile Punches", icon: Smartphone },
   { path: "/app/leave", label: "Leave & Requests", icon: CalendarDays },
 ];
 
@@ -132,71 +136,71 @@ export const SETTINGS_GROUPS = [
 // Sidebar: sections of items. `match` lists extra path prefixes that make
 // an item active (its own path always does).
 const RECRUITMENT_ITEMS = [
-  { path: "/app/recruitment/dashboard", label: "Recruitment Overview", icon: Briefcase },
+  { path: "/app/recruitment/dashboard", label: "Recruitment Overview", icon: LayoutDashboard },
   { path: "/app/recruitment/requests", label: "Hiring Requests", icon: ClipboardList },
   { path: "/app/recruitment/openings", label: "Vacancies", icon: Briefcase },
-  { path: "/app/recruitment/candidates", label: "Candidates", icon: Briefcase },
-  { path: "/app/recruitment/applications", label: "Pipeline", icon: Briefcase },
-  { path: "/app/recruitment/interviews", label: "Interviews", icon: Briefcase },
-  { path: "/app/recruitment/offers", label: "Offers", icon: Briefcase },
-  { path: "/app/recruitment/prejoin", label: "Joining", icon: Briefcase },
-  { path: "/app/recruitment/integrations", label: "Channels", icon: Briefcase },
-  { path: "/app/recruitment/careers", label: "Careers & settings", icon: Briefcase },
+  { path: "/app/recruitment/candidates", label: "Candidates", icon: Users },
+  { path: "/app/recruitment/applications", label: "Pipeline", icon: Columns3 },
+  { path: "/app/recruitment/interviews", label: "Interviews", icon: CalendarFold },
+  { path: "/app/recruitment/offers", label: "Offers", icon: FileSignature },
+  { path: "/app/recruitment/prejoin", label: "Joining", icon: UserRoundPlus },
+  { path: "/app/recruitment/integrations", label: "Channels", icon: RadioTower },
+  { path: "/app/recruitment/careers", label: "Careers & settings", icon: Globe2 },
 ];
 
+// Each entry makes one top-level destination. Filter the pages before
+// deciding whether to display a link, a module or nothing.
 export const NAV_SECTIONS = [
-  {
-    id: "main",
-    title: "Main menu",
-    items: [
-      { path: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard, match: ["/app"], exact: ["/app"] },
-      { path: "/app/employee", label: "Employees", icon: Users },
-      { path: "/app/appointment-letters", label: "Appointment Letters", icon: FileText },
-      { path: "/app/data-check", label: "Data Check", icon: ClipboardCheck },
-    ],
+  { id: "home", title: "Dashboard", icon: LayoutDashboard, items: [
+    { path: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard, match: ["/app"], exact: ["/app"] },
+  ] },
+  { id: "people", title: "People", icon: Users, items: [
+    { path: "/app/employee", label: "Employees", icon: Users },
+    { path: "/app/appointment-letters", label: "Appointment Letters", icon: FileText },
+    { path: "/app/data-check", label: "Data Check", icon: ClipboardCheck },
+    ...BANK_CHANGE_ITEMS,
+    ...ORGANISATION_ITEMS.map(item => ({ ...item, category: "Organisation" })),
+  ] },
+  { id: "time", title: "Time & leave", icon: CalendarDays, items: LEAVE_ATTENDANCE_ITEMS },
+  { id: "recruitment", title: "Recruitment", icon: Briefcase, items: RECRUITMENT_ITEMS },
+  { id: "payroll", title: "Payroll", icon: Wallet, items: PAYROLL_ITEMS },
+  { id: "exits", title: "Offboarding", icon: DoorOpen, items: RESIGNATION_ITEMS },
+  { id: "reports", title: "Reports", icon: FileSpreadsheet, items: REPORT_ITEMS },
+  { id: "settings", title: "Settings", icon: Settings2, utility: true, items:
+    SETTINGS_GROUPS.flatMap(group => group.items.map(item => ({
+      ...item, category: group.label,
+      icon: ({ Attendance: CalendarClock, Payroll: Wallet, Leave: CalendarDays, Recruitment: Briefcase,
+        "Users & Access": ShieldCheck, Integrations: Network })[group.label] || FolderCheck,
+    }))),
   },
-  { id: "leave-attendance", title: "Leave & Attendance", items: LEAVE_ATTENDANCE_ITEMS },
-  { id: "recruitment", title: "Recruitment", items: RECRUITMENT_ITEMS },
-  { id: "payroll", title: "Payroll", items: PAYROLL_ITEMS },
-  { id: "resignation", title: "Resignation Management", items: RESIGNATION_ITEMS },
-  { id: "bank-change", title: "Bank Details", items: BANK_CHANGE_ITEMS },
-  { id: "reports", title: "Reports", items: REPORT_ITEMS },
-  { id: "organisation", title: "Organisation", items: ORGANISATION_ITEMS },
-  {
-    id: "settings",
-    title: "Settings",
-    items: [
-      { path: "/app/settings/attendance", label: "Attendance Rules", icon: Timer },
-      { path: "/app/settings/leave/leave-types", label: "Leave Types", icon: CalendarClock, match: ["/app/settings/leave"] },
-      { path: "/app/settings/payroll/pay-schedule", label: "Payroll Setup", icon: SlidersHorizontal, match: ["/app/settings/payroll"] },
-      { path: "/app/settings/users/employee-logins", label: "Users & Access", icon: UserCog, match: ["/app/settings/users"] },
-      { path: "/app/help", label: "Help Center", icon: CircleHelp },
-    ],
-  },
+  { id: "help", title: "Help center", icon: CircleHelp, utility: true, items: [
+    { path: "/app/help", label: "Help Center", icon: CircleHelp },
+  ] },
 ];
 
 // exact: paths that match only when equal (so "/app" does not light up for every page).
 export const isItemActive = (item, pathname) =>
-  isPathActive(pathname, item.path) ||
+  (item.exactPath ? pathname === item.path || pathname === item.path + "/" : isPathActive(pathname, item.path)) ||
   (item.match || []).some((prefix) =>
     (item.exact || []).includes(prefix) ? pathname === prefix || pathname === `${prefix}/` : isPathActive(pathname, prefix)
   );
 
 // Flat list for the top-bar page search.
 export const SEARCHABLE_PAGES = [
-  { path: "/app/dashboard", label: "Dashboard", group: "" },
-  { path: "/app/employee", label: "Employees", group: "" },
-  { path: "/app/employee/add", label: "Add Employee", group: "Employees" },
-  { path: "/app/appointment-letters", label: "Appointment Letters", group: "Employees" },
-  { path: "/app/data-check", label: "Data Check", group: "Employees" },
-  ...LEAVE_ATTENDANCE_ITEMS.map((item) => ({ ...item, group: "Leave & Attendance" })),
-  ...LEAVE_TABS.map((item) => ({ ...item, group: "Leave & Attendance" })),
+  { path: "/app/dashboard", label: "Dashboard", group: "", icon: LayoutDashboard },
+  { path: "/app/help", label: "Help Center", group: "", icon: CircleHelp },
+  { path: "/app/employee", label: "Employees", group: "People", icon: Users },
+  { path: "/app/employee/add", label: "Add Employee", group: "People" },
+  { path: "/app/appointment-letters", label: "Appointment Letters", group: "People" },
+  { path: "/app/data-check", label: "Data Check", group: "People" },
+  ...LEAVE_ATTENDANCE_ITEMS.map((item) => ({ ...item, group: "Time & leave" })),
+  ...LEAVE_TABS.map((item) => ({ ...item, group: "Time & leave" })),
   ...PAYROLL_ITEMS.map((item) => ({ ...item, group: "Payroll" })),
   ...RECRUITMENT_ITEMS.map((item) => ({ ...item, group: "Recruitment" })),
-  ...RESIGNATION_ITEMS.map((item) => ({ ...item, group: "Resignation Management" })),
-  ...RESIGNATION_TABS.map((item) => ({ ...item, group: "Resignation Management" })),
-  ...BANK_CHANGE_ITEMS.map((item) => ({ ...item, group: "Bank Details" })),
-  ...BANK_CHANGE_TABS.map((item) => ({ ...item, group: "Bank Details" })),
+  ...RESIGNATION_ITEMS.map((item) => ({ ...item, group: "Offboarding" })),
+  ...RESIGNATION_TABS.map((item) => ({ ...item, group: "Offboarding" })),
+  ...BANK_CHANGE_ITEMS.map((item) => ({ ...item, group: "People" })),
+  ...BANK_CHANGE_TABS.map((item) => ({ ...item, group: "People" })),
   ...REPORT_ITEMS.map((item) => ({ ...item, group: "Reports" })),
   ...ORGANISATION_ITEMS.map((item) => ({ ...item, group: "Organisation" })),
   ...SETTINGS_GROUPS.flatMap((g) => g.items.map((item) => ({ ...item, group: `Settings / ${g.label}` }))),
@@ -208,24 +212,23 @@ export const searchPages = (query, limit = 8, recruiter = true) => {
   if (!words.length) return [];
   return SEARCHABLE_PAGES.filter((page) => {
     if (!recruiter && page.group === "Recruitment") return false;
-    const text = `${page.label} ${page.group}`.toLowerCase();
+    const text = `${page.label} ${page.group} ${page.group === "Offboarding" ? "resignation exit" : ""}`.toLowerCase();
     return words.every((w) => text.includes(w));
   }).slice(0, limit);
 };
 
 const EXTRA_TITLES = [
-  { path: "/app/employee/edit", label: "Edit Employee", group: "Employees" },
-  { path: "/app/shifts", label: "Shift Management", group: "Leave & Attendance" },
+  { path: "/app/employee/edit", label: "Edit Employee", group: "People" },
   { path: "/app/locations/add", label: "Add Location", group: "Organisation" },
   { path: "/app/organisation", label: "Organisation", group: "" },
   { path: "/app/settings", label: "Settings", group: "" },
-  { path: "/app/leave", label: "Leave", group: "Leave & Attendance" },
-  { path: "/app/attendance", label: "Attendance", group: "Leave & Attendance" },
+  { path: "/app/leave", label: "Leave", group: "Time & leave" },
+  { path: "/app/attendance", label: "Attendance", group: "Time & leave" },
   { path: "/app/help", label: "Help Center", group: "" },
   { path: "/app/payroll/final-settlements/new", label: "New Final Settlement", group: "Payroll" },
-  { path: "/app/resignation/request", label: "Resignation Request", group: "Resignation Management" },
-  { path: "/app/bank-change/all", label: "All Bank Change Requests", group: "Bank Details" },
-  { path: "/app/bank-change/request", label: "Bank Change Request", group: "Bank Details" },
+  { path: "/app/resignation/request", label: "Resignation Request", group: "Offboarding" },
+  { path: "/app/bank-change/all", label: "All Bank Change Requests", group: "People" },
+  { path: "/app/bank-change/request", label: "Bank Change Request", group: "People" },
 ];
 
 // { title, section } for the top bar, from the longest matching page path.
