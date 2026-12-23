@@ -3,7 +3,7 @@
 import {
   BadgeCheck, Banknote, Briefcase, Building2, CalendarCheck, CalendarClock, CalendarDays, CalendarRange, CircleHelp, CircleX, ClipboardCheck,
   ClipboardList, Clock, DoorOpen, FileBadge, FileSpreadsheet, FileText, Fingerprint, HandCoins, Handshake, Hourglass, House, Laptop, Landmark, Layers,
-  LayoutDashboard, ListChecks, MapPin, Scale, Stamp, UserCheck, UserMinus, Users, Wallet,
+  LayoutDashboard, ListChecks, Mail, MapPin, Scale, Stamp, UserCheck, UserMinus, Users, Wallet,
   CalendarFold, Columns3, FileSignature, Globe2, Network, RadioTower, Settings2, Smartphone,
   UserRoundPlus, ShieldCheck, FolderCheck,
 } from "lucide-react";
@@ -158,6 +158,7 @@ export const NAV_SECTIONS = [
     { path: "/app/employee", label: "Employees", icon: Users },
     { path: "/app/appointment-letters", label: "Appointment Letters", icon: FileText },
     { path: "/app/data-check", label: "Data Check", icon: ClipboardCheck },
+    { path: "/app/send-email", label: "Send Email", icon: Mail },
     ...BANK_CHANGE_ITEMS,
     ...ORGANISATION_ITEMS.map(item => ({ ...item, category: "Organisation" })),
   ] },
@@ -193,6 +194,7 @@ export const SEARCHABLE_PAGES = [
   { path: "/app/employee/add", label: "Add Employee", group: "People" },
   { path: "/app/appointment-letters", label: "Appointment Letters", group: "People" },
   { path: "/app/data-check", label: "Data Check", group: "People" },
+  { path: "/app/send-email", label: "Send Email", group: "People" },
   ...LEAVE_ATTENDANCE_ITEMS.map((item) => ({ ...item, group: "Time & leave" })),
   ...LEAVE_TABS.map((item) => ({ ...item, group: "Time & leave" })),
   ...PAYROLL_ITEMS.map((item) => ({ ...item, group: "Payroll" })),

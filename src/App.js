@@ -23,6 +23,7 @@ import PayGroupEditorPage from './Components/Pages/Payroll/PayGroups/PayGroupEdi
 import PayrollSummaryPage from './Components/Pages/Payroll/PayrollSummary/PayrollSummaryPage';
 import ReportsPage from './Components/Pages/Reports/ReportsPage';
 import DataCheckPage from './Components/Pages/DataCheck/DataCheckPage';
+import SendEmailPage from './Components/Pages/SendEmail/SendEmailPage';
 import AdvanceSalaryPage from './Components/Pages/Payroll/Advances/AdvanceSalaryPage';
 import FinalSettlementsPage from './Components/Pages/Payroll/Settlements/FinalSettlementsPage';
 import SettlementEditorPage from './Components/Pages/Payroll/Settlements/SettlementEditorPage';
@@ -195,6 +196,7 @@ function App() {
         <Route path="payroll/summary" element={<PayrollSummaryPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="data-check" element={<DataCheckPage />} />
+        <Route path="send-email" element={<SendEmailPage />} />
         <Route path="payroll/advance-salary" element={<AdvanceSalaryPage />} />
         <Route path="payroll/final-settlements" element={<FinalSettlementsPage />} />
         <Route path="payroll/final-settlements/new" element={<SettlementEditorPage />} />
