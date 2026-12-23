@@ -1,7 +1,24 @@
 import React, { useRef } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import styles from "./Tabs.module.css";
 import { cx, renderIcon } from "./utils";
+
+function RoutePicker({ items, ariaLabel }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const active = items.findIndex(item => pathname === item.to || (!item.end && pathname.startsWith(item.to + "/")));
+  return <Picker items={items} active={active} label={ariaLabel} choose={item => navigate(item.to)} />;
+}
+
+function Picker({ items, active, label, choose }) {
+  return <select aria-label={label} className={styles.compactNav} value={active}
+    onChange={event => choose(items[Number(event.target.value)])}>
+    {active < 0 && <option disabled value={-1}>Choose section</option>}
+    {items.map((item, index) => <option key={item.value ?? item.to} disabled={item.disabled} value={index}>
+      {item.label}{item.count != null ? " (" + item.count + ")" : ""}
+    </option>)}
+  </select>;
+}
 
 /**
  * Underline tabs.
@@ -33,7 +50,10 @@ const Tabs = ({ items = [], value, onChange, className, ariaLabel = "Tabs" }) =>
   );
 
   const routed = items.some((item) => item.to);
-  return (
+  const compact = items.length > 3 && items.every(item => typeof item.label === "string" && (routed ? item.to?.startsWith?.("/") && !item.to.includes("?") : true));
+  return (<>
+    {compact && (routed ? <RoutePicker items={items} ariaLabel={ariaLabel} /> :
+      <Picker items={items} active={items.findIndex(item => item.value === value)} label={ariaLabel} choose={item => onChange?.(item.value)} />)}
     <div
       ref={listRef}
       className={cx(styles.tabs, className)}
@@ -67,7 +87,7 @@ const Tabs = ({ items = [], value, onChange, className, ariaLabel = "Tabs" }) =>
         )
       )}
     </div>
-  );
+  </>);
 };
 
 export default Tabs;

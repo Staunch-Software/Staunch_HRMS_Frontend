@@ -4,3 +4,13 @@
   color: var(--text-2);
   line-height: 1.5;
 }
+.request { display:flex; flex-direction:column; justify-content:space-between; gap:14px; min-width:0; }
+.chain { display:flex; gap:2px; }
+.chain span {
+  font-size:12px; color:var(--text); font-weight:600;
+  background:var(--primary-soft-2); text-align:center; flex:1 0 auto; padding:7px 9px;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%,7px 50%);
+}
+.chain span:first-child { background:#e6eeff; border-radius:8px 0 0 8px; clip-path:polygon(0 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,0 100%); }
+.chain span:last-child { background:#bceadf; }
+@media (max-width:420px) { .chain span { font-size:11px; } }

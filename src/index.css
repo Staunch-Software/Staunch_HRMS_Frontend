@@ -1,4 +1,5 @@
 @import "./ui/tokens.css";
+@import "./ui/controls.css";
 
 /* html stays at the browser's 16px so existing rem-based page styles keep
    their size; the app's base text is 14px from body. */
@@ -8,7 +9,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--canvas) fixed;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--fs-base);
@@ -41,7 +42,7 @@ h2,
 h3,
 h4 {
   color: var(--text);
-  letter-spacing: -0.01em;
+  letter-spacing: -.025em;
 }
 
 ::selection {
@@ -61,7 +62,7 @@ h4 {
 /* Thin, quiet scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: #d8d4cb transparent;
 }
 
 ::-webkit-scrollbar {
@@ -74,14 +75,14 @@ h4 {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d8d4cb;
   border-radius: 999px;
   border: 3px solid transparent;
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #aca79a;
   background-clip: content-box;
 }
 
@@ -108,4 +109,13 @@ h4 {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+body { font-variant-numeric: tabular-nums; }
+input, select, textarea { accent-color: var(--primary); }
+:where(button, a, select, summary) { -webkit-tap-highlight-color: transparent; }
+:where(button, a, input, select, textarea) { scroll-margin-block: 12px; }
+:where(main) :where(h1,h2,h3,h4,p,label) { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  :root { --space-5: 16px; --space-6: 20px; --control-h-md: 42px; --control-h-sm: 36px; --topbar-h: 60px; }
 }

@@ -172,3 +172,13 @@
     width: 100%;
   }
 }
+
+.right, .left > *, .right > * { min-width: 0; max-width: 100%; }
+.searchInput:not(:focus) { background-color: var(--surface-2); }
+@media (max-width: 640px) {
+  .toolbar { align-items: stretch; }
+  .left, .right { margin-left: 0; flex: 1 1 100%; }
+  .left:empty, .right:empty { display: none; }
+  .left > *, .right > * { flex-grow: 1; }
+  .chip { justify-content: center; }
+}

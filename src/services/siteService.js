@@ -15,7 +15,7 @@ const MODULE_PATHS = {
     "/portal/leave-balance", "/portal/team-calendar",
   ],
   attendance: [
-    "/app/attendance", "/app/settings/attendance", "/portal/attendance", "/portal/mark-attendance",
+    "/app/attendance", "/app/shifts", "/app/settings/attendance", "/portal/attendance", "/portal/mark-attendance",
     "/portal/missed-punch",
   ],
   recruitment: ["/app/recruitment", "/app/settings/recruitment", "/portal/hiring-requests", "/portal/interviews"],

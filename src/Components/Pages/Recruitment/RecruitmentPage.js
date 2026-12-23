@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { NavLink, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Briefcase, FilePlus2 } from "lucide-react";
-import { Alert, Badge, Button, Card, EmptyState, Modal, Page, PageHeader, formatDate } from "../../../ui";
+import { Alert, Badge, Button, Card, EmptyState, Modal, Page, formatDate } from "../../../ui";
 import {
   changeRequest, createOpening, createRequest, decideRequest, getRequest, listCompanies, listDepartments,
   listOpenings, listRequests, submitRequest, updateRequest,
@@ -335,33 +335,32 @@ export default function RecruitmentPage({ portal = false, showOpenings = false, 
   };
   return (
     <Page>
-      <PageHeader
-        title={active ? screens[screen] : openings ? "Vacancies" : "Hiring requests"}
-        subtitle={company?.name}
-        actions={company && !active && !openings && ["HR","MANAGER"].includes(company.role) && (
-          <Button variant="primary" iconLeft={FilePlus2} onClick={() => setCreating(true)}>New hiring request</Button>
-        )}
-      />
       {loading && <p role="status">Loading Recruitment…</p>}
       {error && <Alert tone="danger">{error}</Alert>}
       {data?.length === 0 && <Card><EmptyState icon={Briefcase} title="No Recruitment company access"
         text="HR can set up Recruitment in Settings > Recruitment > Team &amp; Approvals." /></Card>}
       {company && (
         <>
-          {data.length > 1 && (
-            <div className={styles.filters}>
-              <label>Company<select value={company.id} onChange={changeCompany}>
-                {data.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-              </select></label>
-            </div>
-          )}
-          {canRecruit && (
-            <nav className={styles.tabs} aria-label="Recruitment">
-              <NavLink to={{ pathname: `${base}/requests`, search: companySearch }}>Hiring requests</NavLink>
-              <NavLink to={{ pathname: `${base}/openings`, search: companySearch }}>Vacancies</NavLink>
-              {Object.entries(screens).map(([key,name])=><NavLink key={key} to={{pathname:base+"/"+key,search:companySearch}}>{name}</NavLink>)}
-            </nav>
-          )}
+          <div className={styles.contextBar}>
+            {data.length > 1 ? (
+              <label className={styles.switcher}>Company
+                <select value={company.id} onChange={changeCompany}>
+                  {data.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+            ) : <strong>{company.name}</strong>}
+            {canRecruit && (
+              <label className={styles.switcher}>Recruitment
+                <select aria-label="Recruitment page" value={openings ? "openings" : screen || "requests"}
+                  onChange={event => navigate({ pathname: base + "/" + event.target.value, search: companySearch })}>
+                  {Object.entries({ requests: "Hiring requests", openings: "Vacancies", ...screens }).map(([key,name]) =>
+                    <option key={key} value={key}>{name}</option>)}
+                </select>
+              </label>
+            )}
+            {!active && !openings && ["HR","MANAGER"].includes(company.role) &&
+              <Button variant="primary" iconLeft={FilePlus2} onClick={() => setCreating(true)}>New hiring request</Button>}
+          </div>
           {active ? <Workspace key={company.id+screen+(recordId||"")} {...{company,screen,portal}}/> : openings ?
             recordId ? <Load path={scope(company.id)+"/openings/"+encodeURIComponent(recordId)}>{job=>
               <Publication job={job} tenantId={company.id} done={()=>navigate({pathname:base+"/openings",search:companySearch})}/>}</Load>

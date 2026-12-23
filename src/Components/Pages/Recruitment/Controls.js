@@ -125,8 +125,8 @@ export function Facts({values}) {
 export function Rows({items, empty="No records yet."}) {
   if (!items.length) return <p className={css.muted}>{empty}</p>;
   const keys = Object.keys(items[0]);
-  return <div className={css.scroll}><table>
-    <thead><tr>{keys.map(k => <th key={k}>{title(k)}</th>)}</tr></thead>
-    <tbody>{items.map((row,i) => <tr key={i}>{keys.map(k => <td key={k}>{row[k]}</td>)}</tr>)}</tbody>
+  return <div className={css.scroll}><table className={keys.length > 3 ? css.recordTable : undefined}>
+    <thead><tr>{keys.map(k => <th key={k} scope="col">{title(k)}</th>)}</tr></thead>
+    <tbody>{items.map((row,i) => <tr key={i}>{keys.map(k => <td key={k} data-label={title(k)}>{row[k]}</td>)}</tr>)}</tbody>
   </table></div>;
 }

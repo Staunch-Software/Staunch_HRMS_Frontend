@@ -214,3 +214,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.guide:hover { border-color: var(--primary-soft-2); box-shadow: 0 3px 12px #142b540c; }
+.guide:hover .guideArrow { color: var(--primary); }
+.faq[open] .question { color: var(--primary-hover); }
+@media (max-width: 580px) {
+  .guide { align-items: flex-start; padding: 14px; }
+  .guideIcon { flex-shrink: 0; }
+}

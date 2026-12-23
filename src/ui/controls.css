@@ -1,0 +1,69 @@
+/* Keep the native select's keyboard, form and mobile semantics. */
+select:not([multiple]):not([size]) {
+  cursor: pointer;
+  border-radius: var(--radius-control);
+  transition: border-color .16s, box-shadow .16s;
+}
+select:not([multiple]):not([size]):disabled { cursor: default; }
+select:not([multiple]):not([size]):hover:enabled { border-color: #ad9f7a; }
+select:not([multiple]):not([size]):focus-visible {
+  border-color: var(--focus);
+  box-shadow: var(--ring);
+  outline: none;
+}
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    select:not([multiple]):not([size]), select:not([multiple]):not([size])::picker(select) {
+      appearance: base-select;
+    }
+    select:not([multiple]):not([size]) {
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      min-width: 0;
+    }
+    select:not([multiple]):not([size])::picker-icon {
+      content: "";
+      width: 6px;
+      height: 6px;
+      flex: none;
+      border: solid var(--text-2);
+      border-width: 0 1.6px 1.6px 0;
+      margin: -3px 4px 0;
+      transform: rotate(45deg);
+      transition: transform .16s;
+    }
+    select:open::picker-icon { transform: rotate(225deg); }
+    select:not([multiple]):not([size])::picker(select) {
+      margin-block: 6px;
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 16px;
+      background: white;
+      box-shadow: var(--shadow-pop);
+      max-height: min(48dvh, 360px);
+      max-width: calc(100vw - 20px);
+      overscroll-behavior: contain;
+    }
+    select:not([multiple]):not([size]) option {
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font: 500 14px/1.4 var(--font-sans);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    select:not([multiple]):not([size]) option:disabled { color: var(--muted); cursor: default; }
+    select:not([multiple]):not([size]) option:checked { background: var(--primary-soft); font-weight: 650; }
+    select:not([multiple]):not([size]) option:enabled:is(:hover,:focus-visible) { background: var(--surface-hover); outline: 1px solid var(--sun); }
+    select:not([multiple]):not([size]) option::checkmark { order: 1; margin-inline-start: auto; }
+  }
+}
+::selection { background: var(--primary-soft-2); color: var(--text); }
+:where(input,textarea,select) { accent-color: var(--primary); }
+:where(h1,h2,h3,h4) { letter-spacing: -.025em; }

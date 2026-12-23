@@ -1,6 +1,7 @@
 import React from "react";
 import { CalendarDays, Hourglass, Timer, UserCheck, Users, Wallet } from "lucide-react";
 import styles from "../Dashboard.module.css";
+import { isPathHidden } from "../../../services/siteService";
 import StatCard from "../../../ui/StatCard";
 import { formatCurrency, formatDate, formatNumber } from "../../../ui/format";
 
@@ -12,7 +13,7 @@ const netTrend = (trend) => {
   return Math.round(((last.net - prev.net) / prev.net) * 1000) / 10;
 };
 
-const DashboardStats = ({ data, loading }) => {
+const DashboardStats = ({ data, loading, site }) => {
   const att = data?.attendance_today;
   const pending = data?.pending_approvals;
   const payroll = data?.payroll_summary;
@@ -22,63 +23,63 @@ const DashboardStats = ({ data, loading }) => {
 
   return (
     <div className={styles.stats}>
-      <StatCard
+      {!isPathHidden("/app/employee", site) && <StatCard
         loading={loading}
         icon={Users}
         tone="primary"
         label="Headcount"
         value={formatNumber(data?.headcount?.active ?? 0)}
-        footnote={largest ? `Largest team: ${largest.department} (${largest.count})` : "Active employees"}
+        footnote={largest ? `${largest.count} in ${largest.department}` : "Active employees"}
         to="/app/employee"
-      />
-      <StatCard
+      />}
+      {!isPathHidden("/app/attendance/attendance-log", site) && <StatCard
         loading={loading}
         icon={UserCheck}
         tone="success"
-        label="Attendance today"
+        label="Attendance"
         value={att?.percent === null || att?.percent === undefined ? "-" : `${Math.round(att.percent)}%`}
         progress={att?.percent ?? undefined}
         progressLabel={null}
         footnote={att?.has_data ? `${att.present} of ${att.expected} present${attendanceDay}` : "No attendance data yet"}
         to="/app/attendance/attendance-log"
-      />
-      <StatCard
+      />}
+      {!isPathHidden("/app/leave/register", site) && <StatCard
         loading={loading}
         icon={CalendarDays}
         tone="info"
         label="On leave today"
         value={formatNumber(data?.on_leave_today ?? 0)}
-        footnote="Approved leave, incl. half days"
+        footnote="Including half days"
         to="/app/leave/register"
-      />
-      <StatCard
+      />}
+      {!isPathHidden("/app/leave/requests", site) && <StatCard
         loading={loading}
         icon={Hourglass}
         tone="warning"
-        label="Pending approvals"
+        label="Approvals due"
         value={formatNumber(pending?.total ?? 0)}
         footnote={pending ? `${pending.leave} leave · ${pending.permission} permission` : null}
         to="/app/leave/requests"
-      />
-      <StatCard
+      />}
+      {!isPathHidden("/app/payroll/run-payroll", site) && <StatCard
         loading={loading}
         icon={Wallet}
         tone="primary"
-        label="Last payroll net"
+        label="Net payroll"
         value={payroll ? formatCurrency(payroll.net, { compact: true }) : "-"}
         trend={trend !== null ? { value: trend, label: "vs prev." } : undefined}
         footnote={payroll ? `${payroll.label} · ${formatNumber(payroll.employees_paid)} paid` : "No payroll run yet"}
         to="/app/payroll/run-payroll"
-      />
-      <StatCard
+      />}
+      {!isPathHidden("/app/attendance/attendance-log", site) && <StatCard
         loading={loading}
         icon={Timer}
         tone="danger"
-        label="Late today"
+        label={att?.has_data && !att.is_today ? "Late arrivals" : "Late today"}
         value={formatNumber(att?.late ?? 0)}
-        footnote={att ? `Arrived after ${att.late_after}${attendanceDay}` : null}
+        footnote={att?.late_after ? `After ${att.late_after}${attendanceDay}` : null}
         to="/app/attendance/attendance-log"
-      />
+      />}
     </div>
   );
 };

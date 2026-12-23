@@ -229,3 +229,8 @@
 .emailSummary p {
   margin: 0;
 }
+
+@media (min-width: 350px) and (max-width: 640px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}

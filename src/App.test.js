@@ -29,7 +29,7 @@ test("the public careers route resolves a customer without an HR login", async (
     );
 
     expect(
-      await screen.findByText("No openings match this search.")
+      await screen.findByText("There are no open positions at the moment.")
     ).toBeInTheDocument();
 
     expect(
@@ -48,7 +48,11 @@ test("renders the HRMS login page at the root route", () => {
   );
 
   expect(
-    screen.getByRole("heading", { name: /sign in/i })
+    screen.getByRole("heading", { name: /welcome back/i })
+  ).toBeInTheDocument();
+
+  expect(
+    screen.getByRole("button", { name: /^sign in$/i })
   ).toBeInTheDocument();
 
   expect(

@@ -47,8 +47,7 @@ const SyncStaleAlert = ({ status, onSynced }) => {
         </Button>
       }
     >
-      The nightly sync did not run for some days (the server was probably off), so punches after that date may be
-      missing. Sync now fetches {range}.
+      Sync {range} to check for missing punches.
       {status.running && " A sync is running right now."}
     </Alert>
   );

@@ -25,8 +25,8 @@ export const ReferenceDataProvider = ({ children }) => {
     const [locations, setLocations] = useState(initialLocations);
     const [designations, setDesignations] = useState(initialDesignations);
     // --- Loading/Error states (optional but good practice) ---
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+    const [loading] = useState(false);
+    const [error] = useState(null);
 
     // --- Add Location Function ---
     const addLocation = useCallback((locationName) => {

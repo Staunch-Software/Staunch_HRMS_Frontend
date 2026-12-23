@@ -131,6 +131,7 @@ export default function Candidates(props) {
   const single=recordId && "/candidates?candidate_id="+encodeURIComponent(recordId);
   const [filters,setFilters]=useState({}), [offset,page]=useState(0);
   const change=(k,value)=>{setFilters({...filters,[k]:value});page(0);};
+  const filterCount = Object.entries(filters).filter(([key, value]) => key !== "q" && value).length;
   const settled=useDebounced(filters);
   const query=new URLSearchParams(Object.entries(settled).filter(([,v])=>v));
   query.set("offset",offset);
@@ -150,14 +151,17 @@ export default function Candidates(props) {
     </div>
     <div className={css.box}>
       <Input name="q" type="search" label="Name, contact, employer or tag" value={filters.q||""} onChange={e=>change("q",e.target.value)}/>
-      <Filters {...{filters,change,config,choices}}/>
+      <details>
+        <summary>More filters{filterCount > 0 && " (" + filterCount + ")"}</summary>
+        <Filters {...{filters,change,config,choices}}/>
       <div className={css.grid}>
         {["experience_min","experience_max"].map(k=><Input key={k} name={k} type="number" min="0" step="any"
           value={filters[k]||""} onChange={e=>change(k,e.target.value)}/>)}
         <Input name="hold" label="Retention" choices={[["true","On hold"],["false","No hold"]]}
           value={filters.hold||""} onChange={e=>change("hold",e.target.value)}/>
       </div>
-      <button onClick={()=>{setFilters({});page(0);}}>Clear filters</button>
+      </details>
+      {(filterCount > 0 || filters.q) && <button onClick={()=>{setFilters({});page(0);}}>Clear filters</button>}
     </div>
     <Load path={base+"/candidates?"+query}>{people=><>
       <CandidateRows people={people} {...props}/>

@@ -24,8 +24,8 @@
 }
 
 .clickable:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-pop);
+  border-color: var(--primary-soft-2);
+  box-shadow: 0 6px 17px rgba(78,59,9,.09);
 }
 
 .clickable:focus-visible {
@@ -85,8 +85,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  padding-left: 10px;
-  border-left: 3px solid var(--tone);
+  padding-left: 0;
+
   font-size: var(--fs-xs);
   color: var(--text-2);
   line-height: 1.4;
@@ -145,4 +145,25 @@
 .neutral {
   --tone: var(--neutral);
   --tone-soft: var(--neutral-soft);
+}
+
+.top { flex-direction:row-reverse; justify-content:space-between; gap:7px; }
+.iconWrap { border-radius:50%; width:34px; height:34px; background:var(--sun); color:var(--primary); }
+.icon { width:17px; height:17px; }
+.label { color:var(--text); }
+.label { font-weight: var(--fw-semibold); }
+.middle { flex-wrap: wrap; gap: 4px; }
+.value { font-size: clamp(26px, 2.2vw, 36px); font-weight: var(--fw-bold); letter-spacing: -.04em; }
+.foot { margin-top: auto; overflow-wrap: anywhere; }
+.foot:empty { display: none; }
+@media (max-width: 600px) {
+  .card { padding: 13px; gap: 10px; }
+  .label { font-size: 12px; }
+  .iconWrap { width:27px; height:27px; }
+}
+
+@media (max-width: 640px) {
+  .card { overflow-wrap: anywhere; }
+  .middle { min-width: 0; }
+  .value { font-size: clamp(19px, 5.5vw, 24px); }
 }

@@ -321,7 +321,7 @@ const AccessRequestsPage = () => {
           <SegmentedControl ariaLabel="Sign-in method" value={methodFilter} onChange={setMethodFilter} options={METHOD_FILTERS} />
           <SearchInput value={search} onChange={setSearch} placeholder="Search by name, ID or email..." />
         </Toolbar>
-        <DataTable
+        <DataTable stackOnMobile
           columns={columns}
           rows={visibleRows}
           rowKey="id"

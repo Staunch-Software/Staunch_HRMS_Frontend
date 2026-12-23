@@ -111,6 +111,7 @@ const RunsTable = ({ runs, loading, scheduleName, groupLabel, statusFilter, onSt
         </div>
       </Toolbar>
       <DataTable
+        stackOnMobile
         columns={columns}
         rows={filtered}
         loading={loading}

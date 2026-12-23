@@ -34,7 +34,7 @@ jest.mock("../../../ui", () => ({
       {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
     </select>
   ),
-  TextInput: (props) => <input {...props} />,
+  TextInput: ({ invalid, ...props }) => <input aria-invalid={invalid} {...props} />,
   Textarea: (props) => <textarea {...props} />,
 }));
 

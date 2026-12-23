@@ -8,6 +8,7 @@ import {
 } from "../../../ui";
 import { FormGrid, FullRow, StickyActions } from "../../Shared/FormLayout";
 import { emailApiService } from "../../../services/emailApiService";
+import SenderMailboxes from "./SenderMailboxes";
 import styles from "./PayrollSettings.module.css";
 import emailStyles from "./EmailSettings.module.css";
 
@@ -194,6 +195,8 @@ const SettingsTab = () => {
         </FormGrid>
       </Card>
 
+      <SenderMailboxes disabled={dirty || !(saved.from_address || saved.username)} />
+
       <StickyActions start={dirty ? "You have unsaved changes." : "All changes saved."}>
         <Button onClick={() => { setForm(toForm(saved)); setClearPassword(false); }} disabled={!dirty || saving}>Discard changes</Button>
         <Button variant="primary" onClick={save} loading={saving} disabled={!dirty}>Save email settings</Button>
@@ -287,6 +290,7 @@ const OutboxTab = () => {
         <div className={emailStyles.subject}>
           <span>{row.subject}</span>
           {row.category && <span className={emailStyles.meta}>{humanize(row.category)}{row.has_attachment ? " · PDF attached" : ""}</span>}
+          {row.sender_address && <span className={emailStyles.meta}>From {row.sender_address}</span>}
           {row.last_error && <span className={emailStyles.error}>{row.last_error}</span>}
         </div>
       ),

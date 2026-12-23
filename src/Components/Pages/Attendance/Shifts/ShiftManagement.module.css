@@ -1,185 +1,109 @@
-/* ShiftManagement.module.css */
-
-.shiftManagementPageContainer {
-    padding: 20px;
-    font-family: sans-serif;
-}
-
-.shiftManagementPageContainer h2 {
-    font-size: 1.8rem;
-    margin-bottom: 20px;
-    border-bottom: 1px solid #eee;
-    padding-bottom: 10px;
-}
-
 .shiftSections {
-    display: flex;
-    gap: 30px;
-    align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2.4fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+.shiftItem { display: flex; align-items: center; gap: 6px; padding-block: 12px; }
+.shiftItem + .shiftItem { border-top: 1px solid var(--border); }
+.name { flex: 1; min-width: 0; overflow-wrap: anywhere; margin-left: 4px; }
+.name span { display: block; font-size: 13px; color: var(--text-2); }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.form, .form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.form { gap: 14px; }
+.form input:not([role="combobox"]), .form select {
+  width: 100%; min-width: 0; background: var(--surface); padding: 8px 10px;
+  min-height: 40px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-weight: 400;
+  color: var(--text);
 }
 
-/* Shift Definition List Styles */
-.shiftDefinitionContainer {
-    flex: 1; /* Adjust flex ratio as needed */
-    padding: 15px;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    background-color: #f9f9f9;
+.form input[type="color"] { padding: 4px; width: 64px; }
+.form, .form label { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.controls, .month { display: flex; align-items: center; gap: 8px; }
+.controls { flex-wrap: wrap; margin-bottom: 12px; }
+.month { margin-right: auto; justify-content: space-between; }
+.month strong { min-width: 128px; text-align: center; font-size: 17px; letter-spacing: -.03em; }
+.agenda, .calendar { margin-top: 16px; }
+.agenda time { font-size: 13px; min-width: 54px; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.calendar { min-width: 0; height: clamp(450px, 65vh, 760px); }
+.calendar :global(.rbc-header) { padding: 10px 0; background: var(--surface-2); }
+.calendar :global(.rbc-today) { background: var(--primary-soft); }
+.calendar :global(.rbc-off-range-bg) { background: var(--surface-2); }
+.calendar :global(.rbc-event) { font-size: 12px; }
+.calendar :global(.rbc-month-view) { border-radius: 10px; overflow: hidden; }
+@media (max-width: 1180px) {
+  .shiftSections { grid-template-columns: minmax(0, 1fr); }
 }
-
-.shiftDefinitionContainer h3 {
-    margin-top: 0;
-    font-size: 1.2rem;
-    margin-bottom: 15px;
+@media (max-width: 640px) {
+  .month { width: 100%; }
+  .controls { gap: 6px; }
+  .controls [role="radio"] { padding-inline: 7px; }
+  .calendar :global(.rbc-header) { font-size: 11px; }
 }
-
-.addButton { /* Reusable button style */
-    background-color: #007bff;
-    color: #fff;
-    border: none;
-    border-radius: 5px;
-    padding: 8px 15px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    margin-bottom: 15px;
-    transition: background-color 0.2s ease;
+.year { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr)); gap:12px; padding-top:18px; }
+.year button { display:flex; flex-wrap:wrap; align-content:start; gap:8px; padding:14px; color:var(--text); background:var(--surface); border-radius:16px; border:1px solid var(--border); font:inherit; cursor:pointer; }
+.year button:hover { border-color:var(--sun); background:#fffdf5; }
+.year button > strong { margin-right:auto; }
+.year button > span { color:var(--text-2); font-size:13px; }
+.year .mini { width:100%; display:grid; grid-template-columns:repeat(7,1fr); gap:2px; line-height:24px; font-size:12px; }
+.mini b { color:var(--muted); font-size:11px; }
+.mini [data-shift=true] { border-radius:8px; background:var(--sun); color:var(--text); font-weight:700; }
+.calendar { overflow:auto; border-radius:14px; }
+.calendar[data-view=week] > div { min-width:680px; }
+.calendar :global(.rbc-time-view), .calendar :global(.rbc-month-view) { border-color:var(--border); border-radius:14px; overflow:hidden; }
+.calendar :global(.rbc-header) { background:var(--surface); font-size:12px; font-weight:600; color:var(--text-2); }
+.calendar :global(.rbc-time-header-content) :global(.rbc-allday-cell) { display:none; }
+.calendar :global(.rbc-time-view) { font-size:12px; }
+.calendar :global(.rbc-time-content) { border-top:1px solid var(--border); }
+.calendar :global(.rbc-timeslot-group) { min-height:52px; color:var(--text-2); border-color:var(--border); }
+.calendar :global(.rbc-date-cell) { padding:5px; font-size:12px; }
+.calendar :global(.rbc-now) button { padding:2px 5px; border-radius:7px; background:var(--sun); color:var(--text); }
+.calendar :global(.rbc-today) { background:#fff9df; }
+.calendar :global(.rbc-event) {
+  background:color-mix(in srgb,var(--shift) 19%,white);
+  border:0; border-left:3px solid var(--shift); color:var(--text);
+  padding:4px 6px; border-radius:6px; font-size:12px; font-weight:550;
 }
-.addButton:hover {
-    background-color: #0056b3;
+.calendar :global(.rbc-event):hover { background:color-mix(in srgb,var(--shift) 34%,white); }
+.calendar :global(.rbc-show-more) { color:var(--text); font-size:12px; }
+.calendar :global(.rbc-day-bg) { border-color:var(--border); }
+.legend { display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px; margin-top:12px; }
+.legend label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:13px; min-height:30px; overflow-wrap:anywhere; }
+.legend input { cursor:pointer; width:16px; height:16px; margin:0; flex:none; }
+@media (max-width:640px) {
+  .controls { display:grid; grid-template-columns:auto 1fr auto; }
+  .month { grid-column:1/-1; }
+  .controls [role=radiogroup] { grid-column:1/-1; grid-row:3; width:100%; }
+  .controls [role=radio] { flex:1; justify-content:center; height:32px; }
+  .controls > button:last-child { grid-column:3; }
 }
-
-.shiftList {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+.weekStrip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 16px;
+  padding-block: 4px;
+  border-radius: 14px;
+  background: var(--surface-2);
 }
-
-.shiftItem {
-    background-color: #fff;
-    border: 1px solid #eee;
-    border-radius: 4px;
-    padding: 10px 15px;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.weekStrip button {
+  display: grid;
+  place-items: center;
+  padding: 6px 0;
+  color: var(--text-2);
+  font: 500 12px/1.4 var(--font-sans);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  border-radius: 12px;
 }
-
-.shiftColorIndicator {
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    border: 1px solid #ccc;
-}
-
-.shiftName {
-    font-weight: 500;
-    flex-grow: 1;
-}
-
-.shiftTimes {
-    font-size: 0.85rem;
-    color: #555;
-}
-
-.shiftActions {
-    display: flex;
-    gap: 8px;
-}
-
-.editBtn, .deleteBtn {
-     background: none;
-     border: none;
-     padding: 2px 5px;
-     cursor: pointer;
-     font-size: 0.85rem;
-     color: #007bff;
-     text-decoration: underline;
-}
-.deleteBtn {
-    color: #dc3545;
-}
-.editBtn:hover { color: #0056b3; }
-.deleteBtn:hover { color: #c82333; }
-
-/* Shift Definition Form (Modal) Styles */
-.modalBackdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 100;
-}
-
-.modalContent {
-    background-color: #fff;
-    padding: 25px 30px;
-    border-radius: 8px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-    width: 90%;
-    max-width: 500px;
-}
-
-.modalContent h3 {
-    margin-top: 0;
-    margin-bottom: 20px;
-    font-size: 1.4rem;
-}
-
-.formGroup {
-    margin-bottom: 15px;
-}
-.formGroup label { margin-bottom: 5px; display: block; font-weight: 500; font-size: 0.9rem; }
-.inputField { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.9rem; box-sizing: border-box;}
-.colorInput { padding: 5px; height: 40px; } /* Specific style for color input */
-
-.modalActions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 25px;
-    padding-top: 15px;
-    border-top: 1px solid #eee;
-}
-
-.saveButton, .cancelButton {
-    border: none;
-    border-radius: 6px;
-    padding: 10px 20px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    font-weight: 500;
-}
-.saveButton { background-color: #0d6efd; color: white; }
-.saveButton:hover { background-color: #0b5ed7; }
-.cancelButton { background-color: #f8f9fa; color: #495057; border: 1px solid #ced4da; }
-.cancelButton:hover { background-color: #e2e6ea; border-color: #adb5bd; }
-
-
-/* Calendar Container Styles */
-.calendarContainer {
-    flex: 2; /* Take more space */
-    padding: 15px;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    background-color: #fff;
-}
-.calendarContainer h3 {
-     margin-top: 0;
-    font-size: 1.2rem;
-    margin-bottom: 15px;
-}
-
-/* Optional: Style calendar events */
-.rbc-event {
-    padding: 4px 6px !important;
-    font-size: 0.8rem !important;
-    border: none !important;
-    color: #333 !important; /* Darker text */
-}
+.weekStrip button strong { font-size: 15px; color: var(--text); }
+.weekStrip button::after { content: ""; width: 5px; height: 5px; margin-top: 3px; border-radius: 50%; }
+.weekStrip button[data-shift=true]::after { background: var(--text); }
+.weekStrip button:hover { background: var(--primary-soft); }
+.weekStrip button[aria-pressed=true] { background: var(--sun); color: var(--text); }
+.weekStrip + .calendar { margin-top: 8px; }

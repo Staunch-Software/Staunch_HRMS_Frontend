@@ -3,7 +3,7 @@ import { hashString } from "./utils";
 
 // Soft background + strong text pairs, picked deterministically from the name.
 const COLORS = [
-  ["#dbeafe", "#1d4ed8"],
+  ["#ffe17c", "#3d321a"],
   ["#ccfbf1", "#0f766e"],
   ["#fef3c7", "#b45309"],
   ["#ede9fe", "#6d28d9"],

@@ -95,3 +95,12 @@
   font-size: var(--fs-sm);
   color: var(--text-2);
 }
+
+.header, .actions { flex-wrap: wrap; }
+.headerText { flex: 1 1 150px; }
+.actions { max-width: 100%; }
+.title { font-size: 17px; font-weight: 650; letter-spacing: -.03em; }
+@media (max-width: 480px) {
+  .header { gap: 10px; }
+  .actions > * { max-width: 100%; }
+}

@@ -99,12 +99,12 @@
 }
 
 .todayHead {
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--sun);
+  color: var(--text);
 }
 
 .todayHead .weekday {
-  color: var(--on-primary);
+  color: var(--text);
 }
 
 .cell {
@@ -116,7 +116,7 @@
 }
 
 .cell.today {
-  box-shadow: inset 2px 0 0 var(--primary), inset -2px 0 0 var(--primary);
+  box-shadow: inset 2px 0 0 var(--sun), inset -2px 0 0 var(--sun);
 }
 
 .off {
@@ -133,7 +133,7 @@
   bottom: 6px;
   left: 3px;
   right: 3px;
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -155,9 +155,9 @@
 }
 
 .LEAVE {
-  background-color: var(--primary-soft-2);
-  border-color: var(--primary);
-  color: var(--primary-hover);
+  background-color: #ede6ff;
+  border-color: #8868cd;
+  color: #57389e;
 }
 
 .WFH {

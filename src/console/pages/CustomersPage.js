@@ -147,7 +147,7 @@ const CustomersPage = () => {
         <Toolbar inset>
           <SearchInput value={search} onChange={setSearch} placeholder="Search name, code or site" />
         </Toolbar>
-        <DataTable columns={columns} rows={visible} rowKey="slug" loading={!rows && !error}
+        <DataTable stackOnMobile columns={columns} rows={visible} rowKey="slug" loading={!rows && !error}
           onRowClick={(r) => navigate(`/console/customers/${r.slug}`)}
           emptyState={{ title: "No customers yet", description: owner ? "Create the first one with New customer." : undefined }} />
       </Card>

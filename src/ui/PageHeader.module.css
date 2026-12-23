@@ -91,3 +91,21 @@
 .grid > * {
   min-width: 0;
 }
+
+.text { flex: 1 1 300px; }
+.title { font-weight: var(--fw-bold); font-size: clamp(23px, 2.05vw, 32px); letter-spacing: -.045em; }
+.subtitle { max-width: 78ch; line-height: 1.55; }
+.actions { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {
+  .page { gap: 14px; }
+  .header { gap: 12px; }
+  .actions > * { max-width: 100%; }
+}
+
+@media (min-width: 350px) and (max-width: 640px) {
+  .grid:has(> [data-stat-card]):not(:has(> :not([data-stat-card]))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+  .grid > [data-stat-card]:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}

@@ -36,19 +36,19 @@ const ServiceTiersCard = ({ tiers, cutoffDay, error, onTiersChange, onCutoffChan
           <tbody>
             {tiers.map((tier, index) => (
               <tr key={index}>
-                <td>
+                <td data-field="Months of service">
                   <NumberInput aria-label={`Tier ${index + 1} from months of service`} min="0" step="1" size="sm"
                     value={tier.min_service_months} onChange={(e) => update(index, "min_service_months", e.target.value)} />
                 </td>
-                <td>
+                <td data-field="Days per month">
                   <NumberInput aria-label={`Tier ${index + 1} days per month`} min="0" step="0.5" size="sm"
                     value={tier.days_per_month} onChange={(e) => update(index, "days_per_month", e.target.value)} />
                 </td>
-                <td>
+                <td data-field="Carry forward">
                   <Toggle checked={!!tier.carry_forward} onChange={(checked) => update(index, "carry_forward", checked)}
                     label={tier.carry_forward ? "Carries forward" : "Lapses monthly"} size="sm" />
                 </td>
-                <td>
+                <td data-field="Carry-forward limit (days)">
                   <NumberInput aria-label={`Tier ${index + 1} carry-forward limit`} min="0" step="0.5" size="sm"
                     value={tier.carry_forward ? tier.carry_forward_limit : ""} disabled={!tier.carry_forward}
                     placeholder={tier.carry_forward ? "No limit" : "-"}

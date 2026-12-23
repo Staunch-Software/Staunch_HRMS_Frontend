@@ -73,19 +73,25 @@ const ApprovalWorkflowContent = () => {
       {form && (
         <>
           <Card title="Request approvals"
-            subtitle="The manager is the department manager. HR approves or rejects only after the manager has approved.">
+            subtitle="Choose who reviews each type of request. The steps below reflect your selections.">
             <Grid min={240}>
               {REQUEST_TYPES.map((t) => (
-                <FormField key={t.field} label={t.label} help={t.help}>
-                  <Select options={CHAIN_OPTIONS} value={form[t.field]} isSearchable={false}
-                    onChange={(v) => v && set(t.field)(v)} />
-                </FormField>
+                <div key={t.field} className={styles.request}>
+                  <FormField label={t.label} help={t.help}>
+                    <Select options={CHAIN_OPTIONS} value={form[t.field]} isSearchable={false}
+                      onChange={(v) => v && set(t.field)(v)} />
+                  </FormField>
+                  <div className={styles.chain} aria-label={t.label + " approval order"}>
+                    <span>Employee</span>
+                    {form[t.field] !== "HR_ONLY" && <span>Manager</span>}
+                    {form[t.field] !== "MANAGER_ONLY" && <span>HR</span>}
+                  </div>
+                </div>
               ))}
             </Grid>
             <p className={styles.note}>
-              Manager only: the manager's approval is final and HR is not asked. A request goes straight to HR when
-              there is no eligible manager (no department manager, or the manager is inactive or has no login), unless
-              the fallback below finds one.
+              The department manager reviews requests first when both steps are enabled. If the manager is
+              unavailable, the fallback rule below applies.
             </p>
           </Card>
           <Card title="When the department has no eligible manager">

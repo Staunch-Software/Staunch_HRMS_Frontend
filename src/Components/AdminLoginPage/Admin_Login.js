@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { ArrowLeft, CalendarCheck, Eye, EyeOff, Lock, Mail, ShieldCheck, User, Wallet } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import styles from './Admin_Login.module.css';
 import StaunchLogo from '../../Images/StaunchLogo.png';
 import Alert from '../../ui/Alert';
@@ -184,11 +184,7 @@ function GuestSignIn({ microsoft, onBack }) {
   );
 }
 
-const FEATURES = [
-  { icon: CalendarCheck, text: 'Attendance, leave and permissions in one place' },
-  { icon: Wallet, text: 'Payroll for every pay group, ready for the bank' },
-  { icon: ShieldCheck, text: 'Separate, secure access for HR and employees' },
-];
+
 
 function Admin_Login() {
   const [username, setUsername] = useState('');
@@ -284,25 +280,9 @@ function Admin_Login() {
   return (
     <div className={styles.container}>
       <aside className={styles.brandPanel} aria-hidden="true">
-        <div className={styles.brandTop}>
-          <img src={StaunchLogo} alt="" className={styles.logoTile} />
-          <span className={styles.brandName}>Staunch HRMS</span>
-        </div>
         <div className={styles.brandBody}>
-          <h2 className={styles.headline}>Your people, time and pay, together.</h2>
-          <p className={styles.tagline}>
-            Run attendance, leave and payroll for every location from one calm, simple workspace.
-          </p>
-          <ul className={styles.features}>
-            {FEATURES.map(({ icon: Icon, text }) => (
-              <li key={text} className={styles.feature}>
-                <span className={styles.featureIcon}><Icon /></span>
-                {text}
-              </li>
-            ))}
-          </ul>
+          <h2 className={styles.headline}>Your people, time<br />and pay, <em>together.</em></h2>
         </div>
-        <div className={styles.brandFoot}>© {new Date().getFullYear()} Staunch. All rights reserved.</div>
       </aside>
 
       <main className={styles.formPanel}>
@@ -321,11 +301,11 @@ function Admin_Login() {
               </>
             )}
           </div>
-          <h1 className={styles.title}>Sign in</h1>
+          <h1 className={styles.title}>{mode === 'password' ? 'Welcome back' : 'Sign in'}</h1>
           {mode === 'code' && <EmailCodeSignIn onBack={() => setMode('password')} />}
           {mode === 'guest' && <GuestSignIn microsoft={microsoft} onBack={() => setMode('password')} />}
           {mode === 'password' && (<>
-          <p className={styles.accessText}>Welcome back. Enter your details to continue.</p>
+          <p className={styles.accessText}>Sign in to your workspace.</p>
 
           <form onSubmit={handleLogin} noValidate className={styles.form}>
             {lockMessage && <Alert tone="warning" title="Sign-in locked">{lockMessage}</Alert>}
@@ -380,7 +360,7 @@ function Admin_Login() {
               </a>
             </div>
 
-            <Button type="submit" variant="primary" fullWidth loading={submitting} className={styles.signInButton}>
+            <Button type="submit" variant="primary" iconRight={ArrowRight} fullWidth loading={submitting} className={styles.signInButton}>
               {submitting ? 'Signing in…' : 'Sign in'}
             </Button>
           </form>

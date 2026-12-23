@@ -97,6 +97,7 @@ const EmployeeList = () => {
       />
       <Card padding="none">
         <Toolbar
+          className={styles.filters}
           inset
           actions={
             <>
@@ -109,6 +110,7 @@ const EmployeeList = () => {
           <EmployeeFilters employees={list} filters={activeFilters} onChange={setActiveFilters} />
         </Toolbar>
         <DataTable
+          stackOnMobile
           columns={columns}
           rows={filteredEmployees}
           rowKey={employeeKey}

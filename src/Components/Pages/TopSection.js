@@ -46,7 +46,7 @@ export const TopTitle = ({ title, section, onOpenMenu }) => (
   <>
     <IconButton icon={Menu} label="Open menu" variant="secondary" className={styles.menuButton} onClick={onOpenMenu} />
     <div className={styles.titleBlock}>
-      {section && <span className={styles.section}>{section}</span>}
+      {section && section !== title && <span className={styles.section}>{section}</span>}
       <h1 className={styles.title}>{title}</h1>
     </div>
   </>
@@ -81,12 +81,11 @@ const TopSection = ({ onOpenMenu, recruiter = false }) => {
       <TopTitle title={title} section={section} onOpenMenu={onOpenMenu} />
       <div className={styles.right}>
         <PageSearch recruiter={recruiter} />
-        <DateChip />
         <Dropdown
           items={ADD_OPTIONS}
           trigger={
             <Button variant="primary" iconLeft={Plus} aria-label="Add new">
-              <span className={styles.addLabel}>Add New</span>
+              <span className={styles.addLabel}>Add new</span>
             </Button>
           }
         />

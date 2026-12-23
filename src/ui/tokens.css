@@ -1,7 +1,9 @@
+@import "@fontsource-variable/dm-sans/index.css";
+
 /* Staunch HRMS design tokens. Use these variables in every CSS module;
    never hard-code colours, radii or shadows in page styles. */
 :root {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "DM Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Type scale */
@@ -21,57 +23,64 @@
   --lh-base: 1.5;
 
   /* Surfaces and text */
-  --bg: #f5f7fb;
+  --bg: #faf8f1;
   --surface: #ffffff;
-  --surface-2: #f8fafc;
-  --surface-hover: #f1f5f9;
-  --border: #e6e9f0;
-  --border-strong: #d5dae3;
-  --text: #0f172a;
-  --text-2: #475569;
-  --muted: #94a3b8;
-  --overlay: rgba(15, 23, 42, 0.45);
+  --surface-2: #f8f8f5;
+  --surface-hover: #fff5cf;
+  --border: #eae8df;
+  --border-strong: #d8d6cc;
+  --text: #1d1d20;
+  --text-2: #555558;
+  --muted: #706e69;
+  --overlay: rgba(33,30,22,.38);
+
+  /* Daylight palette shared by both app entrypoints */
+  --sun: #ffda52;
+  --canvas: radial-gradient(ellipse at 92% 6%, #ffe88f99, transparent 52%),
+    radial-gradient(ellipse at 2% 96%, #fff1bd80, transparent 53%),
+    linear-gradient(116deg, #fcfbf6, #fbf6e4 66%, #fff9e4);
+  --focus: #a16a00;
 
   /* Brand and status */
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-soft: #eff4ff;
-  --primary-soft-2: #dbe7ff;
+  --primary: #242426;
+  --primary-hover: #0b0b0d;
+  --primary-soft: #fff2b7;
+  --primary-soft-2: #ffdf6c;
   --on-primary: #ffffff;
-  --success: #16a34a;
-  --success-soft: #dcfce7;
-  --success-text: #15803d;
-  --warning: #d97706;
-  --warning-soft: #fef3c7;
-  --warning-text: #b45309;
-  --danger: #dc2626;
-  --danger-soft: #fee2e2;
+  --success: #078568;
+  --success-soft: #dcf7ee;
+  --success-text: #046750;
+  --warning: #c27308;
+  --warning-soft: #fff2d9;
+  --warning-text: #925309;
+  --danger: #cc3949;
+  --danger-soft: #ffe9ed;
   --danger-hover: #b91c1c;
-  --danger-text: #b91c1c;
-  --info: #0891b2;
-  --info-soft: #cffafe;
-  --info-text: #0e7490;
-  --neutral: #64748b;
-  --neutral-soft: #f1f5f9;
-  --neutral-text: #475569;
+  --danger-text: #ac243b;
+  --info: #087ca3;
+  --info-soft: #e1f5fd;
+  --info-text: #05628b;
+  --neutral: #72716f;
+  --neutral-soft: #f1f0ea;
+  --neutral-text: #555451;
 
-  /* Chart palette, in fixed categorical order; slate is reserved for "Other". */
-  --chart-1: #2563eb;
-  --chart-2: #14b8a6;
-  --chart-3: #f59e0b;
-  --chart-4: #8b5cf6;
-  --chart-5: #60a5fa;
-  --chart-other: #94a3b8;
+  /* Chart palette, in fixed categorical order; neutral grey is reserved for "Other". */
+  --chart-1: #2e3033;
+  --chart-2: #f7bd2d;
+  --chart-3: #2e9183;
+  --chart-4: #9481d7;
+  --chart-5: #65afde;
+  --chart-other: #b1aea6;
 
   /* Shape */
-  --radius-card: 14px;
-  --radius-control: 10px;
-  --radius-sm: 6px;
+  --radius-card: 20px;
+  --radius-control: 12px;
+  --radius-sm: 9px;
   --radius-pill: 999px;
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
-  --shadow-pop: 0 12px 32px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.06);
-  --shadow-modal: 0 24px 48px rgba(16, 24, 40, 0.18);
-  --ring: 0 0 0 3px rgba(37, 99, 235, 0.22);
+  --shadow-card: 0 3px 10px #56431c06, 0 1px 2px #56431c05;
+  --shadow-pop: 0 18px 48px #3427111a, 0 4px 10px #34271108;
+  --shadow-modal: 0 30px 90px #382b122b;
+  --ring: 0 0 0 3px #ffd44963;
   --ring-danger: 0 0 0 3px rgba(220, 38, 38, 0.18);
 
   /* Spacing scale */
@@ -84,14 +93,18 @@
   --space-8: 32px;
 
   /* Controls */
-  --control-h-sm: 32px;
-  --control-h-md: 38px;
+  --control-h-sm: 34px;
+  --control-h-md: 40px;
 
   /* Shell */
-  --sidebar-w: 248px;
-  --sidebar-rail-w: 72px;
-  --topbar-h: 64px;
-  --page-pad: 24px;
+  --nav: #ffffff;
+  --nav-accent: #a56600;
+  --text-muted: var(--text-2);
+  --gutter: clamp(14px, 2.1vw, 36px);
+  --sidebar-w: 232px;
+  --sidebar-rail-w: 76px;
+  --topbar-h: 70px;
+  --page-pad: clamp(16px, 2vw, 30px);
 
   --z-dropdown: 1450;
   --z-drawer: 1300;

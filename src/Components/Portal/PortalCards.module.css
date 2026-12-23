@@ -1,7 +1,7 @@
 /* Portal balance cards, recent-request list, forms and the standalone password page. */
 .balances {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: var(--space-4);
 }
 
@@ -17,6 +17,10 @@
   min-width: 0;
 }
 
+.balanceCard { background:linear-gradient(120deg, var(--wash), white); border:0; }
+.balanceCard:nth-child(3n+1) { --wash:#fff2b7; }
+.balanceCard:nth-child(3n+2) { --wash:#d9f6ed; }
+.balanceCard:nth-child(3n) { --wash:#e6efff; }
 .balanceTop {
   display: flex;
   align-items: center;
@@ -173,7 +177,7 @@
   justify-content: center;
   padding: var(--space-6) var(--space-4);
   box-sizing: border-box;
-  background: var(--bg);
+  background: var(--canvas);
 }
 
 .standaloneInner {
@@ -203,4 +207,20 @@
 
 .spaced {
   margin-top: var(--space-4);
+}
+
+.balanceValue { color: var(--text); letter-spacing: -.035em; font-weight: 700; }
+.balanceTop, .balanceFoot, .formActions { flex-wrap: wrap; }
+.itemBody { overflow-wrap: anywhere; }
+@media (max-width: 540px) {
+  .formActions > * { flex: 1 1 auto; }
+  .balanceCard { padding: 14px; }
+}
+
+@media (min-width: 350px) and (max-width: 630px) {
+  .balances:not(:has(.breakdown)) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .balances:not(:has(.breakdown)) .balanceCard { gap: 8px; padding: 12px; }
+  .balances:not(:has(.breakdown)) .balanceTop { gap: 4px; }
+  .balances:not(:has(.breakdown)) .balanceUnit { margin-left: 0; display: block; font-size: 12px; }
+  .balances:not(:has(.breakdown)) .balanceCard:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }

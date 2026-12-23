@@ -53,7 +53,7 @@ const MyPayslipsPage = () => {
         </Alert>
       )}
       <Card padding="none">
-        <DataTable
+        <DataTable stackOnMobile
           columns={columns}
           rows={rows || []}
           rowKey="run_id"

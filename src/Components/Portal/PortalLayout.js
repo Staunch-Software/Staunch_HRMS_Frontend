@@ -21,50 +21,44 @@ import { useRecruitmentRoles } from "../../services/recruitmentAccess";
 import { appointmentLetterApi } from "../../services/appointmentLetterApi";
 
 const PORTAL_SECTIONS = [
-  {
-    id: "me",
-    title: "Main menu",
-    items: [
-      { path: "/portal/mark-attendance", label: "Mark Attendance", icon: MapPinCheck, appOnly: true },
-      { path: "/portal/profile", label: "My Profile", icon: UserRound },
-      { path: "/portal/attendance", label: "My Attendance", icon: CalendarCheck },
-      { path: "/portal/payslips", label: "My Payslips", icon: FileText },
-      { path: "/portal/appointment-letters", label: "My Appointment Letter", icon: FileText },
-      { path: "/portal/bank-change", label: "Bank Account Change", icon: Landmark },
-      { path: "/portal/bank-change-requests", label: "My Bank Change Requests", icon: ListChecks },
-      { path: "/portal/resignation", label: "Resignation", icon: DoorOpen },
-    ],
-  },
-  {
-    id: "leave",
-    title: "Leave & Attendance",
-    items: [
-      { path: "/portal/apply-leave", label: "Apply Leave", icon: CalendarPlus },
-      { path: "/portal/apply-permission", label: "Apply Permission", icon: Clock },
-      { path: "/portal/apply-wfh", label: "Apply WFH", icon: House },
-      { path: "/portal/missed-punch", label: "Missed Punch", icon: Fingerprint },
-      { path: "/portal/requests", label: "My Requests", icon: ListChecks },
-      { path: "/portal/leave-balance", label: "Leave Balance", icon: Scale },
-      { path: "/portal/team-approvals", label: "Team Approvals", icon: UserCheck, managersOnly: true },
-      { path: "/portal/team-calendar", label: "Team Calendar", icon: CalendarRange, managersOnly: true },
-    ],
-  },
-  {
-    id: "recruitment",
-    title: "Recruitment",
-    items: [{ path: "/portal/hiring-requests", label: "Hiring Requests", icon: Briefcase },
-      { path: "/portal/interviews", label: "My Interviews", icon: Briefcase }],
-  },
-  {
-    id: "team",
-    title: "My Team",
-    items: [{ path: "/portal/team-resignations", label: "Resignation Approvals", icon: UserMinus, directReportsOnly: true }],
-  },
-  {
-    id: "account",
-    title: "Account",
-    items: [{ path: "/portal/change-password", label: "Change Password", icon: KeyRound }],
-  },
+  { id: "profile", title: "My Profile", icon: UserRound, items: [
+    { path: "/portal/profile", label: "My Profile", icon: UserRound },
+  ] },
+  { id: "time", title: "Attendance", icon: CalendarCheck, items: [
+    { path: "/portal/mark-attendance", label: "Mark Attendance", icon: MapPinCheck, appOnly: true },
+    { path: "/portal/attendance", label: "My Attendance", icon: CalendarCheck },
+    { path: "/portal/missed-punch", label: "Missed Punch", icon: Fingerprint },
+  ] },
+  { id: "leave", title: "Leave & requests", icon: CalendarPlus, items: [
+    { path: "/portal/apply-leave", label: "Apply Leave", icon: CalendarPlus },
+    { path: "/portal/apply-permission", label: "Apply Permission", icon: Clock },
+    { path: "/portal/apply-wfh", label: "Apply WFH", icon: House },
+    { path: "/portal/requests", label: "My Requests", icon: ListChecks },
+    { path: "/portal/leave-balance", label: "Leave Balance", icon: Scale },
+  ] },
+  { id: "pay", title: "Pay & bank", icon: Landmark, items: [
+    { path: "/portal/payslips", label: "My Payslips", icon: FileText },
+    { path: "/portal/bank-change", label: "Bank Account Change", icon: Landmark },
+    { path: "/portal/bank-change-requests", label: "My Bank Change Requests", icon: ListChecks },
+  ] },
+  { id: "letter", title: "My Appointment Letter", icon: FileText, items: [
+    { path: "/portal/appointment-letters", label: "My Appointment Letter", icon: FileText },
+  ] },
+  { id: "recruitment", title: "Recruitment", icon: Briefcase, items: [
+    { path: "/portal/hiring-requests", label: "Hiring Requests", icon: Briefcase },
+    { path: "/portal/interviews", label: "My Interviews", icon: Briefcase },
+  ] },
+  { id: "team", title: "My team", icon: UserCheck, items: [
+    { path: "/portal/team-approvals", label: "Team Approvals", icon: UserCheck, managersOnly: true },
+    { path: "/portal/team-calendar", label: "Team Calendar", icon: CalendarRange, managersOnly: true },
+    { path: "/portal/team-resignations", label: "Resignation Approvals", icon: UserMinus, directReportsOnly: true },
+  ] },
+  { id: "exit", title: "Resignation", icon: DoorOpen, items: [
+    { path: "/portal/resignation", label: "Resignation", icon: DoorOpen },
+  ] },
+  { id: "account", title: "Change password", icon: KeyRound, utility: true, items: [
+    { path: "/portal/change-password", label: "Change Password", icon: KeyRound },
+  ] },
 ];
 
 const PortalLayout = () => {
@@ -147,7 +141,7 @@ const PortalLayout = () => {
           <div className={top.right}>
             <DateChip />
             {isHr(user) && (
-              <Button to="/app/dashboard" variant="secondary" iconLeft={ArrowLeftRight} className={styles.hrLink}>
+              <Button to="/app/dashboard" aria-label="Back to HR" variant="secondary" iconLeft={ArrowLeftRight} className={styles.hrLink}>
                 <span className={styles.hrLabel}>Back to HR</span>
               </Button>
             )}

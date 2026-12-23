@@ -48,3 +48,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.person { max-width: 100%; }
+@media (max-width: 640px) {
+  .personName { white-space: normal; overflow-wrap: anywhere; }
+  .filters > div:first-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters > div:first-child > :first-child { grid-column: 1 / -1; }
+  .filters > div:first-child > * > button { width: 100%; justify-content: center; }
+  .filters > div:last-child { flex: none; margin-left: auto; }
+  .filters > div:last-child button { flex-grow: 0; }
+}
+
+@media (max-width: 640px) {
+  .filters { position: relative; }
+  .filters > div:first-child > :first-child { width: calc(100% - 50px); }
+  .filters > div:last-child:has(> button:only-child) { position: absolute; top: var(--space-4); right: var(--space-5); }
+}

@@ -105,6 +105,7 @@ const LineItemsCard = ({ lineItems, loading, runId }) => {
         <SearchInput value={query} onChange={setQuery} placeholder="Search employees" size="sm" />
       </Toolbar>
       <DataTable
+        stackOnMobile
         columns={COLUMNS}
         rows={rows}
         loading={loading}

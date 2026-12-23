@@ -21,7 +21,7 @@ const AttendancePage = () => (
       <Route path="attendance-log" element={<AttendanceLogContent />} />
       <Route path="monthly-summary" element={<MonthlySummaryContent />} />
       <Route path="mobile-punches" element={<MobilePunchesContent />} />
-      <Route path="shift-schedule" element={<Navigate to="/app/settings/attendance" replace />} />
+      <Route path="shift-schedule" element={<Navigate to="/app/shifts" replace />} />
       <Route path="settings" element={<Navigate to="/app/settings/attendance" replace />} />
       <Route path="*" element={<Navigate to="attendance-log" replace />} />
     </Routes>

@@ -81,19 +81,19 @@ const StatCard = ({
   const classes = cx(styles.card, styles[tone], (to || onClick) && styles.clickable, className);
   if (to) {
     return (
-      <Link to={to} className={classes}>
+      <Link to={to} data-stat-card="" className={classes}>
         {body}
       </Link>
     );
   }
   if (onClick) {
     return (
-      <button type="button" className={classes} onClick={onClick}>
+      <button type="button" data-stat-card="" className={classes} onClick={onClick}>
         {body}
       </button>
     );
   }
-  return <div className={classes}>{body}</div>;
+  return <div data-stat-card="" className={classes}>{body}</div>;
 };
 
 export default StatCard;

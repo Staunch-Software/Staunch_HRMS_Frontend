@@ -12,7 +12,7 @@
   height: var(--control-h-md);
   padding: 0 16px;
   border: 1px solid var(--btn-border);
-  border-radius: var(--radius-control);
+  border-radius: 13px;
   background: var(--btn-bg);
   color: var(--btn-fg);
   font: inherit;
@@ -46,7 +46,7 @@
   --btn-fg: var(--on-primary);
   --btn-border: var(--primary);
   --btn-hover-bg: var(--primary-hover);
-  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 1px 2px rgba(31, 28, 13, 0.15);
 }
 
 .secondary {
@@ -144,6 +144,7 @@
 
 /* IconButton */
 .iconOnly {
+  border-radius: 50%;
   width: var(--control-h-md);
   padding: 0;
 }
@@ -188,4 +189,14 @@
   padding: 0;
   top: 7px;
   right: 8px;
+}
+
+.primary, .danger, .secondary { font-weight: var(--fw-semibold); }
+.primary { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 3px rgba(35,28,10,.15); }
+.primary:hover:not(:disabled) { border-color: var(--primary-hover); box-shadow: 0 3px 8px rgba(35,28,10,.2); }
+.secondary { --btn-border: var(--border-strong); }
+.secondary:hover:not(:disabled) { border-color: #b9b298; }
+@media (max-width: 600px) {
+  .button:not(.iconOnly):not(.link) { height: auto; min-height: var(--control-h-md); white-space: normal; line-height: 1.25; padding-block: 7px; }
+  .button.sm:not(.iconOnly):not(.link) { min-height: var(--control-h-sm); }
 }
